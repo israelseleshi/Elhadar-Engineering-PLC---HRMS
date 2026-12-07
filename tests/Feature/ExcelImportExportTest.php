@@ -57,11 +57,12 @@ class ExcelImportExportTest extends TestCase
         $sheet = $spreadsheet->getSheetByName('Active Manpower');
         $this->assertNotNull($sheet);
         $this->assertSame('1. PERSONAL IDENTIFICATION', $sheet->getCell('A1')->getValue());
-        $this->assertSame('8. REMARKS', $sheet->getCell('BE1')->getValue());
-        $this->assertSame('File No', $sheet->getCell('B2')->getValue());
-        $this->assertSame('ELH-099', $sheet->getCell('B3')->getValue());
+        $this->assertSame('8. REMARKS', $sheet->getCell('BD1')->getValue());
+        $this->assertSame('File No', $sheet->getCell('A2')->getValue());
+        $this->assertSame('ELH-099', $sheet->getCell('A3')->getValue());
+        $this->assertNull($sheet->getCell('BE2')->getValue());
         $this->assertSame('FF4DA6E0', $sheet->getStyle('A1')->getFill()->getStartColor()->getARGB());
-        $this->assertSame('FFC9E6FF', $sheet->getStyle('B2')->getFill()->getStartColor()->getARGB());
+        $this->assertSame('FFC9E6FF', $sheet->getStyle('A2')->getFill()->getStartColor()->getARGB());
     }
 
     public function test_user_can_download_three_sheet_employee_export_xlsx(): void
@@ -147,40 +148,44 @@ class ExcelImportExportTest extends TestCase
             $spreadsheet->getSheetNames()
         );
 
-        // Sheet 1: Active Manpower (Permanent + Probation)
+        // Sheet 1: Active Manpower (Permanent + Probation) without Employment ID column
         $activeSheet = $spreadsheet->getSheetByName('Active Manpower');
-        $this->assertSame('SRV-888', $activeSheet->getCell('B3')->getValue());
-        $this->assertSame('SRV-901', $activeSheet->getCell('B4')->getValue());
-        $this->assertNull($activeSheet->getCell('B5')->getValue());
+        $this->assertSame('File No', $activeSheet->getCell('A2')->getValue());
+        $this->assertSame('SRV-888', $activeSheet->getCell('A3')->getValue());
+        $this->assertSame('SRV-901', $activeSheet->getCell('A4')->getValue());
+        $this->assertNull($activeSheet->getCell('A5')->getValue());
+        $this->assertNull($activeSheet->getCell('BE2')->getValue());
 
         // Header coloring & formatting matching Tikemet Active manPower
         $this->assertSame('FF4DA6E0', $activeSheet->getStyle('A1')->getFill()->getStartColor()->getARGB());
-        $this->assertSame('FF4CBF4C', $activeSheet->getStyle('J1')->getFill()->getStartColor()->getARGB());
-        $this->assertSame('FFC9E6FF', $activeSheet->getStyle('D2')->getFill()->getStartColor()->getARGB());
-        $this->assertSame('FFFFE4B5', $activeSheet->getStyle('Z2')->getFill()->getStartColor()->getARGB());
-        $this->assertSame('#,##0.00', $activeSheet->getStyle('Z3')->getNumberFormat()->getFormatCode());
-        $this->assertSame('[$-409]d\-mmm\-yy;@', $activeSheet->getStyle('L3')->getNumberFormat()->getFormatCode());
+        $this->assertSame('FF4CBF4C', $activeSheet->getStyle('I1')->getFill()->getStartColor()->getARGB());
+        $this->assertSame('FFC9E6FF', $activeSheet->getStyle('C2')->getFill()->getStartColor()->getARGB());
+        $this->assertSame('FFFFE4B5', $activeSheet->getStyle('Y2')->getFill()->getStartColor()->getARGB());
+        $this->assertSame('#,##0.00', $activeSheet->getStyle('Y3')->getNumberFormat()->getFormatCode());
+        $this->assertSame('[$-409]d\-mmm\-yy;@', $activeSheet->getStyle('K3')->getNumberFormat()->getFormatCode());
         $this->assertSame('B3', $activeSheet->getFreezePane());
 
         // Sections 6, 7, 8 columns
-        $this->assertSame('PSSSA-222', $activeSheet->getCell('AT3')->getValue());
-        $this->assertSame('POESSA-111', $activeSheet->getCell('AU3')->getValue());
-        $this->assertSame('3-A-77777', $activeSheet->getCell('AY3')->getValue());
-        $this->assertSame('Sara Daniel', $activeSheet->getCell('BB3')->getValue());
-        $this->assertSame('Sister', $activeSheet->getCell('BC3')->getValue());
-        $this->assertSame('Certified Senior Surveyor', $activeSheet->getCell('BE3')->getValue());
+        $this->assertSame('PSSSA-222', $activeSheet->getCell('AS3')->getValue());
+        $this->assertSame('POESSA-111', $activeSheet->getCell('AT3')->getValue());
+        $this->assertSame('3-A-77777', $activeSheet->getCell('AX3')->getValue());
+        $this->assertSame('Sara Daniel', $activeSheet->getCell('BA3')->getValue());
+        $this->assertSame('Sister', $activeSheet->getCell('BB3')->getValue());
+        $this->assertSame('Certified Senior Surveyor', $activeSheet->getCell('BD3')->getValue());
 
         // Sheet 2: Separated Employees
         $sepSheet = $spreadsheet->getSheetByName('Separated Employees');
-        $this->assertSame('SRV-700', $sepSheet->getCell('B3')->getValue());
-        $this->assertSame('06/01/2019', $sepSheet->getCell('M3')->getValue());
-        $this->assertSame('Voluntary resignation', $sepSheet->getCell('BE3')->getValue());
-        $this->assertNull($sepSheet->getCell('B4')->getValue());
+        $this->assertSame('File No', $sepSheet->getCell('A2')->getValue());
+        $this->assertSame('SRV-700', $sepSheet->getCell('A3')->getValue());
+        $this->assertSame('06/01/2019', $sepSheet->getCell('L3')->getValue());
+        $this->assertSame('Voluntary resignation', $sepSheet->getCell('BD3')->getValue());
+        $this->assertNull($sepSheet->getCell('A4')->getValue());
 
         // Sheet 3: New Employees (>= cutoff date)
         $newSheet = $spreadsheet->getSheetByName('New Employees');
-        $this->assertSame('SRV-901', $newSheet->getCell('B3')->getValue());
-        $this->assertNull($newSheet->getCell('B4')->getValue());
+        $this->assertSame('File No', $newSheet->getCell('A2')->getValue());
+        $this->assertSame('SRV-901', $newSheet->getCell('A3')->getValue());
+        $this->assertNull($newSheet->getCell('A4')->getValue());
     }
 
     public function test_filtered_employee_export_applies_directory_filters_across_sheets(): void
@@ -216,10 +221,10 @@ class ExcelImportExportTest extends TestCase
         $activeSheet = $spreadsheet->getSheetByName('Active Manpower');
         $newSheet = $spreadsheet->getSheetByName('New Employees');
 
-        $this->assertSame('ENG-001', $activeSheet->getCell('B3')->getValue());
-        $this->assertNull($activeSheet->getCell('B4')->getValue());
-        $this->assertSame('ENG-001', $newSheet->getCell('B3')->getValue());
-        $this->assertNull($newSheet->getCell('B4')->getValue());
+        $this->assertSame('ENG-001', $activeSheet->getCell('A3')->getValue());
+        $this->assertNull($activeSheet->getCell('A4')->getValue());
+        $this->assertSame('ENG-001', $newSheet->getCell('A3')->getValue());
+        $this->assertNull($newSheet->getCell('A4')->getValue());
     }
 
     public function test_user_can_commit_spreadsheet_records_with_audit_trail(): void

@@ -27,70 +27,70 @@ class EmployeeMasterWorkbookService
     private const MONEY_FORMAT = '#,##0.00';
 
     /**
-     * Section header definitions matching the Tikemet Active manPower layout.
+     * Section header definitions matching the Tikemet Active manPower layout (without Employment ID).
      *
      * @var array<int, array{start: string, end: string, title: string, bannerBg: string, subBg: string, subAlign: string}>
      */
     private const SECTIONS = [
         [
             'start' => 'A',
-            'end' => 'I',
+            'end' => 'H',
             'title' => '1. PERSONAL IDENTIFICATION',
             'bannerBg' => 'FF4DA6E0',
             'subBg' => 'FFC9E6FF',
             'subAlign' => Alignment::HORIZONTAL_CENTER,
         ],
         [
-            'start' => 'J',
-            'end' => 'S',
+            'start' => 'I',
+            'end' => 'R',
             'title' => '2. EMPLOYMENT DETAILS',
             'bannerBg' => 'FF4CBF4C',
             'subBg' => 'FFC8F0C8',
             'subAlign' => Alignment::HORIZONTAL_CENTER,
         ],
         [
-            'start' => 'T',
-            'end' => 'Y',
+            'start' => 'S',
+            'end' => 'X',
             'title' => '3. EDUCATION & QUALIFICATIONS',
             'bannerBg' => 'FF9B6FD4',
             'subBg' => 'FFE8D5FF',
             'subAlign' => Alignment::HORIZONTAL_CENTER,
         ],
         [
-            'start' => 'Z',
-            'end' => 'AM',
+            'start' => 'Y',
+            'end' => 'AL',
             'title' => '4. COMPENSATION & PAYROLL',
             'bannerBg' => 'FFE0A030',
             'subBg' => 'FFFFE4B5',
             'subAlign' => Alignment::HORIZONTAL_RIGHT,
         ],
         [
-            'start' => 'AN',
-            'end' => 'AS',
+            'start' => 'AM',
+            'end' => 'AR',
             'title' => '5. PERFORMANCE & EXPERIENCE',
             'bannerBg' => 'FFD4C200',
             'subBg' => 'FFFFFACD',
             'subAlign' => Alignment::HORIZONTAL_CENTER,
         ],
         [
-            'start' => 'AT',
-            'end' => 'AY',
+            'start' => 'AS',
+            'end' => 'AX',
             'title' => '6. FINANCIAL & LEGAL IDs',
             'bannerBg' => 'FF2ABFB0',
             'subBg' => 'FFC8F5F0',
             'subAlign' => Alignment::HORIZONTAL_CENTER,
         ],
         [
-            'start' => 'AZ',
-            'end' => 'BD',
+            'start' => 'AY',
+            'end' => 'BC',
             'title' => '7. CONTACT INFORMATION',
             'bannerBg' => 'FFE05050',
             'subBg' => 'FFFFD6D6',
             'subAlign' => Alignment::HORIZONTAL_CENTER,
         ],
         [
-            'start' => 'BE',
-            'end' => 'BE',
+            'start' => 'BD',
+            'end' => 'BD',
             'title' => '8. REMARKS',
             'bannerBg' => 'FF909090',
             'subBg' => 'FFF0F0F0',
@@ -99,68 +99,67 @@ class EmployeeMasterWorkbookService
     ];
 
     /**
-     * Column definitions (A through BE) with labels, widths, alignments, and formats.
+     * Column definitions (A through BD) with labels, widths, alignments, and formats.
      *
      * @var array<string, array{header: string, width: float, align: string, format?: string}>
      */
     private const COLUMNS = [
-        'A' => ['header' => 'Employment ID', 'width' => 14.00, 'align' => Alignment::HORIZONTAL_CENTER],
-        'B' => ['header' => 'File No', 'width' => 11.00, 'align' => Alignment::HORIZONTAL_CENTER],
-        'C' => ['header' => 'S.No', 'width' => 9.33, 'align' => Alignment::HORIZONTAL_CENTER],
-        'D' => ['header' => 'Full Name with Grand Father', 'width' => 32.44, 'align' => Alignment::HORIZONTAL_LEFT],
-        'E' => ['header' => 'Gender', 'width' => 9.44, 'align' => Alignment::HORIZONTAL_LEFT],
-        'F' => ['header' => "Date of Birth\n(D/M/Y) E.C", 'width' => 15.78, 'align' => Alignment::HORIZONTAL_CENTER],
-        'G' => ['header' => "Date of Birth\n(D/M/Y) G.C", 'width' => 15.78, 'align' => Alignment::HORIZONTAL_CENTER, 'format' => self::DATE_GC_FORMAT],
-        'H' => ['header' => 'Marital Status', 'width' => 17.00, 'align' => Alignment::HORIZONTAL_CENTER],
-        'I' => ['header' => 'Retirement Status', 'width' => 14.55, 'align' => Alignment::HORIZONTAL_CENTER],
-        'J' => ['header' => 'Term of Employment', 'width' => 16.11, 'align' => Alignment::HORIZONTAL_LEFT],
-        'K' => ['header' => "Date of Employment\n(D/M/Y) E.C", 'width' => 15.33, 'align' => Alignment::HORIZONTAL_CENTER],
-        'L' => ['header' => "Date of Employment\n(D/M/Y) G.C", 'width' => 15.66, 'align' => Alignment::HORIZONTAL_CENTER, 'format' => self::DATE_GC_FORMAT],
-        'M' => ['header' => "Date of Termination\n(D/M/Y) E.C", 'width' => 14.00, 'align' => Alignment::HORIZONTAL_CENTER],
-        'N' => ['header' => 'Department', 'width' => 23.89, 'align' => Alignment::HORIZONTAL_LEFT],
-        'O' => ['header' => 'Work Place', 'width' => 22.11, 'align' => Alignment::HORIZONTAL_LEFT],
-        'P' => ['header' => 'Shift', 'width' => 9.33, 'align' => Alignment::HORIZONTAL_CENTER],
-        'Q' => ['header' => 'Job Title', 'width' => 42.00, 'align' => Alignment::HORIZONTAL_LEFT],
-        'R' => ['header' => 'Job Grade', 'width' => 13.78, 'align' => Alignment::HORIZONTAL_CENTER],
-        'S' => ['header' => 'Steps', 'width' => 10.11, 'align' => Alignment::HORIZONTAL_CENTER],
-        'T' => ['header' => 'Educational Qualification', 'width' => 40.00, 'align' => Alignment::HORIZONTAL_CENTER],
-        'U' => ['header' => "Name of Institution\nGraduated from", 'width' => 34.00, 'align' => Alignment::HORIZONTAL_CENTER],
-        'V' => ['header' => 'Year of Graduation E.C', 'width' => 14.44, 'align' => Alignment::HORIZONTAL_CENTER],
-        'W' => ['header' => 'Cost Sharing Status', 'width' => 15.89, 'align' => Alignment::HORIZONTAL_CENTER],
-        'X' => ['header' => 'Professional License', 'width' => 15.55, 'align' => Alignment::HORIZONTAL_CENTER],
-        'Y' => ['header' => 'Trainings Acquired', 'width' => 18.00, 'align' => Alignment::HORIZONTAL_CENTER],
-        'Z' => ['header' => 'Gross Basic Salary', 'width' => 14.50, 'align' => Alignment::HORIZONTAL_RIGHT, 'format' => self::MONEY_FORMAT],
-        'AA' => ['header' => 'Responsibility Allowance', 'width' => 14.50, 'align' => Alignment::HORIZONTAL_RIGHT, 'format' => self::MONEY_FORMAT],
-        'AB' => ['header' => 'Project Allowance', 'width' => 13.50, 'align' => Alignment::HORIZONTAL_RIGHT, 'format' => self::MONEY_FORMAT],
-        'AC' => ['header' => 'Position Allowance', 'width' => 16.66, 'align' => Alignment::HORIZONTAL_RIGHT, 'format' => self::MONEY_FORMAT],
-        'AD' => ['header' => 'Daily Allowance', 'width' => 14.22, 'align' => Alignment::HORIZONTAL_RIGHT, 'format' => self::MONEY_FORMAT],
-        'AE' => ['header' => 'Desert Allowance', 'width' => 13.50, 'align' => Alignment::HORIZONTAL_RIGHT, 'format' => self::MONEY_FORMAT],
-        'AF' => ['header' => 'Housing Allowance', 'width' => 13.50, 'align' => Alignment::HORIZONTAL_RIGHT, 'format' => self::MONEY_FORMAT],
-        'AG' => ['header' => 'Transport Allowance', 'width' => 18.22, 'align' => Alignment::HORIZONTAL_RIGHT, 'format' => self::MONEY_FORMAT],
-        'AH' => ['header' => 'Fuel Allowance (Litre)', 'width' => 13.00, 'align' => Alignment::HORIZONTAL_RIGHT, 'format' => self::MONEY_FORMAT],
-        'AI' => ['header' => 'Fuel Allowance (Birr)', 'width' => 13.00, 'align' => Alignment::HORIZONTAL_RIGHT, 'format' => self::MONEY_FORMAT],
-        'AJ' => ['header' => 'Regular Perdiem', 'width' => 13.00, 'align' => Alignment::HORIZONTAL_RIGHT, 'format' => self::MONEY_FORMAT],
-        'AK' => ['header' => 'Monthly Regular Perdiem', 'width' => 14.00, 'align' => Alignment::HORIZONTAL_RIGHT, 'format' => self::MONEY_FORMAT],
-        'AL' => ['header' => '11% Pension Contribution', 'width' => 14.50, 'align' => Alignment::HORIZONTAL_RIGHT, 'format' => self::MONEY_FORMAT],
-        'AM' => ['header' => 'Total Gross Earning', 'width' => 15.00, 'align' => Alignment::HORIZONTAL_RIGHT, 'format' => self::MONEY_FORMAT],
-        'AN' => ['header' => "Performance Appraisal\nRound 1 (5 pts)", 'width' => 17.55, 'align' => Alignment::HORIZONTAL_CENTER],
-        'AO' => ['header' => "Performance Appraisal\nRound 2 (5 pts)", 'width' => 17.89, 'align' => Alignment::HORIZONTAL_CENTER],
-        'AP' => ['header' => 'Previous Experience (Y/M)', 'width' => 22.33, 'align' => Alignment::HORIZONTAL_CENTER],
-        'AQ' => ['header' => 'Company Experience (Y/M)', 'width' => 23.00, 'align' => Alignment::HORIZONTAL_CENTER],
-        'AR' => ['header' => 'Total Experience', 'width' => 18.00, 'align' => Alignment::HORIZONTAL_CENTER],
-        'AS' => ['header' => 'Disciplinary Action', 'width' => 13.33, 'align' => Alignment::HORIZONTAL_CENTER],
-        'AT' => ['header' => 'PSSSA No', 'width' => 13.78, 'align' => Alignment::HORIZONTAL_CENTER],
-        'AU' => ['header' => 'POESSA No', 'width' => 15.00, 'align' => Alignment::HORIZONTAL_CENTER],
-        'AV' => ['header' => 'TIN', 'width' => 14.00, 'align' => Alignment::HORIZONTAL_CENTER],
-        'AW' => ['header' => 'Bank Acct. No.', 'width' => 18.00, 'align' => Alignment::HORIZONTAL_CENTER],
-        'AX' => ['header' => 'Bank Name', 'width' => 24.00, 'align' => Alignment::HORIZONTAL_CENTER],
-        'AY' => ['header' => 'Plate Number', 'width' => 16.55, 'align' => Alignment::HORIZONTAL_CENTER],
-        'AZ' => ['header' => 'Telephone No.', 'width' => 17.22, 'align' => Alignment::HORIZONTAL_CENTER],
-        'BA' => ['header' => 'E-mail Address', 'width' => 22.00, 'align' => Alignment::HORIZONTAL_CENTER],
-        'BB' => ['header' => 'Emergency Contact Person', 'width' => 21.89, 'align' => Alignment::HORIZONTAL_CENTER],
-        'BC' => ['header' => 'Relationship', 'width' => 15.44, 'align' => Alignment::HORIZONTAL_CENTER],
-        'BD' => ['header' => 'Emergency Contact Phone', 'width' => 17.66, 'align' => Alignment::HORIZONTAL_CENTER],
-        'BE' => ['header' => 'Remark', 'width' => 18.00, 'align' => Alignment::HORIZONTAL_LEFT],
+        'A' => ['header' => 'File No', 'width' => 11.00, 'align' => Alignment::HORIZONTAL_CENTER],
+        'B' => ['header' => 'S.No', 'width' => 9.33, 'align' => Alignment::HORIZONTAL_CENTER],
+        'C' => ['header' => 'Full Name with Grand Father', 'width' => 32.44, 'align' => Alignment::HORIZONTAL_LEFT],
+        'D' => ['header' => 'Gender', 'width' => 9.44, 'align' => Alignment::HORIZONTAL_LEFT],
+        'E' => ['header' => "Date of Birth\n(D/M/Y) E.C", 'width' => 15.78, 'align' => Alignment::HORIZONTAL_CENTER],
+        'F' => ['header' => "Date of Birth\n(D/M/Y) G.C", 'width' => 15.78, 'align' => Alignment::HORIZONTAL_CENTER, 'format' => self::DATE_GC_FORMAT],
+        'G' => ['header' => 'Marital Status', 'width' => 17.00, 'align' => Alignment::HORIZONTAL_CENTER],
+        'H' => ['header' => 'Retirement Status', 'width' => 14.55, 'align' => Alignment::HORIZONTAL_CENTER],
+        'I' => ['header' => 'Term of Employment', 'width' => 16.11, 'align' => Alignment::HORIZONTAL_LEFT],
+        'J' => ['header' => "Date of Employment\n(D/M/Y) E.C", 'width' => 15.33, 'align' => Alignment::HORIZONTAL_CENTER],
+        'K' => ['header' => "Date of Employment\n(D/M/Y) G.C", 'width' => 15.66, 'align' => Alignment::HORIZONTAL_CENTER, 'format' => self::DATE_GC_FORMAT],
+        'L' => ['header' => "Date of Termination\n(D/M/Y) E.C", 'width' => 14.00, 'align' => Alignment::HORIZONTAL_CENTER],
+        'M' => ['header' => 'Department', 'width' => 23.89, 'align' => Alignment::HORIZONTAL_LEFT],
+        'N' => ['header' => 'Work Place', 'width' => 22.11, 'align' => Alignment::HORIZONTAL_LEFT],
+        'O' => ['header' => 'Shift', 'width' => 9.33, 'align' => Alignment::HORIZONTAL_CENTER],
+        'P' => ['header' => 'Job Title', 'width' => 42.00, 'align' => Alignment::HORIZONTAL_LEFT],
+        'Q' => ['header' => 'Job Grade', 'width' => 13.78, 'align' => Alignment::HORIZONTAL_CENTER],
+        'R' => ['header' => 'Steps', 'width' => 10.11, 'align' => Alignment::HORIZONTAL_CENTER],
+        'S' => ['header' => 'Educational Qualification', 'width' => 40.00, 'align' => Alignment::HORIZONTAL_CENTER],
+        'T' => ['header' => "Name of Institution\nGraduated from", 'width' => 34.00, 'align' => Alignment::HORIZONTAL_CENTER],
+        'U' => ['header' => 'Year of Graduation E.C', 'width' => 14.44, 'align' => Alignment::HORIZONTAL_CENTER],
+        'V' => ['header' => 'Cost Sharing Status', 'width' => 15.89, 'align' => Alignment::HORIZONTAL_CENTER],
+        'W' => ['header' => 'Professional License', 'width' => 15.55, 'align' => Alignment::HORIZONTAL_CENTER],
+        'X' => ['header' => 'Trainings Acquired', 'width' => 18.00, 'align' => Alignment::HORIZONTAL_CENTER],
+        'Y' => ['header' => 'Gross Basic Salary', 'width' => 14.50, 'align' => Alignment::HORIZONTAL_RIGHT, 'format' => self::MONEY_FORMAT],
+        'Z' => ['header' => 'Responsibility Allowance', 'width' => 14.50, 'align' => Alignment::HORIZONTAL_RIGHT, 'format' => self::MONEY_FORMAT],
+        'AA' => ['header' => 'Project Allowance', 'width' => 13.50, 'align' => Alignment::HORIZONTAL_RIGHT, 'format' => self::MONEY_FORMAT],
+        'AB' => ['header' => 'Position Allowance', 'width' => 16.66, 'align' => Alignment::HORIZONTAL_RIGHT, 'format' => self::MONEY_FORMAT],
+        'AC' => ['header' => 'Daily Allowance', 'width' => 14.22, 'align' => Alignment::HORIZONTAL_RIGHT, 'format' => self::MONEY_FORMAT],
+        'AD' => ['header' => 'Desert Allowance', 'width' => 13.50, 'align' => Alignment::HORIZONTAL_RIGHT, 'format' => self::MONEY_FORMAT],
+        'AE' => ['header' => 'Housing Allowance', 'width' => 13.50, 'align' => Alignment::HORIZONTAL_RIGHT, 'format' => self::MONEY_FORMAT],
+        'AF' => ['header' => 'Transport Allowance', 'width' => 18.22, 'align' => Alignment::HORIZONTAL_RIGHT, 'format' => self::MONEY_FORMAT],
+        'AG' => ['header' => 'Fuel Allowance (Litre)', 'width' => 13.00, 'align' => Alignment::HORIZONTAL_RIGHT, 'format' => self::MONEY_FORMAT],
+        'AH' => ['header' => 'Fuel Allowance (Birr)', 'width' => 13.00, 'align' => Alignment::HORIZONTAL_RIGHT, 'format' => self::MONEY_FORMAT],
+        'AI' => ['header' => 'Regular Perdiem', 'width' => 13.00, 'align' => Alignment::HORIZONTAL_RIGHT, 'format' => self::MONEY_FORMAT],
+        'AJ' => ['header' => 'Monthly Regular Perdiem', 'width' => 14.00, 'align' => Alignment::HORIZONTAL_RIGHT, 'format' => self::MONEY_FORMAT],
+        'AK' => ['header' => '11% Pension Contribution', 'width' => 14.50, 'align' => Alignment::HORIZONTAL_RIGHT, 'format' => self::MONEY_FORMAT],
+        'AL' => ['header' => 'Total Gross Earning', 'width' => 15.00, 'align' => Alignment::HORIZONTAL_RIGHT, 'format' => self::MONEY_FORMAT],
+        'AM' => ['header' => "Performance Appraisal\nRound 1 (5 pts)", 'width' => 17.55, 'align' => Alignment::HORIZONTAL_CENTER],
+        'AN' => ['header' => "Performance Appraisal\nRound 2 (5 pts)", 'width' => 17.89, 'align' => Alignment::HORIZONTAL_CENTER],
+        'AO' => ['header' => 'Previous Experience (Y/M)', 'width' => 22.33, 'align' => Alignment::HORIZONTAL_CENTER],
+        'AP' => ['header' => 'Company Experience (Y/M)', 'width' => 23.00, 'align' => Alignment::HORIZONTAL_CENTER],
+        'AQ' => ['header' => 'Total Experience', 'width' => 18.00, 'align' => Alignment::HORIZONTAL_CENTER],
+        'AR' => ['header' => 'Disciplinary Action', 'width' => 13.33, 'align' => Alignment::HORIZONTAL_CENTER],
+        'AS' => ['header' => 'PSSSA No', 'width' => 13.78, 'align' => Alignment::HORIZONTAL_CENTER],
+        'AT' => ['header' => 'POESSA No', 'width' => 15.00, 'align' => Alignment::HORIZONTAL_CENTER],
+        'AU' => ['header' => 'TIN', 'width' => 14.00, 'align' => Alignment::HORIZONTAL_CENTER],
+        'AV' => ['header' => 'Bank Acct. No.', 'width' => 18.00, 'align' => Alignment::HORIZONTAL_CENTER],
+        'AW' => ['header' => 'Bank Name', 'width' => 24.00, 'align' => Alignment::HORIZONTAL_CENTER],
+        'AX' => ['header' => 'Plate Number', 'width' => 16.55, 'align' => Alignment::HORIZONTAL_CENTER],
+        'AY' => ['header' => 'Telephone No.', 'width' => 17.22, 'align' => Alignment::HORIZONTAL_CENTER],
+        'AZ' => ['header' => 'E-mail Address', 'width' => 22.00, 'align' => Alignment::HORIZONTAL_CENTER],
+        'BA' => ['header' => 'Emergency Contact Person', 'width' => 21.89, 'align' => Alignment::HORIZONTAL_CENTER],
+        'BB' => ['header' => 'Relationship', 'width' => 15.44, 'align' => Alignment::HORIZONTAL_CENTER],
+        'BC' => ['header' => 'Emergency Contact Phone', 'width' => 17.66, 'align' => Alignment::HORIZONTAL_CENTER],
+        'BD' => ['header' => 'Remark', 'width' => 18.00, 'align' => Alignment::HORIZONTAL_LEFT],
     ];
 
     public function __construct(
@@ -217,67 +216,66 @@ class EmployeeMasterWorkbookService
         $this->applyHeadersAndLayout($sheet);
 
         $sampleRow = [
-            'A' => '',
-            'B' => 'ELH-099',
-            'C' => 1,
-            'D' => 'Abebe Kebede Tessema',
-            'E' => 'Male',
-            'F' => '15/06/1988',
-            'G' => $this->toExcelDate('1996-02-23'),
-            'H' => 'Single',
-            'I' => 'Active',
-            'J' => 'Permanent',
-            'K' => '07/05/2016',
-            'L' => $this->toExcelDate('2024-01-15'),
-            'M' => '',
-            'N' => 'Construction & Engineering',
-            'O' => 'Project',
-            'P' => '',
-            'Q' => 'Project Surveyor',
-            'R' => 'V',
-            'S' => '4',
-            'T' => 'BSc in Civil Engineering',
-            'U' => 'Addis Ababa University',
-            'V' => '2014',
+            'A' => 'ELH-099',
+            'B' => 1,
+            'C' => 'Abebe Kebede Tessema',
+            'D' => 'Male',
+            'E' => '15/06/1988',
+            'F' => $this->toExcelDate('1996-02-23'),
+            'G' => 'Single',
+            'H' => 'Active',
+            'I' => 'Permanent',
+            'J' => '07/05/2016',
+            'K' => $this->toExcelDate('2024-01-15'),
+            'L' => '',
+            'M' => 'Construction & Engineering',
+            'N' => 'Project',
+            'O' => '',
+            'P' => 'Project Surveyor',
+            'Q' => 'V',
+            'R' => '4',
+            'S' => 'BSc in Civil Engineering',
+            'T' => 'Addis Ababa University',
+            'U' => '2014',
+            'V' => '',
             'W' => '',
             'X' => '',
-            'Y' => '',
-            'Z' => 18500.00,
-            'AA' => null,
-            'AB' => 3500.00,
+            'Y' => 18500.00,
+            'Z' => null,
+            'AA' => 3500.00,
+            'AB' => null,
             'AC' => null,
             'AD' => null,
             'AE' => null,
-            'AF' => null,
-            'AG' => 2200.00,
+            'AF' => 2200.00,
+            'AG' => null,
             'AH' => null,
             'AI' => null,
             'AJ' => null,
-            'AK' => null,
-            'AL' => 2035.00,
-            'AM' => 24200.00,
+            'AK' => 2035.00,
+            'AL' => 24200.00,
+            'AM' => '',
             'AN' => '',
             'AO' => '',
-            'AP' => '',
-            'AQ' => '=DATEDIF(L3,TODAY(),"y") & "Year," & DATEDIF(L3,TODAY(),"YM") & "Months," & DATEDIF(L3,TODAY(),"MD") & "Days"',
+            'AP' => '=DATEDIF(K3,TODAY(),"y") & "Year," & DATEDIF(K3,TODAY(),"YM") & "Months," & DATEDIF(K3,TODAY(),"MD") & "Days"',
+            'AQ' => '',
             'AR' => '',
             'AS' => '',
             'AT' => '',
-            'AU' => '',
-            'AV' => '0012345678',
-            'AW' => '1000123456789',
-            'AX' => 'Commercial Bank of Ethiopia (CBE)',
-            'AY' => '',
-            'AZ' => '09-11-22-33-44',
-            'BA' => 'abebe@elhadar.com',
-            'BB' => 'Kebede Tessema',
-            'BC' => 'Father',
-            'BD' => '09-11-00-11-22',
-            'BE' => 'Permanent',
+            'AU' => '0012345678',
+            'AV' => '1000123456789',
+            'AW' => 'Commercial Bank of Ethiopia (CBE)',
+            'AX' => '',
+            'AY' => '09-11-22-33-44',
+            'AZ' => 'abebe@elhadar.com',
+            'BA' => 'Kebede Tessema',
+            'BB' => 'Father',
+            'BC' => '09-11-00-11-22',
+            'BD' => 'Permanent',
         ];
 
         $this->writeFormattedRow($sheet, 3, $sampleRow);
-        $sheet->setAutoFilter('A2:BE3');
+        $sheet->setAutoFilter('A2:BD3');
 
         return $spreadsheet;
     }
@@ -302,7 +300,7 @@ class EmployeeMasterWorkbookService
         }
 
         $lastDataRow = max(2, $rowIndex - 1);
-        $sheet->setAutoFilter("A2:BE{$lastDataRow}");
+        $sheet->setAutoFilter("A2:BD{$lastDataRow}");
     }
 
     /**
@@ -378,7 +376,7 @@ class EmployeeMasterWorkbookService
     }
 
     /**
-     * Map an Employee model (with loaded relations) to the 57-column layout.
+     * Map an Employee model (with loaded relations) to the 56-column layout.
      *
      * @return array<string, mixed>
      */
@@ -431,7 +429,7 @@ class EmployeeMasterWorkbookService
 
         $companyExperienceValue = $emp->company_experience ?? '';
         if (! $isSeparatedSheet && $emp->status !== 'Separated' && $emp->employment_date && Carbon::parse($emp->employment_date)->lte(Carbon::today())) {
-            $companyExperienceValue = "=DATEDIF(L{$excelRow},TODAY(),\"y\") & \"Year,\" & DATEDIF(L{$excelRow},TODAY(),\"YM\") & \"Months,\" & DATEDIF(L{$excelRow},TODAY(),\"MD\") & \"Days\"";
+            $companyExperienceValue = "=DATEDIF(K{$excelRow},TODAY(),\"y\") & \"Year,\" & DATEDIF(K{$excelRow},TODAY(),\"YM\") & \"Months,\" & DATEDIF(K{$excelRow},TODAY(),\"MD\") & \"Days\"";
         } elseif ($tenureFormatted !== '') {
             $companyExperienceValue = $tenureFormatted;
         }
@@ -458,63 +456,62 @@ class EmployeeMasterWorkbookService
             : ($emp->remarks ?: $emp->status);
 
         return [
-            'A' => $emp->employee_id_no ?? '',
-            'B' => $emp->file_no ?? '',
-            'C' => $serial,
-            'D' => $emp->full_name ?? '',
-            'E' => $emp->gender ?? '',
-            'F' => $birthEc,
-            'G' => $this->toExcelDate($emp->birth_date),
-            'H' => $emp->marital_status ?? '',
-            'I' => $retirementStatus,
-            'J' => $termOfEmployment,
-            'K' => $empEc,
-            'L' => $this->toExcelDate($emp->employment_date),
-            'M' => $termEc,
-            'N' => $emp->department?->name ?? '',
-            'O' => $emp->work_place ?? '',
-            'P' => '',
-            'Q' => $emp->position ?? '',
-            'R' => $emp->grade ?? '',
-            'S' => $emp->step ?? '',
-            'T' => $emp->education_status ?? '',
-            'U' => $emp->institution ?? '',
-            'V' => $emp->graduation_year_ec ?? '',
-            'W' => $emp->cost_sharing_status ?? '',
-            'X' => $emp->professional_license ?? '',
-            'Y' => $trainings,
-            'Z' => $this->moneyOrNull($sal?->basic_salary),
-            'AA' => $this->moneyOrNull($sal?->responsibility_allowance),
-            'AB' => $this->moneyOrNull($sal?->project_allowance),
-            'AC' => $this->moneyOrNull($sal?->position_allowance),
-            'AD' => $this->moneyOrNull($sal?->daily_allowance),
-            'AE' => $this->moneyOrNull($desertAllowance),
-            'AF' => $this->moneyOrNull($sal?->house_allowance),
-            'AG' => $this->moneyOrNull($sal?->transport_allowance),
-            'AH' => $this->moneyOrNull($sal?->fuel_allowance_litres),
-            'AI' => $this->moneyOrNull($sal?->fuel_allowance_amount),
-            'AJ' => $this->moneyOrNull($sal?->perdiem),
-            'AK' => $this->moneyOrNull($sal?->monthly_perdiem),
-            'AL' => $this->moneyOrNull($sal?->pension_company),
-            'AM' => $this->moneyOrNull($sal?->total_salary),
-            'AN' => $emp->performance_score_round_1 ?? '',
-            'AO' => $emp->performance_score_round_2 ?? '',
-            'AP' => $emp->previous_experience ?? '',
-            'AQ' => $companyExperienceValue,
-            'AR' => $totalExperienceValue,
-            'AS' => $emp->disciplinary_action ?? '',
-            'AT' => $emp->psssa_no ?? '',
-            'AU' => $emp->poessa_no ?? '',
-            'AV' => $emp->tin_no ?? '',
-            'AW' => $emp->bank_account_no ?? '',
-            'AX' => $emp->bank_name ?? '',
-            'AY' => $emp->plate_number ?? '',
-            'AZ' => $emp->phone ?? '',
-            'BA' => $emp->email ?? '',
-            'BB' => $emp->emergency_contact_name ?? '',
-            'BC' => $emp->emergency_contact_relationship ?? '',
-            'BD' => $emp->emergency_contact_phone ?? '',
-            'BE' => $remark ?? '',
+            'A' => $emp->file_no ?? '',
+            'B' => $serial,
+            'C' => $emp->full_name ?? '',
+            'D' => $emp->gender ?? '',
+            'E' => $birthEc,
+            'F' => $this->toExcelDate($emp->birth_date),
+            'G' => $emp->marital_status ?? '',
+            'H' => $retirementStatus,
+            'I' => $termOfEmployment,
+            'J' => $empEc,
+            'K' => $this->toExcelDate($emp->employment_date),
+            'L' => $termEc,
+            'M' => $emp->department?->name ?? '',
+            'N' => $emp->work_place ?? '',
+            'O' => '',
+            'P' => $emp->position ?? '',
+            'Q' => $emp->grade ?? '',
+            'R' => $emp->step ?? '',
+            'S' => $emp->education_status ?? '',
+            'T' => $emp->institution ?? '',
+            'U' => $emp->graduation_year_ec ?? '',
+            'V' => $emp->cost_sharing_status ?? '',
+            'W' => $emp->professional_license ?? '',
+            'X' => $trainings,
+            'Y' => $this->moneyOrNull($sal?->basic_salary),
+            'Z' => $this->moneyOrNull($sal?->responsibility_allowance),
+            'AA' => $this->moneyOrNull($sal?->project_allowance),
+            'AB' => $this->moneyOrNull($sal?->position_allowance),
+            'AC' => $this->moneyOrNull($sal?->daily_allowance),
+            'AD' => $this->moneyOrNull($desertAllowance),
+            'AE' => $this->moneyOrNull($sal?->house_allowance),
+            'AF' => $this->moneyOrNull($sal?->transport_allowance),
+            'AG' => $this->moneyOrNull($sal?->fuel_allowance_litres),
+            'AH' => $this->moneyOrNull($sal?->fuel_allowance_amount),
+            'AI' => $this->moneyOrNull($sal?->perdiem),
+            'AJ' => $this->moneyOrNull($sal?->monthly_perdiem),
+            'AK' => $this->moneyOrNull($sal?->pension_company),
+            'AL' => $this->moneyOrNull($sal?->total_salary),
+            'AM' => $emp->performance_score_round_1 ?? '',
+            'AN' => $emp->performance_score_round_2 ?? '',
+            'AO' => $emp->previous_experience ?? '',
+            'AP' => $companyExperienceValue,
+            'AQ' => $totalExperienceValue,
+            'AR' => $emp->disciplinary_action ?? '',
+            'AS' => $emp->psssa_no ?? '',
+            'AT' => $emp->poessa_no ?? '',
+            'AU' => $emp->tin_no ?? '',
+            'AV' => $emp->bank_account_no ?? '',
+            'AW' => $emp->bank_name ?? '',
+            'AX' => $emp->plate_number ?? '',
+            'AY' => $emp->phone ?? '',
+            'AZ' => $emp->email ?? '',
+            'BA' => $emp->emergency_contact_name ?? '',
+            'BB' => $emp->emergency_contact_relationship ?? '',
+            'BC' => $emp->emergency_contact_phone ?? '',
+            'BD' => $remark ?? '',
         ];
     }
 
@@ -525,7 +522,7 @@ class EmployeeMasterWorkbookService
      */
     protected function writeFormattedRow(Worksheet $sheet, int $rowIndex, array $rowData): void
     {
-        $stringCols = ['A', 'B', 'F', 'K', 'M', 'R', 'S', 'V', 'AT', 'AU', 'AV', 'AW', 'AZ', 'BD'];
+        $stringCols = ['A', 'E', 'J', 'L', 'Q', 'R', 'U', 'AS', 'AT', 'AU', 'AV', 'AY', 'BC'];
 
         foreach (self::COLUMNS as $col => $meta) {
             $coord = "{$col}{$rowIndex}";
@@ -546,7 +543,7 @@ class EmployeeMasterWorkbookService
             }
         }
 
-        $rowRange = "A{$rowIndex}:BE{$rowIndex}";
+        $rowRange = "A{$rowIndex}:BD{$rowIndex}";
         $sheet->getStyle($rowRange)->applyFromArray([
             'font' => [
                 'name' => self::FONT_NAME,
@@ -610,6 +607,6 @@ class EmployeeMasterWorkbookService
      */
     public static function columnCount(): int
     {
-        return Coordinate::columnIndexFromString('BE');
+        return Coordinate::columnIndexFromString('BD');
     }
 }
