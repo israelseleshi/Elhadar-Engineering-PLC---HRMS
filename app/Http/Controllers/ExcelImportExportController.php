@@ -5,16 +5,26 @@ namespace App\Http\Controllers;
 use App\Models\AuditLog;
 use App\Models\Department;
 use App\Models\Employee;
+use App\Models\SystemSetting;
+use App\Services\EmployeeMasterWorkbookService;
 use App\Services\EthiopianCalendarService;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use PhpOffice\PhpSpreadsheet\IOFactory;
+use PhpOffice\PhpSpreadsheet\Shared\Date as ExcelDate;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ExcelImportExportController extends Controller
 {
+    public function __construct(
+        protected EmployeeMasterWorkbookService $workbookService,
+    ) {}
+
     /**
      * Display the Excel Import & Reconciliation Center (Consolidated into Staff Directory).
      */
@@ -42,6 +52,13 @@ class ExcelImportExportController extends Controller
         }
 
         $headerRow = array_shift($rows);
+        $firstCell = strtoupper(trim((string) ($headerRow['A'] ?? '')));
+        $rowNumber = 1;
+        if (str_contains($firstCell, 'PERSONAL IDENTIFICATION') && ! empty($rows)) {
+            $headerRow = array_shift($rows);
+            $rowNumber = 2;
+        }
+
         $headerMap = [];
         foreach ($headerRow as $colLetter => $headerText) {
             if ($headerText) {
@@ -57,7 +74,6 @@ class ExcelImportExportController extends Controller
         $departments = Department::pluck('id', 'name')->toArray();
         $existingFileNos = Employee::pluck('id', 'file_no')->toArray();
 
-        $rowNumber = 1;
         foreach ($rows as $row) {
             $rowNumber++;
 
@@ -76,23 +92,27 @@ class ExcelImportExportController extends Controller
                 $h = $headerMap[$col] ?? '';
                 $valStr = is_string($val) ? trim($val) : (string) $val;
 
-                if (in_array($h, ['fileno', 'idno', 'empno', 'filenumber', 'id'])) {
+                if (in_array($h, ['fileno', 'idno', 'empno', 'filenumber', 'id'], true)) {
                     $fileNo = $valStr;
-                } elseif (in_array($h, ['fullname', 'name', 'employeename'])) {
+                } elseif (in_array($h, ['fullname', 'fullnamewithgrandfather', 'name', 'employeename'], true)) {
                     $fullName = $valStr;
-                } elseif (in_array($h, ['department', 'dept'])) {
+                } elseif (in_array($h, ['department', 'dept'], true)) {
                     $deptName = $valStr;
-                } elseif (in_array($h, ['position', 'jobtitle', 'title'])) {
+                } elseif (in_array($h, ['position', 'jobtitle', 'title'], true)) {
                     $position = $valStr;
-                } elseif (in_array($h, ['workplace', 'worksite', 'site', 'location'])) {
-                    $workPlace = stripos($valStr, 'head') !== false ? 'Head Office' : 'Project';
-                } elseif (in_array($h, ['gender', 'sex', 'male', 'female', 'gendersex'])) {
+                } elseif (in_array($h, ['workplace', 'worksite', 'site', 'location'], true)) {
+                    $workPlace = stripos($valStr, 'head') !== false || strtoupper($valStr) === 'H.O' ? 'Head Office' : ($valStr ?: 'Project');
+                } elseif (in_array($h, ['gender', 'sex', 'male', 'female', 'gendersex'], true)) {
                     $gender = (stripos($valStr, 'f') === 0 || strtolower($valStr) === 'female') ? 'Female' : 'Male';
-                } elseif (in_array($h, ['basicsalary', 'salary', 'basicwage', 'basic'])) {
+                } elseif (in_array($h, ['basicsalary', 'grossbasicsalary', 'salary', 'basicwage', 'basic'], true)) {
                     $basicSalary = (float) preg_replace('/[^0-9.]/', '', $valStr);
-                } elseif (in_array($h, ['employmentdate', 'hiredate', 'startdate'])) {
-                    $employmentDate = $valStr;
-                } elseif (in_array($h, ['employmentdateec', 'hiredateec', 'startdateec'])) {
+                } elseif (in_array($h, ['employmentdate', 'dateofemploymentdmygc', 'hiredate', 'startdate'], true)) {
+                    if (is_numeric($val) && (float) $val > 10000) {
+                        $employmentDate = ExcelDate::excelToDateTimeObject((float) $val)->format('Y-m-d');
+                    } else {
+                        $employmentDate = $valStr;
+                    }
+                } elseif (in_array($h, ['employmentdateec', 'dateofemploymentdmyec', 'hiredateec', 'startdateec'], true)) {
                     $employmentDateEc = $valStr;
                 }
             }
@@ -295,143 +315,131 @@ class ExcelImportExportController extends Controller
     }
 
     /**
-     * Download standard Excel/CSV onboarding template.
+     * Download standard Excel (.xlsx) onboarding template matching Tikemet Active manPower layout.
      */
     public function downloadTemplate(): StreamedResponse
     {
-        $headers = [
-            'Content-Type' => 'text/csv',
-            'Content-Disposition' => 'attachment; filename="Elhadar_HRMS_Import_Template.csv"',
-        ];
+        $spreadsheet = $this->workbookService->buildBlankTemplate();
 
-        return response()->stream(function () {
-            $handle = fopen('php://output', 'w');
-            fputcsv($handle, [
-                'File No',
-                'Full Name',
-                'Gender',
-                'Department',
-                'Position',
-                'Work Place',
-                'Basic Salary',
-                'Employment Date',
-                'Employment Date EC',
-            ]);
-            fputcsv($handle, [
-                'ELH-099',
-                'Abebe Kebede Tessema',
-                'Male',
-                'Engineering',
-                'Project Surveyor',
-                'Project',
-                '18500',
-                '2024-01-15',
-                '2016-05-07',
-            ]);
-            fclose($handle);
-        }, 200, $headers);
+        return $this->streamSpreadsheet($spreadsheet, 'Elhadar_HRMS_Import_Template.xlsx');
     }
 
     /**
-     * Export master employee roster to CSV.
+     * Export 3-sheet HR master roster (.xlsx): Active Manpower, Separated Employees, and New Employees.
      */
     public function export(Request $request): StreamedResponse
     {
-        $query = Employee::with(['department', 'currentSalary'])->orderBy('file_no');
+        $relations = ['department', 'currentSalary', 'separation', 'trainingRecords'];
+        $cutoff = (string) SystemSetting::get('new_hire_cutoff_date', '2026-07-08');
 
+        $activeQuery = Employee::with($relations)->active()->orderBy('file_no');
         if ($status = $request->input('status')) {
-            $query->where('status', $status);
-        }
-        if ($workPlace = $request->input('work_place')) {
-            $query->where('work_place', $workPlace);
-        }
-
-        $employees = $query->get();
-        $dateStr = now()->format('Y-m-d');
-        $fileName = "Elhadar_Staff_Roster_{$dateStr}.csv";
-
-        $headers = [
-            'Content-Type' => 'text/csv',
-            'Content-Disposition' => "attachment; filename=\"{$fileName}\"",
-        ];
-
-        return response()->stream(function () use ($employees) {
-            $handle = fopen('php://output', 'w');
-            fputcsv($handle, [
-                'File No',
-                'Full Name',
-                'Gender',
-                'Marital Status',
-                'Date of Birth (E.C.)',
-                'Date of Birth (G.C.)',
-                'Department',
-                'Position',
-                'Job Grade',
-                'Step',
-                'Work Place',
-                'Employment Type',
-                'Contract Type',
-                'Status',
-                'Employment Date (G.C.)',
-                'Employment Date (E.C.)',
-                'Basic Salary (ETB)',
-                'Responsibility Allowance (ETB)',
-                'Gross Salary (ETB)',
-                'Employee Pension 7% (ETB)',
-                'Company Pension 11% (ETB)',
-                'Phone',
-                'Email',
-                'Emergency Contact Person',
-                'Relationship',
-                'Emergency Contact Phone',
-                'TIN No',
-                'Bank Name',
-                'Bank Account No',
-                'POESSA No',
-                'PSSSA No',
-                'Plate Number',
-                'Remarks',
-            ]);
-
-            foreach ($employees as $emp) {
-                $sal = $emp->currentSalary;
-                fputcsv($handle, [
-                    $emp->file_no,
-                    $emp->full_name,
-                    $emp->gender,
-                    $emp->marital_status ?? 'Single',
-                    $emp->birth_date_ec ?? '',
-                    $emp->birth_date ? Carbon::parse($emp->birth_date)->toDateString() : '',
-                    $emp->department?->name ?? '—',
-                    $emp->position,
-                    $emp->grade ?? '',
-                    $emp->step ?? '',
-                    $emp->work_place,
-                    $emp->employment_type,
-                    $emp->contract_type,
-                    $emp->status,
-                    $emp->employment_date ? Carbon::parse($emp->employment_date)->toDateString() : '',
-                    $emp->employment_date_ec ?? '',
-                    $sal?->basic_salary ?? 0,
-                    $sal?->responsibility_allowance ?? 0,
-                    $sal?->total_salary ?? 0,
-                    $sal?->pension_employee ?? 0,
-                    $sal?->pension_company ?? 0,
-                    $emp->phone ?? '',
-                    $emp->email ?? '',
-                    $emp->emergency_contact_name ?? '',
-                    $emp->emergency_contact_relationship ?? '',
-                    $emp->emergency_contact_phone ?? '',
-                    $emp->tin_no ?? '',
-                    $emp->bank_name ?? '',
-                    $emp->bank_account_no ?? '',
-                    $emp->poessa_no ?? '',
-                    $emp->psssa_no ?? '',
-                    $emp->plate_number ?? '',
-                    $emp->remarks ?? '',
-                ]);
+            $statuses = is_array($status) ? $status : explode(',', (string) $status);
+            $statuses = array_values(array_filter(array_map('trim', $statuses)));
+            if (! empty($statuses)) {
+                $activeQuery->whereIn('status', $statuses);
             }
-            fclose($handle);
-        }, 200, $headers);
+        }
+        $this->applyExportFilters($activeQuery, $request);
+
+        $separatedQuery = Employee::with($relations)->where('status', 'Separated')->orderBy('file_no');
+        $this->applyExportFilters($separatedQuery, $request);
+
+        $newEmployeesQuery = Employee::with($relations)
+            ->active()
+            ->where('employment_date', '>=', $cutoff)
+            ->orderByDesc('employment_date')
+            ->orderBy('file_no');
+        $this->applyExportFilters($newEmployeesQuery, $request);
+
+        $spreadsheet = $this->workbookService->buildRosterWorkbook(
+            $activeQuery->get(),
+            $separatedQuery->get(),
+            $newEmployeesQuery->get(),
+        );
+
+        $dateStr = now()->format('Y-m-d');
+
+        return $this->streamSpreadsheet($spreadsheet, "Elhadar_Staff_Roster_{$dateStr}.xlsx");
+    }
+
+    /**
+     * Apply directory search, department, workplace, position, and selected-ID filters to an export query.
+     *
+     * @param  Builder<Employee>  $query
+     */
+    protected function applyExportFilters(Builder $query, Request $request): void
+    {
+        if ($idsInput = $request->input('ids')) {
+            $ids = is_array($idsInput) ? $idsInput : explode(',', (string) $idsInput);
+            $ids = array_values(array_filter(array_map('intval', $ids)));
+            if (! empty($ids)) {
+                $query->whereIn('id', $ids);
+            }
+        }
+
+        if ($search = trim((string) $request->input('search', ''))) {
+            $query->where(function (Builder $q) use ($search) {
+                $q->where('full_name', 'like', "%{$search}%")
+                    ->orWhere('file_no', 'like', "%{$search}%")
+                    ->orWhere('phone', 'like', "%{$search}%")
+                    ->orWhere('position', 'like', "%{$search}%")
+                    ->orWhere('tin_no', 'like', "%{$search}%")
+                    ->orWhere('poessa_no', 'like', "%{$search}%")
+                    ->orWhere('psssa_no', 'like', "%{$search}%");
+            });
+        }
+
+        if ($deptInput = $request->input('department_id')) {
+            $deptIds = is_array($deptInput) ? $deptInput : explode(',', (string) $deptInput);
+            $deptIds = array_values(array_filter(array_map('trim', $deptIds)));
+            if (! empty($deptIds)) {
+                $query->whereIn('department_id', $deptIds);
+            }
+        }
+
+        if ($workPlaceInput = $request->input('work_place')) {
+            $workPlaces = is_array($workPlaceInput) ? $workPlaceInput : explode(',', (string) $workPlaceInput);
+            $workPlaces = array_values(array_filter(array_map('trim', $workPlaces)));
+            if (! empty($workPlaces)) {
+                $query->where(function (Builder $q) use ($workPlaces) {
+                    $hasHO = in_array('Head Office', $workPlaces, true) || in_array('H.O', $workPlaces, true);
+                    $hasProject = in_array('Project', $workPlaces, true);
+                    $regularPlaces = array_diff($workPlaces, ['Head Office', 'H.O', 'Project']);
+
+                    if ($hasHO) {
+                        $q->orWhereIn('work_place', ['Head Office', 'H.O']);
+                    }
+                    if ($hasProject) {
+                        $q->orWhereNotIn('work_place', ['Head Office', 'H.O']);
+                    }
+                    if (! empty($regularPlaces)) {
+                        $q->orWhereIn('work_place', $regularPlaces);
+                    }
+                });
+            }
+        }
+
+        if ($positionInput = $request->input('position')) {
+            $positions = is_array($positionInput) ? $positionInput : explode(',', (string) $positionInput);
+            $positions = array_values(array_filter(array_map('trim', $positions)));
+            if (! empty($positions)) {
+                $query->whereIn('position', $positions);
+            }
+        }
+    }
+
+    /**
+     * Stream a PhpSpreadsheet instance as an XLSX download.
+     */
+    protected function streamSpreadsheet(Spreadsheet $spreadsheet, string $fileName): StreamedResponse
+    {
+        return response()->streamDownload(function () use ($spreadsheet) {
+            $writer = new Xlsx($spreadsheet);
+            $writer->save('php://output');
+        }, $fileName, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'Cache-Control' => 'max-age=0',
+        ]);
     }
 }

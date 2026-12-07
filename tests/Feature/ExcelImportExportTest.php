@@ -2,11 +2,15 @@
 
 namespace Tests\Feature;
 
-use App\Models\AuditLog;
 use App\Models\Department;
 use App\Models\Employee;
+use App\Models\Separation;
+use App\Models\SystemSetting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use PhpOffice\PhpSpreadsheet\IOFactory;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use Tests\TestCase;
 
 class ExcelImportExportTest extends TestCase
@@ -33,32 +37,189 @@ class ExcelImportExportTest extends TestCase
         $response->assertRedirect(route('employees.index', ['openImport' => 'true']));
     }
 
-    public function test_user_can_download_import_template(): void
+    public function test_user_can_download_import_template_as_formatted_xlsx(): void
     {
         $user = User::factory()->create(['role' => 'HRAdmin']);
 
         $response = $this->actingAs($user)->get('/import/template');
 
         $response->assertOk();
-        $response->assertHeader('Content-Disposition', 'attachment; filename="Elhadar_HRMS_Import_Template.csv"');
+        $this->assertStringContainsString(
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            (string) $response->headers->get('Content-Type')
+        );
+        $this->assertStringContainsString(
+            'Elhadar_HRMS_Import_Template.xlsx',
+            (string) $response->headers->get('Content-Disposition')
+        );
+
+        $spreadsheet = $this->loadStreamedSpreadsheet($response);
+        $sheet = $spreadsheet->getSheetByName('Active Manpower');
+        $this->assertNotNull($sheet);
+        $this->assertSame('1. PERSONAL IDENTIFICATION', $sheet->getCell('A1')->getValue());
+        $this->assertSame('8. REMARKS', $sheet->getCell('BE1')->getValue());
+        $this->assertSame('File No', $sheet->getCell('B2')->getValue());
+        $this->assertSame('ELH-099', $sheet->getCell('B3')->getValue());
+        $this->assertSame('FF4DA6E0', $sheet->getStyle('A1')->getFill()->getStartColor()->getARGB());
+        $this->assertSame('FFC9E6FF', $sheet->getStyle('B2')->getFill()->getStartColor()->getARGB());
     }
 
-    public function test_user_can_download_employee_export_csv(): void
+    public function test_user_can_download_three_sheet_employee_export_xlsx(): void
     {
         $user = User::factory()->create(['role' => 'HRAdmin']);
         $dept = Department::factory()->create(['name' => 'Surveying']);
-        Employee::factory()->create([
+
+        SystemSetting::set('new_hire_cutoff_date', '2026-07-08', 'date', 'hr_policy');
+
+        $permanent = Employee::factory()->create([
             'department_id' => $dept->id,
             'file_no' => 'SRV-888',
             'full_name' => 'Tewodros Kassahun',
             'status' => 'Permanent',
+            'employment_date' => '2023-01-15',
+            'employment_date_ec' => '07/05/2015',
+            'poessa_no' => 'POESSA-111',
+            'psssa_no' => 'PSSSA-222',
+            'plate_number' => '3-A-77777',
+            'emergency_contact_name' => 'Sara Daniel',
+            'emergency_contact_relationship' => 'Sister',
+            'emergency_contact_phone' => '0922334455',
+            'email' => 'tewodros@elhadar.com',
+            'remarks' => 'Certified Senior Surveyor',
+        ]);
+        $permanent->salaries()->create([
+            'basic_salary' => 25000,
+            'total_salary' => 28000,
+            'pension_employee' => 1750,
+            'pension_company' => 2750,
+            'effective_date' => '2023-01-15',
+            'is_current' => true,
         ]);
 
-        $response = $this->actingAs($user)->get('/export/employees?status=Permanent');
+        $probationNewHire = Employee::factory()->create([
+            'department_id' => $dept->id,
+            'file_no' => 'SRV-901',
+            'full_name' => 'Hana Girma Bekele',
+            'status' => 'Probation',
+            'employment_date' => '2026-10-10',
+            'employment_date_ec' => '30/01/2019',
+        ]);
+
+        $separated = Employee::factory()->create([
+            'department_id' => $dept->id,
+            'file_no' => 'SRV-700',
+            'full_name' => 'Dawit Alemu Tadesse',
+            'status' => 'Separated',
+            'employment_date' => '2022-05-01',
+            'employment_date_ec' => '23/08/2014',
+        ]);
+        Separation::create([
+            'employee_id' => $separated->id,
+            'separation_type' => 'Resignation',
+            'effective_date' => '2026-09-16',
+            'termination_date_ec' => '06/01/2019',
+            'reason' => 'Voluntary resignation',
+            'basic_salary_at_separation' => 15000,
+            'completed_years_service' => 4.0,
+            'severance_amount' => 0,
+            'severance_paid' => false,
+        ]);
+
+        $response = $this->actingAs($user)->get('/export/employees');
 
         $response->assertOk();
-        $this->assertStringContainsString('text/csv', $response->headers->get('Content-Type'));
-        $this->assertStringContainsString('attachment; filename=', $response->headers->get('Content-Disposition'));
+        $this->assertStringContainsString(
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            (string) $response->headers->get('Content-Type')
+        );
+        $this->assertStringContainsString(
+            'Elhadar_Staff_Roster_',
+            (string) $response->headers->get('Content-Disposition')
+        );
+        $this->assertStringContainsString(
+            '.xlsx',
+            (string) $response->headers->get('Content-Disposition')
+        );
+
+        $spreadsheet = $this->loadStreamedSpreadsheet($response);
+        $this->assertSame(
+            ['Active Manpower', 'Separated Employees', 'New Employees'],
+            $spreadsheet->getSheetNames()
+        );
+
+        // Sheet 1: Active Manpower (Permanent + Probation)
+        $activeSheet = $spreadsheet->getSheetByName('Active Manpower');
+        $this->assertSame('SRV-888', $activeSheet->getCell('B3')->getValue());
+        $this->assertSame('SRV-901', $activeSheet->getCell('B4')->getValue());
+        $this->assertNull($activeSheet->getCell('B5')->getValue());
+
+        // Header coloring & formatting matching Tikemet Active manPower
+        $this->assertSame('FF4DA6E0', $activeSheet->getStyle('A1')->getFill()->getStartColor()->getARGB());
+        $this->assertSame('FF4CBF4C', $activeSheet->getStyle('J1')->getFill()->getStartColor()->getARGB());
+        $this->assertSame('FFC9E6FF', $activeSheet->getStyle('D2')->getFill()->getStartColor()->getARGB());
+        $this->assertSame('FFFFE4B5', $activeSheet->getStyle('Z2')->getFill()->getStartColor()->getARGB());
+        $this->assertSame('#,##0.00', $activeSheet->getStyle('Z3')->getNumberFormat()->getFormatCode());
+        $this->assertSame('[$-409]d\-mmm\-yy;@', $activeSheet->getStyle('L3')->getNumberFormat()->getFormatCode());
+        $this->assertSame('B3', $activeSheet->getFreezePane());
+
+        // Sections 6, 7, 8 columns
+        $this->assertSame('PSSSA-222', $activeSheet->getCell('AT3')->getValue());
+        $this->assertSame('POESSA-111', $activeSheet->getCell('AU3')->getValue());
+        $this->assertSame('3-A-77777', $activeSheet->getCell('AY3')->getValue());
+        $this->assertSame('Sara Daniel', $activeSheet->getCell('BB3')->getValue());
+        $this->assertSame('Sister', $activeSheet->getCell('BC3')->getValue());
+        $this->assertSame('Certified Senior Surveyor', $activeSheet->getCell('BE3')->getValue());
+
+        // Sheet 2: Separated Employees
+        $sepSheet = $spreadsheet->getSheetByName('Separated Employees');
+        $this->assertSame('SRV-700', $sepSheet->getCell('B3')->getValue());
+        $this->assertSame('06/01/2019', $sepSheet->getCell('M3')->getValue());
+        $this->assertSame('Voluntary resignation', $sepSheet->getCell('BE3')->getValue());
+        $this->assertNull($sepSheet->getCell('B4')->getValue());
+
+        // Sheet 3: New Employees (>= cutoff date)
+        $newSheet = $spreadsheet->getSheetByName('New Employees');
+        $this->assertSame('SRV-901', $newSheet->getCell('B3')->getValue());
+        $this->assertNull($newSheet->getCell('B4')->getValue());
+    }
+
+    public function test_filtered_employee_export_applies_directory_filters_across_sheets(): void
+    {
+        $user = User::factory()->create(['role' => 'HRAdmin']);
+        $eng = Department::factory()->create(['name' => 'Engineering']);
+        $hr = Department::factory()->create(['name' => 'HR']);
+
+        SystemSetting::set('new_hire_cutoff_date', '2026-07-08', 'date', 'hr_policy');
+
+        Employee::factory()->create([
+            'department_id' => $eng->id,
+            'file_no' => 'ENG-001',
+            'full_name' => 'Melaku Tesfaye',
+            'work_place' => 'Head Office',
+            'status' => 'Permanent',
+            'employment_date' => '2026-09-01',
+        ]);
+
+        Employee::factory()->create([
+            'department_id' => $hr->id,
+            'file_no' => 'HR-001',
+            'full_name' => 'Selamawit Bekele',
+            'work_place' => 'Project',
+            'status' => 'Permanent',
+            'employment_date' => '2026-09-01',
+        ]);
+
+        $response = $this->actingAs($user)->get("/export/employees?department_id={$eng->id}&work_place=Head+Office");
+        $response->assertOk();
+
+        $spreadsheet = $this->loadStreamedSpreadsheet($response);
+        $activeSheet = $spreadsheet->getSheetByName('Active Manpower');
+        $newSheet = $spreadsheet->getSheetByName('New Employees');
+
+        $this->assertSame('ENG-001', $activeSheet->getCell('B3')->getValue());
+        $this->assertNull($activeSheet->getCell('B4')->getValue());
+        $this->assertSame('ENG-001', $newSheet->getCell('B3')->getValue());
+        $this->assertNull($newSheet->getCell('B4')->getValue());
     }
 
     public function test_user_can_commit_spreadsheet_records_with_audit_trail(): void
@@ -95,7 +256,6 @@ class ExcelImportExportTest extends TestCase
         $this->assertEquals(17500, (float) $emp->currentSalary->basic_salary);
         $this->assertEquals(1225, (float) $emp->currentSalary->pension_employee); // 7%
 
-        // Verify AuditLog written
         $this->assertDatabaseHas('audit_logs', [
             'action' => 'IMPORT_CREATE',
             'auditable_type' => Employee::class,
@@ -103,43 +263,55 @@ class ExcelImportExportTest extends TestCase
         ]);
     }
 
-    public function test_employee_export_csv_includes_sections_6_7_and_8_columns(): void
+    public function test_import_preview_parses_downloaded_xlsx_template(): void
     {
         $user = User::factory()->create(['role' => 'HRAdmin']);
-        $dept = Department::factory()->create(['name' => 'Surveying']);
-        Employee::factory()->create([
-            'department_id' => $dept->id,
-            'file_no' => 'SRV-999',
-            'full_name' => 'Tewodros Kassahun',
-            'status' => 'Permanent',
-            'poessa_no' => 'POESSA-111',
-            'psssa_no' => 'PSSSA-222',
-            'plate_number' => '3-A-77777',
-            'emergency_contact_name' => 'Sara Daniel',
-            'emergency_contact_relationship' => 'Sister',
-            'emergency_contact_phone' => '0922334455',
-            'email' => 'tewodros@elhadar.com',
-            'remarks' => 'Certified Senior Surveyor',
-        ]);
 
-        $response = $this->actingAs($user)->get('/export/employees');
-        $response->assertOk();
+        $templateResponse = $this->actingAs($user)->get('/import/template');
+        $templateResponse->assertOk();
 
         ob_start();
-        $response->sendContent();
-        $content = ob_get_clean();
+        $templateResponse->sendContent();
+        $binary = ob_get_clean();
 
-        $this->assertStringContainsString('POESSA No', $content);
-        $this->assertStringContainsString('PSSSA No', $content);
-        $this->assertStringContainsString('Plate Number', $content);
-        $this->assertStringContainsString('Emergency Contact Person', $content);
-        $this->assertStringContainsString('Relationship', $content);
-        $this->assertStringContainsString('Remarks', $content);
-        $this->assertStringContainsString('POESSA-111', $content);
-        $this->assertStringContainsString('PSSSA-222', $content);
-        $this->assertStringContainsString('3-A-77777', $content);
-        $this->assertStringContainsString('Sara Daniel', $content);
-        $this->assertStringContainsString('Sister', $content);
-        $this->assertStringContainsString('Certified Senior Surveyor', $content);
+        $tmpFile = tempnam(sys_get_temp_dir(), 'hrms_tpl_').'.xlsx';
+        file_put_contents($tmpFile, $binary);
+
+        try {
+            $upload = new UploadedFile(
+                $tmpFile,
+                'Elhadar_HRMS_Import_Template.xlsx',
+                'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                null,
+                true
+            );
+
+            $previewResponse = $this->actingAs($user)->post('/import/preview', ['file' => $upload]);
+            $previewResponse->assertOk();
+            $previewResponse->assertJsonPath('summary.new_count', 1);
+            $previewResponse->assertJsonPath('summary.error_count', 0);
+            $previewResponse->assertJsonPath('new_records.0.file_no', 'ELH-099');
+            $previewResponse->assertJsonPath('new_records.0.full_name', 'Abebe Kebede Tessema');
+            $previewResponse->assertJsonPath('new_records.0.position', 'Project Surveyor');
+            $previewResponse->assertJsonPath('new_records.0.basic_salary', 18500);
+        } finally {
+            @unlink($tmpFile);
+        }
+    }
+
+    protected function loadStreamedSpreadsheet($response): Spreadsheet
+    {
+        ob_start();
+        $response->sendContent();
+        $binary = ob_get_clean();
+
+        $tmpFile = tempnam(sys_get_temp_dir(), 'hrms_xlsx_');
+        file_put_contents($tmpFile, $binary);
+
+        try {
+            return IOFactory::load($tmpFile);
+        } finally {
+            @unlink($tmpFile);
+        }
     }
 }

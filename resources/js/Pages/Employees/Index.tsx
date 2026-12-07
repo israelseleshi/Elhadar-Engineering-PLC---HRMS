@@ -448,22 +448,22 @@ export default function Index({ employees, filters, stats, departments, workplac
                             <ChevronDown className="w-3 h-3 text-muted-foreground" />
                         </Button>
                         {exportMenuOpen && (
-                            <div className="absolute right-0 mt-1 w-56 bg-card border border-border rounded-xl shadow-xl py-1 z-50 animate-in fade-in zoom-in-95 duration-100">
+                            <div className="absolute right-0 mt-1 w-60 bg-card border border-border rounded-xl shadow-xl py-1 z-50 animate-in fade-in zoom-in-95 duration-100">
                                 <a
-                                    href={route('export.employees', { search, department_id: departmentId, work_place: workPlace, status: 'Permanent' })}
+                                    href={route('export.employees', { search, department_id: departmentId, work_place: workPlace, position })}
                                     className="flex items-center gap-2 px-3 py-2 text-xs text-foreground hover:bg-muted"
                                     onClick={() => setExportMenuOpen(false)}
                                 >
                                     <Download className="w-3.5 h-3.5 text-primary" />
-                                    <span>Export Filtered View (CSV)</span>
+                                    <span>Export Filtered View (Excel)</span>
                                 </a>
                                 <a
-                                    href={route('export.employees', { status: 'Permanent' })}
+                                    href={route('export.employees')}
                                     className="flex items-center gap-2 px-3 py-2 text-xs text-foreground hover:bg-muted"
                                     onClick={() => setExportMenuOpen(false)}
                                 >
                                     <CheckCircle2 className="w-3.5 h-3.5 text-primary" />
-                                    <span>Export Active Roster (CSV)</span>
+                                    <span>Export Active Roster (Excel)</span>
                                 </a>
                                 <div className="border-t border-border my-1" />
                                 <a
@@ -472,7 +472,7 @@ export default function Index({ employees, filters, stats, departments, workplac
                                     onClick={() => setExportMenuOpen(false)}
                                 >
                                     <FileSpreadsheet className="w-3.5 h-3.5 text-primary" />
-                                    <span>Blank CSV Template</span>
+                                    <span>Blank Excel Template</span>
                                 </a>
                             </div>
                         )}
@@ -1152,7 +1152,7 @@ export default function Index({ employees, filters, stats, departments, workplac
                         className="text-xs font-medium text-zinc-300 hover:text-white flex items-center gap-1.5 transition-colors cursor-pointer"
                     >
                         <Download className="w-3.5 h-3.5" />
-                        <span>Export CSV</span>
+                        <span>Export Excel</span>
                     </a>
                     <button
                         type="button"

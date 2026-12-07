@@ -283,7 +283,7 @@ export default function Index({ stats, recentImports }: Props) {
                             Roster Export Center
                         </CardTitle>
                         <p className="text-xs text-muted-foreground mt-0.5">
-                            Download real-time normalized CSV datasets.
+                            Download real-time formatted Excel (.xlsx) workbooks.
                         </p>
                     </CardHeader>
                     <CardContent className="p-4 space-y-3">
