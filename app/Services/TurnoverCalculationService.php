@@ -53,7 +53,9 @@ class TurnoverCalculationService
         $startDateStr = $startDate->toDateString();
         $endDateStr = $endDate->toDateString();
 
-        $separationsCount = Separation::whereBetween('effective_date', [$startDateStr, $endDateStr])->count();
+        $separationsCount = Separation::notRescinded()
+            ->whereBetween('effective_date', [$startDateStr, $endDateStr])
+            ->count();
 
         // Opening headcount on $startDate (e.g. Hamle 1):
         // Active if employed on or before $startDate AND not separated on or before $startDate.

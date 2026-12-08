@@ -121,7 +121,10 @@ export default function ChatVaultDrawer({
     const isColleagueOnline = colleague ? onlineUserIds.includes(colleague.id) : false;
 
     return (
-        <aside className="w-72 lg:w-80 border-l border-gray-200 dark:border-neutral-800 bg-white dark:bg-[#18181b] flex flex-col h-full shrink-0 select-none">
+        <aside
+            data-tour="chat-vault-drawer"
+            className="w-72 lg:w-80 border-l border-gray-200 dark:border-neutral-800 bg-white dark:bg-[#18181b] flex flex-col h-full shrink-0 select-none"
+        >
             {/* Panel Header - Permanent, No Close Button */}
             <div className="p-3.5 border-b border-gray-200 dark:border-neutral-800 bg-gray-50/70 dark:bg-neutral-900/50">
                 <div className="flex items-center justify-between">

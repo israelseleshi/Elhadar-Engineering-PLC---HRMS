@@ -1,6 +1,7 @@
 ﻿import { useState, useEffect } from 'react';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import { usePageTour } from '@/Components/TourProvider';
 import { Card, CardContent } from '@/Components/ui/card';
 import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
@@ -35,9 +36,16 @@ import {
 import { 
     Search, 
     Eye, 
-    Calculator
+    Calculator,
+    UserCheck
 } from 'lucide-react';
 import axios from 'axios';
+import ReinstateEmployeeDialog, {
+    type DepartmentOption,
+    type ReinstateSeparationSummary,
+    type ReinstateTargetEmployee,
+    type WorkplaceOption,
+} from '@/Components/ReinstateEmployeeDialog';
 
 import { Checkbox } from '@/Components/ui/checkbox';
 import { Input } from '@/Components/ui/input';
@@ -53,11 +61,23 @@ interface SeparationItem {
     unused_leave_days?: number;
     leave_payout_amount?: number;
     severance_paid: boolean;
+    reinstated_at?: string | null;
+    reinstatement_type?: 'Rehire' | 'Rescinded' | null;
+    reinstatement_effective_date?: string | null;
+    reinstatement_reason?: string | null;
+    reinstated_by?: { id: number; name: string } | null;
     employee: {
         id: number;
         file_no: string;
         full_name: string;
-        department?: { name: string };
+        status: string;
+        department_id?: number | null;
+        position?: string;
+        work_place?: string;
+        employment_type?: string;
+        contract_type?: string;
+        department?: { id?: number; name: string };
+        current_salary?: { basic_salary: number } | null;
     };
 }
 
@@ -90,14 +110,37 @@ interface Props {
         pending_leave_liability?: number;
     };
     activeEmployees: ActiveStaffOption[];
+    departments?: DepartmentOption[];
+    workplaces?: WorkplaceOption[];
 }
 
-export default function Index({ separations, filters, stats, activeEmployees }: Props) {
+export default function Index({
+    separations,
+    filters,
+    stats,
+    activeEmployees,
+    departments = [],
+    workplaces = [],
+}: Props) {
     const [search, setSearch] = useState(filters.search || '');
     const [separationType, setSeparationType] = useState(filters.separation_type || '');
     const [viewMode, setViewMode] = useViewMode('separations');
     const [showModal, setShowModal] = useState(false);
     const [payoutToMarkPaid, setPayoutToMarkPaid] = useState<number | null>(null);
+    const [reinstateTarget, setReinstateTarget] = useState<{
+        employee: ReinstateTargetEmployee;
+        separation: ReinstateSeparationSummary;
+    } | null>(null);
+
+    const firstDisbursableId = separations.data.find((item) => {
+        const total = Number(item.severance_amount || 0) + Number(item.leave_payout_amount || 0);
+        return !item.severance_paid && total > 0;
+    })?.id;
+
+    usePageTour('separations.index', {
+        filterStep: (step) =>
+            step.id === 'separations-disburse' ? Boolean(firstDisbursableId) : true,
+    });
     const [previewCalc, setPreviewCalc] = useState<{
         years_service: number;
         basic_salary: number;
@@ -196,7 +239,7 @@ export default function Index({ separations, filters, stats, activeEmployees }: 
             <Head title="Separations & Severance - Elhadar Engineering HRMS" />
 
             {/* Filter and Action Bar */}
-            <Card className="border-border bg-card shadow-xs mb-6">
+            <Card data-tour="separations-filters" className="border-border bg-card shadow-xs mb-6">
                 <CardContent className="p-4">
                     <div className="flex flex-col sm:flex-row gap-3 items-center justify-between">
                         <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto flex-1">
@@ -226,7 +269,8 @@ export default function Index({ separations, filters, stats, activeEmployees }: 
 
                         <div className="flex items-center gap-2 shrink-0">
                             <ViewToggle value={viewMode} onChange={setViewMode} />
-                            <Button 
+                            <Button
+                                data-tour="separations-calculator-btn"
                                 onClick={() => setShowModal(true)}
                                 className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs text-xs font-medium rounded-full h-10 px-4 gap-2 shrink-0"
                             >
@@ -239,7 +283,7 @@ export default function Index({ separations, filters, stats, activeEmployees }: 
             </Card>
 
             {/* Separations Table */}
-            <Card className="border-border bg-card shadow-xs overflow-hidden shadow-sm">
+            <Card data-tour="separations-ledger" className="border-border bg-card shadow-xs overflow-hidden shadow-sm">
                 {viewMode === 'table' ? (
                 <Table>
                     <TableHeader>
@@ -318,19 +362,68 @@ export default function Index({ separations, filters, stats, activeEmployees }: 
                                         {formatCurrency(totalSettlement)}
                                     </TableCell>
                                     <TableCell className="text-center">
-                                        <Badge variant={item.severance_paid ? 'secondary' : 'outline'}>
-                                            {item.severance_paid ? 'Disbursed' : 'Unpaid / Accrued'}
-                                        </Badge>
+                                        <div className="flex flex-col items-center gap-1">
+                                            <Badge variant={item.severance_paid ? 'secondary' : 'outline'}>
+                                                {item.severance_paid ? 'Disbursed' : 'Unpaid / Accrued'}
+                                            </Badge>
+                                            {item.reinstated_at && (
+                                                <Badge
+                                                    variant="outline"
+                                                    className="text-[10px] border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
+                                                >
+                                                    {item.reinstatement_type === 'Rescinded'
+                                                        ? 'Rescinded'
+                                                        : `Rehired${item.reinstatement_effective_date ? ` · ${item.reinstatement_effective_date}` : ''}`}
+                                                </Badge>
+                                            )}
+                                        </div>
                                     </TableCell>
                                     <TableCell className="text-right">
                                         <div className="flex flex-wrap items-center justify-end gap-2">
                                             {!item.severance_paid && totalSettlement > 0 && (
                                                 <Button
+                                                    data-tour={item.id === firstDisbursableId ? 'separations-disburse-btn' : undefined}
                                                     onClick={() => handleMarkPaid(item.id)}
                                                     size="sm"
                                                     className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs font-medium text-xs h-9 px-3 rounded-full"
                                                 >
                                                     Disburse
+                                                </Button>
+                                            )}
+                                            {item.employee.status === 'Separated' && !item.reinstated_at && (
+                                                <Button
+                                                    onClick={() =>
+                                                        setReinstateTarget({
+                                                            employee: {
+                                                                id: item.employee.id,
+                                                                file_no: item.employee.file_no,
+                                                                full_name: item.employee.full_name,
+                                                                status: item.employee.status,
+                                                                department_id: item.employee.department_id,
+                                                                department_name: item.employee.department?.name,
+                                                                position: item.employee.position,
+                                                                work_place: item.employee.work_place,
+                                                                employment_type: item.employee.employment_type,
+                                                                contract_type: item.employee.contract_type,
+                                                                current_basic_salary: item.employee.current_salary?.basic_salary ?? item.basic_salary_at_separation,
+                                                            },
+                                                            separation: {
+                                                                id: item.id,
+                                                                separation_type: item.separation_type,
+                                                                effective_date: item.effective_date,
+                                                                reason: item.reason,
+                                                                severance_amount: item.severance_amount,
+                                                                leave_payout_amount: item.leave_payout_amount,
+                                                                severance_paid: item.severance_paid,
+                                                            },
+                                                        })
+                                                    }
+                                                    size="sm"
+                                                    variant="outline"
+                                                    className="border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 font-medium text-xs h-9 px-3 rounded-full"
+                                                >
+                                                    <UserCheck className="w-3.5 h-3.5 mr-1" />
+                                                    Reinstate
                                                 </Button>
                                             )}
                                             <Link href={route('employees.show', item.employee.id)}>
@@ -406,20 +499,67 @@ export default function Index({ separations, filters, stats, activeEmployees }: 
                                         <p className="mt-2 line-clamp-2 text-[11px] text-muted-foreground">{item.reason}</p>
                                     )}
 
-                                    <div className="mt-3 flex items-center justify-between gap-2 border-t border-border/60 pt-3">
+                                    <div className="mt-3 flex items-center justify-between gap-2 border-t border-border/60 pt-3 flex-wrap">
                                         <Badge variant={item.severance_paid ? 'secondary' : 'outline'}>
                                             {item.severance_paid ? 'Disbursed' : 'Unpaid / Accrued'}
                                         </Badge>
+                                        {item.reinstated_at && (
+                                            <Badge
+                                                variant="outline"
+                                                className="text-[10px] border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
+                                            >
+                                                {item.reinstatement_type === 'Rescinded'
+                                                    ? 'Rescinded'
+                                                    : `Rehired${item.reinstatement_effective_date ? ` · ${item.reinstatement_effective_date}` : ''}`}
+                                            </Badge>
+                                        )}
                                     </div>
 
                                     <div className="mt-2 flex gap-2">
                                         {!item.severance_paid && totalSettlement > 0 && (
                                             <Button
+                                                data-tour={item.id === firstDisbursableId ? 'separations-disburse-btn' : undefined}
                                                 onClick={() => handleMarkPaid(item.id)}
                                                 size="sm"
                                                 className="flex-1 bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs font-medium text-xs h-9 rounded-full"
                                             >
                                                 Disburse
+                                            </Button>
+                                        )}
+                                        {item.employee.status === 'Separated' && !item.reinstated_at && (
+                                            <Button
+                                                onClick={() =>
+                                                    setReinstateTarget({
+                                                        employee: {
+                                                            id: item.employee.id,
+                                                            file_no: item.employee.file_no,
+                                                            full_name: item.employee.full_name,
+                                                            status: item.employee.status,
+                                                            department_id: item.employee.department_id,
+                                                            department_name: item.employee.department?.name,
+                                                            position: item.employee.position,
+                                                            work_place: item.employee.work_place,
+                                                            employment_type: item.employee.employment_type,
+                                                            contract_type: item.employee.contract_type,
+                                                            current_basic_salary: item.employee.current_salary?.basic_salary ?? item.basic_salary_at_separation,
+                                                        },
+                                                        separation: {
+                                                            id: item.id,
+                                                            separation_type: item.separation_type,
+                                                            effective_date: item.effective_date,
+                                                            reason: item.reason,
+                                                            severance_amount: item.severance_amount,
+                                                            leave_payout_amount: item.leave_payout_amount,
+                                                            severance_paid: item.severance_paid,
+                                                        },
+                                                    })
+                                                }
+                                                size="sm"
+                                                variant="outline"
+                                                className="flex-1 border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 font-medium text-xs h-9 rounded-full"
+                                            >
+                                                <UserCheck className="w-3.5 h-3.5 mr-1" />
+                                                Reinstate
                                             </Button>
                                         )}
                                         <Link href={route('employees.show', item.employee.id)} className="flex-1">
@@ -640,6 +780,17 @@ export default function Index({ separations, filters, stats, activeEmployees }: 
                     </AlertDialogFooter>
                 </AlertDialogContent>
             </AlertDialog>
+
+            <ReinstateEmployeeDialog
+                open={Boolean(reinstateTarget)}
+                onOpenChange={(open) => {
+                    if (!open) setReinstateTarget(null);
+                }}
+                employee={reinstateTarget?.employee ?? null}
+                separation={reinstateTarget?.separation ?? null}
+                departments={departments}
+                workplaces={workplaces}
+            />
         </AuthenticatedLayout>
     );
 }

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import { usePageTour } from '@/Components/TourProvider';
 import { Card, CardContent } from '@/Components/ui/card';
 import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
@@ -77,6 +78,14 @@ export default function Index({ candidates, filters, stats }: Props) {
     const [status, setStatus] = useState(filters.status || 'Probation');
     const [candidateToConfirm, setCandidateToConfirm] = useState<Candidate | null>(null);
 
+    const firstConfirmableId = candidates.data.find((c) => c.status === 'Probation')?.id;
+    const hasConfirmableCandidate = Boolean(firstConfirmableId);
+
+    usePageTour('probation.index', {
+        filterStep: (step) =>
+            step.id === 'probation-confirm' ? hasConfirmableCandidate : true,
+    });
+
     const handleFilter = (updates: Record<string, string>) => {
         router.get(
             route('probation.index'),
@@ -109,7 +118,7 @@ export default function Index({ candidates, filters, stats }: Props) {
             <Head title="Probation Pipeline - Elhadar Engineering HRMS" />
 
             {/* Quick Metrics Bar */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+            <div data-tour="probation-kpis" className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
                 <Card className="border-border bg-card shadow-xs">
                     <CardContent className="p-4 flex items-center justify-between">
                         <div>
@@ -160,7 +169,7 @@ export default function Index({ candidates, filters, stats }: Props) {
             </div>
 
             {/* Filter and Search Bar */}
-            <Card className="border-border bg-card shadow-xs mb-6">
+            <Card data-tour="probation-filters" className="border-border bg-card shadow-xs mb-6">
                 <CardContent className="p-4">
                     <div className="flex flex-col sm:flex-row gap-3 items-center justify-between">
                         <div className="relative w-full sm:w-80">
@@ -224,7 +233,7 @@ export default function Index({ candidates, filters, stats }: Props) {
             </Card>
 
             {/* Candidate Table */}
-            <Card className="border-border bg-card shadow-xs overflow-hidden shadow-sm">
+            <Card data-tour="probation-table" className="border-border bg-card shadow-xs overflow-hidden shadow-sm">
                 <Table>
                     <TableHeader>
                         <TableRow>
@@ -291,6 +300,7 @@ export default function Index({ candidates, filters, stats }: Props) {
                                         <div className="flex flex-wrap items-center justify-end gap-2">
                                             {candidate.status === 'Probation' && (
                                                 <Button
+                                                    data-tour={candidate.id === firstConfirmableId ? 'probation-confirm-btn' : undefined}
                                                     onClick={() => handleConfirm(candidate)}
                                                     size="sm"
                                                     className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs font-bold text-xs h-8 px-2.5 rounded-xs"

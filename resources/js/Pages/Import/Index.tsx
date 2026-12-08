@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Head, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import { usePageTour } from '@/Components/TourProvider';
 import { Input } from '@/Components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/Components/ui/card';
 import { Badge } from '@/Components/ui/badge';
@@ -77,6 +78,11 @@ export default function Index({ stats, recentImports }: Props) {
     } | null>(null);
     const [activeTab, setActiveTab] = useState<'new' | 'update' | 'errors'>('new');
     const [uploadError, setUploadError] = useState<string | null>(null);
+
+    usePageTour('import.index', {
+        filterStep: (step) =>
+            step.id === 'import-preview' ? Boolean(previewData) : true,
+    });
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         if (e.target.files && e.target.files[0]) {
@@ -200,7 +206,7 @@ export default function Index({ stats, recentImports }: Props) {
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
                 {/* Upload & Dry-Run Simulator Card */}
-                <Card className="lg:col-span-2 border-border bg-card shadow-xs min-w-0">
+                <Card data-tour="import-engine-card" className="lg:col-span-2 border-border bg-card shadow-xs min-w-0">
                     <CardHeader className="border-b border-border/60 pb-4">
                         <div className="flex items-center justify-between">
                             <div>
@@ -213,7 +219,7 @@ export default function Index({ stats, recentImports }: Props) {
                                 </p>
                             </div>
                             <a href={route('import.template')} download>
-                                <Button variant="outline" size="sm" className="text-xs gap-1.5 rounded-xs border-border">
+                                <Button data-tour="import-template-btn" variant="outline" size="sm" className="text-xs gap-1.5 rounded-xs border-border">
                                     <Download className="w-3.5 h-3.5 text-primary" />
                                     <span>Download Template</span>
                                 </Button>
@@ -276,7 +282,7 @@ export default function Index({ stats, recentImports }: Props) {
                 </Card>
 
                 {/* Instant Roster Export Center */}
-                <Card className="border-border bg-card shadow-xs">
+                <Card data-tour="import-export-center" className="border-border bg-card shadow-xs">
                     <CardHeader className="border-b border-border/60 pb-4">
                         <CardTitle className="text-base font-bold text-foreground flex items-center gap-2">
                             <Download className="w-4 h-4 text-primary" />
@@ -340,7 +346,7 @@ export default function Index({ stats, recentImports }: Props) {
 
             {/* Dry-Run Simulation Results Panel */}
             {previewData && (
-                <div className="space-y-4 mb-8">
+                <div data-tour="import-preview-panel" className="space-y-4 mb-8">
                     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-4 bg-muted/40 border border-[#0066cc]/30 rounded-xs">
                         <div>
                             <h3 className="text-base font-bold text-foreground flex items-center gap-2">

@@ -1,8 +1,13 @@
 import { useRef, useState, useEffect } from 'react';
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import InteractiveTour, { TourStep } from '@/Components/InteractiveTour';
 import EmployeeAvatar from '@/Components/EmployeeAvatar';
+import ReinstateEmployeeDialog, {
+    type DepartmentOption,
+    type WorkplaceOption,
+} from '@/Components/ReinstateEmployeeDialog';
+import type { PageProps } from '@/types';
 import { formatEthPhone } from '@/lib/utils';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/Components/ui/card';
 import { Badge } from '@/Components/ui/badge';
@@ -78,6 +83,9 @@ interface Employee {
     contract_type: string;
     employment_date_ec: string;
     employment_date: string;
+    rehire_date_ec?: string | null;
+    rehire_date?: string | null;
+    department_id?: number | null;
     birth_date_ec?: string;
     birth_date?: string;
     probation_end_date?: string;
@@ -113,6 +121,15 @@ interface Employee {
         termination_date_ec?: string;
         reason?: string;
         completed_years_service?: number;
+        severance_amount?: number;
+        leave_payout_amount?: number;
+        severance_paid?: boolean;
+        reinstated_at?: string | null;
+        reinstatement_type?: string | null;
+        reinstatement_effective_date?: string | null;
+        reinstatement_effective_date_ec?: string | null;
+        reinstatement_reason?: string | null;
+        reinstated_by?: { id: number; name: string } | null;
     };
     current_salary?: {
         basic_salary: number;
@@ -162,6 +179,8 @@ interface Props {
         is_retired?: boolean;
         status_label?: string;
     };
+    departments?: DepartmentOption[];
+    workplaces?: WorkplaceOption[];
 }
 
 const employeeDetailTourSteps: TourStep[] = [
@@ -191,7 +210,19 @@ const employeeDetailTourSteps: TourStep[] = [
     },
 ];
 
-export default function Show({ employee, tenure, annualLeaveEntitlement, retirementInfo }: Props) {
+export default function Show({
+    employee,
+    tenure,
+    annualLeaveEntitlement,
+    retirementInfo,
+    departments = [],
+    workplaces = [],
+}: Props) {
+    const { auth } = usePage<PageProps>().props;
+    const canReinstate =
+        employee.status === 'Separated' &&
+        ['HRAdmin', 'SysAdmin'].includes(auth?.user?.role || '');
+    const [reinstateOpen, setReinstateOpen] = useState(false);
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [isUploading, setIsUploading] = useState(false);
     const [deletePhotoOpen, setDeletePhotoOpen] = useState(false);
@@ -332,6 +363,17 @@ export default function Show({ employee, tenure, annualLeaveEntitlement, retirem
                 </div>
 
                 <div data-tour="dossier-actions" className="flex items-center gap-2.5 self-end sm:self-auto">
+                    {canReinstate && (
+                        <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => setReinstateOpen(true)}
+                            className="h-9 text-sm font-semibold gap-2 border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 shadow-xs"
+                        >
+                            <CheckCircle2 className="w-4 h-4" />
+                            <span>Reinstate / Rehire</span>
+                        </Button>
+                    )}
                     <Link href={route('employees.edit', employee.id)}>
                         <Button size="sm" className="h-9 text-sm font-semibold gap-2 bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs">
                             <Edit className="w-4 h-4" />
@@ -409,8 +451,13 @@ export default function Show({ employee, tenure, annualLeaveEntitlement, retirem
                             </div>
 
                             {/* Status Badge */}
-                            <div className="mb-4">
+                            <div className="mb-4 flex flex-wrap items-center justify-center gap-1.5">
                                 {getStatusBadge(employee.status)}
+                                {employee.rehire_date && employee.status !== 'Separated' && (
+                                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-500/10 text-blue-700 dark:text-blue-400 border border-blue-500/20">
+                                        Rehired · {employee.rehire_date}
+                                    </span>
+                                )}
                             </div>
 
                             {/* Department & Workplace Anchor */}
@@ -1095,7 +1142,24 @@ export default function Show({ employee, tenure, annualLeaveEntitlement, retirem
                                                 <AlertCircle className="w-5 h-5 text-white" />
                                                 <span>Official Termination &amp; Separation Record</span>
                                             </CardTitle>
-                                            <Badge className="bg-white text-red-600 hover:bg-white/90 font-bold text-xs px-2.5 py-0.5 border-0 shadow-xs">Archived</Badge>
+                                            <div className="flex items-center gap-2">
+                                                {canReinstate && (
+                                                    <Button
+                                                        size="sm"
+                                                        onClick={() => setReinstateOpen(true)}
+                                                        className="bg-white text-red-700 hover:bg-white/90 font-bold text-xs h-7 px-3 rounded-full shadow-xs"
+                                                    >
+                                                        Reinstate / Rehire
+                                                    </Button>
+                                                )}
+                                                <Badge className="bg-white text-red-600 hover:bg-white/90 font-bold text-xs px-2.5 py-0.5 border-0 shadow-xs">
+                                                    {employee.separation?.reinstated_at
+                                                        ? employee.separation.reinstatement_type === 'Rescinded'
+                                                            ? 'Rescinded'
+                                                            : 'Rehired Later'
+                                                        : 'Archived'}
+                                                </Badge>
+                                            </div>
                                         </div>
                                     </CardHeader>
                                     <CardContent className="p-6">
@@ -1118,6 +1182,15 @@ export default function Show({ employee, tenure, annualLeaveEntitlement, retirem
                                                         <tr className="hover:bg-white/10 transition-colors">
                                                             <th scope="row" className="py-3 px-4 font-semibold text-red-100 bg-red-800/50 dark:bg-red-900/50 whitespace-nowrap">Official Reason</th>
                                                             <td colSpan={3} className="py-3 px-4 text-white font-medium">{employee.separation.reason}</td>
+                                                        </tr>
+                                                    )}
+                                                    {employee.separation?.reinstated_at && (
+                                                        <tr className="hover:bg-white/10 transition-colors">
+                                                            <th scope="row" className="py-3 px-4 font-semibold text-red-100 bg-red-800/50 dark:bg-red-900/50 whitespace-nowrap">Reinstatement Outcome</th>
+                                                            <td colSpan={3} className="py-3 px-4 text-white font-medium">
+                                                                {employee.separation.reinstatement_type} on {employee.separation.reinstatement_effective_date}
+                                                                {employee.separation.reinstatement_reason ? ` — ${employee.separation.reinstatement_reason}` : ''}
+                                                            </td>
                                                         </tr>
                                                     )}
                                                 </tbody>
@@ -1162,6 +1235,27 @@ export default function Show({ employee, tenure, annualLeaveEntitlement, retirem
                 isOpen={isTourOpen}
                 onClose={() => setIsTourOpen(false)}
                 tourTitle="Employee dossier tour"
+            />
+
+            <ReinstateEmployeeDialog
+                open={reinstateOpen}
+                onOpenChange={setReinstateOpen}
+                employee={{
+                    id: employee.id,
+                    file_no: employee.file_no,
+                    full_name: employee.full_name,
+                    status: employee.status,
+                    department_id: employee.department_id ?? employee.department?.id,
+                    department_name: employee.department?.name,
+                    position: employee.position,
+                    work_place: employee.work_place,
+                    employment_type: employee.employment_type,
+                    contract_type: employee.contract_type,
+                    current_basic_salary: employee.current_salary?.basic_salary ?? null,
+                }}
+                separation={employee.separation ?? null}
+                departments={departments}
+                workplaces={workplaces}
             />
         </AuthenticatedLayout>
     );

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import { usePageTour } from '@/Components/TourProvider';
 import axios from 'axios';
 import {
     ArrowUp,
@@ -179,6 +180,13 @@ export default function DepartmentChat({
     const messagesEndRef = useRef<HTMLDivElement>(null);
     const messagesContainerRef = useRef<HTMLDivElement>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
+
+    usePageTour('chat', {
+        filterStep: (step) =>
+            step.id === 'chat-pinned'
+                ? Boolean(pinnedMessage && !initiatingColleague)
+                : true,
+    });
 
     // Keep active channel in sync if prop changes
     useEffect(() => {
@@ -528,7 +536,7 @@ export default function DepartmentChat({
                 {/* ─────────────────────────────────────────────────────────── */}
                 <aside className="w-72 lg:w-80 border-r border-gray-200 dark:border-neutral-800 bg-gray-50/70 dark:bg-[#18181b]/70 flex flex-col shrink-0">
                     {/* Header & Search */}
-                    <div className="p-3 border-b border-gray-200 dark:border-neutral-800">
+                    <div data-tour="chat-sidebar-search" className="p-3 border-b border-gray-200 dark:border-neutral-800">
                         <div className="flex items-center justify-between mb-2.5">
                             <div className="flex items-center gap-2">
                                 <div className="w-7 h-7 rounded-lg bg-[#0066cc] text-white flex items-center justify-center font-bold text-xs shadow-xs">
@@ -564,7 +572,7 @@ export default function DepartmentChat({
                     </div>
 
                     {/* Scrollable Channels & Direct Messages List */}
-                    <div className="flex-1 overflow-y-auto p-2 space-y-3">
+                    <div data-tour="chat-workspace-list" className="flex-1 overflow-y-auto p-2 space-y-3">
                         {/* ─── Search Results View (when typing in search) ─── */}
                         {channelSearch.trim().length > 0 ? (
                             <div className="space-y-3">
@@ -898,7 +906,7 @@ export default function DepartmentChat({
 
                     {/* Pinned Announcement Bar (if present) */}
                     {pinnedMessage && !initiatingColleague && (
-                        <div className="px-5 py-2 bg-blue-50/70 dark:bg-blue-950/30 border-b border-blue-100 dark:border-blue-900/40 flex items-center justify-between gap-3 text-xs">
+                        <div data-tour="chat-pinned-bar" className="px-5 py-2 bg-blue-50/70 dark:bg-blue-950/30 border-b border-blue-100 dark:border-blue-900/40 flex items-center justify-between gap-3 text-xs">
                             <div className="flex items-center gap-2 min-w-0">
                                 <Pin className="w-3.5 h-3.5 text-[#0066cc] shrink-0 fill-current" />
                                 <span className="font-semibold text-[#0066cc] dark:text-blue-400 shrink-0">
@@ -925,6 +933,7 @@ export default function DepartmentChat({
 
                     {/* Messages Scrollable Stream */}
                     <div
+                        data-tour="chat-message-stream"
                         ref={messagesContainerRef}
                         onScroll={handleScroll}
                         className="flex-1 overflow-y-auto px-5 py-4 space-y-4"
@@ -1152,7 +1161,7 @@ export default function DepartmentChat({
                     {/* ─────────────────────────────────────────────────────────── */}
                     {/* Message Composer & File Attachment Controls                 */}
                     {/* ─────────────────────────────────────────────────────────── */}
-                    <div className="p-3 border-t border-gray-200 dark:border-neutral-800 bg-white dark:bg-[#121214] shrink-0">
+                    <div data-tour="chat-composer" className="p-3 border-t border-gray-200 dark:border-neutral-800 bg-white dark:bg-[#121214] shrink-0">
                         {replyTo && (
                             <div className="mb-2 px-3 py-1.5 bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900/50 rounded-xl flex items-center justify-between text-xs">
                                 <div className="flex items-center gap-2 min-w-0">

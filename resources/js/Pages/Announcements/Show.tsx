@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import { usePageTour } from '@/Components/TourProvider';
 import { Button } from '@/Components/ui/button';
 import { Badge } from '@/Components/ui/badge';
 import { Card, CardContent } from '@/Components/ui/card';
@@ -42,6 +43,18 @@ export default function AnnouncementsShow({
     const [reactionCounts, setReactionCounts] = useState<Record<string, number>>(
         announcement.reactions || { clap: 0, party: 0, heart: 0, thumbs_up: 0, verified: 0 }
     );
+
+    usePageTour('announcements.show', {
+        filterStep: (step) => {
+            if (step.id === 'circular-acknowledge') {
+                return Boolean(announcement.requires_acknowledgment);
+            }
+            if (step.id === 'circular-reactions') {
+                return Boolean(announcement.allow_reactions);
+            }
+            return true;
+        },
+    });
 
     const hasAmharic = Boolean(announcement.title_am || announcement.content_am);
     const title = (lang === 'am' && announcement.title_am) ? announcement.title_am : announcement.title;
@@ -95,7 +108,9 @@ export default function AnnouncementsShow({
 
                 <Card className="rounded-2xl border border-border shadow-xs overflow-hidden bg-card">
                     {/* Header Banner */}
-                    <div className={`p-6 sm:p-8 border-b border-border/60 ${
+                    <div
+                        data-tour="circular-header"
+                        className={`p-6 sm:p-8 border-b border-border/60 ${
                         announcement.priority === 'critical'
                             ? 'bg-red-500/[0.04]'
                             : announcement.priority === 'important'
@@ -174,6 +189,7 @@ export default function AnnouncementsShow({
 
                     {/* Content Body */}
                     <CardContent className="p-6 sm:p-8 space-y-6">
+                        <div data-tour="circular-body" className="space-y-6">
                         <div className="whitespace-pre-line text-sm sm:text-base leading-relaxed text-foreground/90">
                             {content}
                         </div>
@@ -204,10 +220,13 @@ export default function AnnouncementsShow({
                                 </a>
                             </div>
                         )}
+                        </div>
 
                         {/* Compliance Acknowledgment Box */}
                         {announcement.requires_acknowledgment && (
-                            <div className={`p-5 rounded-2xl border ${
+                            <div
+                                data-tour="circular-acknowledge"
+                                className={`p-5 rounded-2xl border ${
                                 acknowledged
                                     ? 'bg-emerald-500/[0.06] border-emerald-500/20 text-emerald-800 dark:text-emerald-300'
                                     : 'bg-primary/[0.04] border-primary/20 text-foreground'
@@ -244,7 +263,7 @@ export default function AnnouncementsShow({
 
                         {/* Reactions Bar */}
                         {announcement.allow_reactions && (
-                            <div className="pt-4 border-t border-border flex items-center gap-2 flex-wrap">
+                            <div data-tour="circular-reactions" className="pt-4 border-t border-border flex items-center gap-2 flex-wrap">
                                 <span className="text-xs text-muted-foreground font-medium mr-1">Reactions:</span>
                                 {[
                                     { key: 'thumbs_up', emoji: '👍' },

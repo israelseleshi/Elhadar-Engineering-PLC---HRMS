@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import { usePageTour } from '@/Components/TourProvider';
 import { Card, CardContent } from '@/Components/ui/card';
 import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
@@ -74,6 +75,11 @@ export default function Index({ contracts, filters, stats }: Props) {
     const [urgency, setUrgency] = useState(filters.urgency || 'all');
     const [selectedStaff, setSelectedStaff] = useState<ContractStaff | null>(null);
 
+    usePageTour('contracts.index', {
+        filterStep: (step) =>
+            step.id === 'contracts-renew' ? contracts.data.length > 0 : true,
+    });
+
     const { data, setData, post, processing, reset, errors } = useForm({
         start_date: new Date().toISOString().split('T')[0],
         end_date: '',
@@ -125,7 +131,7 @@ export default function Index({ contracts, filters, stats }: Props) {
             <Head title="Contracts Pipeline - Elhadar Engineering HRMS" />
 
             {/* Quick Metrics Bar */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+            <div data-tour="contracts-kpis" className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
                 <Card className="border-border bg-card shadow-xs">
                     <CardContent className="p-4 flex items-center justify-between">
                         <div>
@@ -176,7 +182,7 @@ export default function Index({ contracts, filters, stats }: Props) {
             </div>
 
             {/* Filter and Search Bar */}
-            <Card className="border-border bg-card shadow-xs mb-6">
+            <Card data-tour="contracts-filters" className="border-border bg-card shadow-xs mb-6">
                 <CardContent className="p-4">
                     <div className="flex flex-col sm:flex-row gap-3 items-center justify-between">
                         <div className="relative w-full sm:w-80">
@@ -253,7 +259,7 @@ export default function Index({ contracts, filters, stats }: Props) {
             </Card>
 
             {/* Contracts Table */}
-            <Card className="border-border bg-card shadow-xs overflow-hidden shadow-sm">
+            <Card data-tour="contracts-table" className="border-border bg-card shadow-xs overflow-hidden shadow-sm">
                 <Table>
                     <TableHeader>
                         <TableRow>
@@ -275,7 +281,7 @@ export default function Index({ contracts, filters, stats }: Props) {
                                 </TableCell>
                             </TableRow>
                         ) : (
-                            contracts.data.map((emp) => (
+                            contracts.data.map((emp, idx) => (
                                 <TableRow key={emp.id} className="hover:bg-muted/40/50">
                                     <TableCell className="font-bold text-primary text-xs">
                                         {emp.file_no}
@@ -324,6 +330,7 @@ export default function Index({ contracts, filters, stats }: Props) {
                                     <TableCell className="text-right">
                                         <div className="flex flex-wrap items-center justify-end gap-2">
                                             <Button
+                                                data-tour={idx === 0 ? 'contracts-renew-btn' : undefined}
                                                 onClick={() => openRenewalModal(emp)}
                                                 size="sm"
                                                 className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs font-medium text-xs h-9 px-3 rounded-full"

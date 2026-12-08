@@ -28,9 +28,11 @@ class SeveranceCalculationService
     public function calculateSeverance(Employee $employee, Carbon $separationDate): array
     {
         $currentSalary = (float) ($employee->currentSalary?->basic_salary ?? 0.00);
-        $employmentDate = Carbon::parse($employee->employment_date);
+        $employmentDate = $employee->effectiveServiceStartDate();
 
-        $serviceYears = max(0.0, (float) $employmentDate->floatDiffInYears($separationDate));
+        $serviceYears = $employmentDate->gt($separationDate)
+            ? 0.0
+            : (float) $employmentDate->floatDiffInYears($separationDate);
 
         // Year 1 entitlement
         $firstYearAmount = min(1.0, $serviceYears) * $currentSalary;

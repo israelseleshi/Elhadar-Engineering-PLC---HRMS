@@ -1,6 +1,7 @@
 import { useState, useRef, useMemo, useCallback, useEffect } from 'react';
 import { Head } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import { usePageTour } from '@/Components/TourProvider';
 import {
     User,
     Crown,
@@ -391,6 +392,17 @@ export default function OrganizationStructure({ metrics, employees = [] }: Props
         }
     }, [employees, ceoLeader]);
 
+    usePageTour('organization.structure', {
+        onStepChange: (stepId) => {
+            if (stepId === 'org-drawer') {
+                handleSelectCeo();
+            } else {
+                setSelectedEmployee(null);
+            }
+        },
+        onTourClose: () => setSelectedEmployee(null),
+    });
+
     return (
         <AuthenticatedLayout
             title="Organizational Structure"
@@ -405,6 +417,7 @@ export default function OrganizationStructure({ metrics, employees = [] }: Props
             >
                 {/* Organogram Toolbar */}
                 <div className="bg-white dark:bg-[#1a1c20] border border-gray-200 dark:border-gray-800 rounded-xl px-4 py-3 shadow-xs flex flex-wrap items-center justify-between gap-3">
+                    <div data-tour="org-toolbar-filters" className="flex flex-wrap items-center gap-3 flex-1 min-w-[240px]">
                     {/* Search Field */}
                     <div className="flex items-center gap-2 flex-1 min-w-[240px] max-w-sm">
                         <div className="relative w-full">
@@ -467,9 +480,10 @@ export default function OrganizationStructure({ metrics, employees = [] }: Props
                             Operations (6)
                         </button>
                     </div>
+                    </div>
 
                     {/* Toolbar Actions */}
-                    <div className="flex items-center gap-2 ml-auto flex-wrap">
+                    <div data-tour="org-toolbar-controls" className="flex items-center gap-2 ml-auto flex-wrap">
                         {/* Option to switch between Compact Scroll (default) and Full Tree Roster */}
                         <div className="inline-flex items-center bg-gray-100 dark:bg-gray-800 p-0.5 rounded-lg border border-gray-200 dark:border-gray-700/60">
                             <button
@@ -584,7 +598,7 @@ export default function OrganizationStructure({ metrics, employees = [] }: Props
                         {/* ------------------------------------------------------------- */}
                         {/* LEVEL 1: APEX (CHIEF EXECUTIVE OFFICER)                       */}
                         {/* ------------------------------------------------------------- */}
-                        <div className="flex flex-col items-center">
+                        <div data-tour="org-apex-node" className="flex flex-col items-center">
                             {/* Apex Card */}
                             <TesseraOrgCard
                                 title="CHIEF EXECUTIVE OFFICER (CEO)"

@@ -33,7 +33,10 @@ export function EmployeeProfileDrawer({ employee, onClose }: EmployeeProfileDraw
 
             {/* Slide-over Drawer Panel */}
             <div className="fixed inset-y-0 right-0 max-w-sm w-full flex pl-10 pointer-events-auto">
-                <div className="w-full bg-white dark:bg-[#16181e] border-l border-gray-200 dark:border-gray-800 shadow-2xl flex flex-col justify-between overflow-y-auto">
+                <div
+                    data-tour="org-profile-drawer"
+                    className="w-full bg-white dark:bg-[#16181e] border-l border-gray-200 dark:border-gray-800 shadow-2xl flex flex-col justify-between overflow-y-auto"
+                >
                     {/* Header */}
                     <div className="px-5 py-4 border-b border-gray-200 dark:border-gray-800 flex items-center justify-between">
                         <span className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">

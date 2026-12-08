@@ -1,6 +1,7 @@
 import { useState, useMemo } from 'react';
 import { Head, useForm, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import { usePageTour } from '@/Components/TourProvider';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/Components/ui/card';
 import { Button } from '@/Components/ui/button';
 import { Input } from '@/Components/ui/input';
@@ -137,6 +138,12 @@ export default function Leave({
     eligibleApprovers = [],
 }: Props) {
     const [activeTab, setActiveTab] = useState<'new-request' | 'history'>('new-request');
+
+    usePageTour('portal.leave', {
+        onStepChange: (stepId) => {
+            setActiveTab(stepId === 'leave-history' ? 'history' : 'new-request');
+        },
+    });
     const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
     const [requestToCancel, setRequestToCancel] = useState<LeaveRequestItem | null>(null);
     const [approverOpen, setApproverOpen] = useState(false);
@@ -287,7 +294,7 @@ export default function Leave({
 
             <div className="space-y-6">
                 {/* Top Metrics Row: 3 Solid 100% Opaque Cards */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div data-tour="leave-balance-cards" className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     {/* 1. Annual Leave Balance */}
                     <Card className="border-border bg-card shadow-xs rounded-xl p-5 flex flex-col justify-between">
                         <div className="flex items-start justify-between">
@@ -399,6 +406,8 @@ export default function Leave({
 
                             <CardContent className="p-6">
                                 <form onSubmit={handleLeaveSubmit} className="space-y-6">
+                                    {/* 1. Leave Classification, Approver & Relief Routing */}
+                                    <div data-tour="leave-routing-section" className="space-y-5">
                                     {/* 1. Leave Classification & Approver Selection */}
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                                         <div className="space-y-1.5">
@@ -603,9 +612,10 @@ export default function Leave({
                                             <p className="text-xs text-destructive font-medium">{leaveErrors.handover_employee_id}</p>
                                         )}
                                     </div>
+                                    </div>
 
                                     {/* 2. Schedule: Commencement & Conclusion Dates */}
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pt-1">
+                                    <div data-tour="leave-schedule-section" className="grid grid-cols-1 md:grid-cols-2 gap-5 pt-1">
                                         {/* Commencement Date */}
                                         <div className="p-4 rounded-xl border border-border bg-card space-y-3 shadow-2xs hover:border-border/80 transition-all">
                                             <div className="flex items-center justify-between">
@@ -855,7 +865,7 @@ export default function Leave({
                                     </div>
 
                                     {/* 6. Action Submit Bar */}
-                                    <div className="pt-4 border-t border-border/70 flex flex-col sm:flex-row items-center justify-between gap-3">
+                                    <div data-tour="leave-submit-bar" className="pt-4 border-t border-border/70 flex flex-col sm:flex-row items-center justify-between gap-3">
                                         <div className="flex items-center gap-2 text-xs text-muted-foreground">
                                             <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                                             <span>Application is logged directly in your official leave ledger for supervisor review</span>
@@ -874,7 +884,7 @@ export default function Leave({
                         </Card>
                     </div>
                 ) : (
-                    <div className="animate-in fade-in-50 duration-200 outline-hidden">
+                    <div data-tour="leave-history-ledger" className="animate-in fade-in-50 duration-200 outline-hidden">
                         <Card className="border-border bg-card shadow-xs rounded-xl overflow-hidden">
                             <CardHeader className="py-4 px-6 border-b border-border/70">
                                 <CardTitle className="text-base sm:text-lg font-bold text-foreground flex items-center gap-2">

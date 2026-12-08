@@ -14,7 +14,7 @@ class TenureCalculationService
      */
     public function calculateTenure(Employee $employee): array
     {
-        $startDate = Carbon::parse($employee->employment_date)->startOfDay();
+        $startDate = $employee->effectiveServiceStartDate();
         $endDate = $employee->status === 'Separated' && $employee->separation
             ? Carbon::parse($employee->separation->effective_date)->startOfDay()
             : Carbon::now()->startOfDay();

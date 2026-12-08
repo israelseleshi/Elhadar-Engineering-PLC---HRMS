@@ -3,6 +3,7 @@ import { PropsWithChildren, useState, useEffect } from 'react';
 import { ShieldCheck, LogOut, Menu, X, UserCheck, LayoutDashboard, Megaphone, ChevronRight, Trash2, CalendarCheck, MessageSquare } from 'lucide-react';
 import { Button } from '@/Components/ui/button';
 import { ThemeToggle } from '@/Components/ThemeToggle';
+import PageTourButton from '@/Components/PageTourButton';
 import ApplicationLogo from '@/Components/ApplicationLogo';
 import EmployeeAvatar from '@/Components/EmployeeAvatar';
 import { formatEthPhone } from '@/lib/utils';
@@ -329,6 +330,7 @@ export default function PortalLayout({ title, subtitle, children }: PropsWithChi
                         </div>
                         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
                             <ThemeToggle className="mr-0.5" />
+                            <PageTourButton userId={user?.id} />
                             {user.role !== 'Employee' && <Link href={route('dashboard')}><Button size="sm" variant="outline" className="text-xs font-medium gap-1.5 rounded-full border-border"><LayoutDashboard className="w-3.5 h-3.5 text-primary" /><span className="hidden md:inline">HR Admin Console</span></Button></Link>}
                             <span className="text-xs text-muted-foreground hidden lg:inline truncate max-w-[180px]">Signed in as <strong className="text-foreground font-semibold">{user.name}</strong></span>
                             <Link href={route('logout')} method="post" as="button" className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-muted-foreground hover:bg-accent border border-border rounded-full transition-colors cursor-pointer"><LogOut className="w-3.5 h-3.5" /><span className="hidden sm:inline">Sign Out</span></Link>

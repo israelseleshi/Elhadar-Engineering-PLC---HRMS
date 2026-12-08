@@ -5,7 +5,8 @@ import {
     ChevronRight, 
     X, 
     Check, 
-    Compass
+    Compass,
+    Lightbulb
 } from 'lucide-react';
 
 export interface TourStep {
@@ -95,19 +96,25 @@ export default function InteractiveTour({
         // Position popover
         const popoverEl = popoverRef.current;
         const popoverWidth = popoverEl ? popoverEl.offsetWidth : 360;
-        const popoverHeight = popoverEl ? popoverEl.offsetHeight : 240;
+        const popoverHeight = popoverEl ? popoverEl.offsetHeight : 250;
 
         const spaceBelow = window.innerHeight - paddedRect.bottom;
         const spaceAbove = paddedRect.top;
+        const spaceRight = window.innerWidth - paddedRect.right;
+        const spaceLeft = paddedRect.left;
         const preferredPlacement = step.placement || 'auto';
 
         let placement = 'bottom';
-        if (preferredPlacement === 'top' || (preferredPlacement === 'auto' && spaceBelow < 280 && spaceAbove > spaceBelow)) {
-            placement = 'top';
-        } else if (preferredPlacement === 'left') {
-            placement = 'left';
+        if (preferredPlacement === 'left') {
+            placement = spaceLeft >= popoverWidth + 24 ? 'left' : spaceRight >= popoverWidth + 24 ? 'right' : spaceAbove > spaceBelow ? 'top' : 'bottom';
         } else if (preferredPlacement === 'right') {
-            placement = 'right';
+            placement = spaceRight >= popoverWidth + 24 ? 'right' : spaceLeft >= popoverWidth + 24 ? 'left' : spaceAbove > spaceBelow ? 'top' : 'bottom';
+        } else if (preferredPlacement === 'top') {
+            placement = spaceAbove >= popoverHeight + 24 || spaceAbove > spaceBelow ? 'top' : 'bottom';
+        } else if (preferredPlacement === 'bottom') {
+            placement = spaceBelow >= popoverHeight + 24 || spaceBelow >= spaceAbove ? 'bottom' : 'top';
+        } else if (spaceBelow < popoverHeight + 24 && spaceAbove > spaceBelow) {
+            placement = 'top';
         }
 
         let calculatedTop = 0;
@@ -142,11 +149,23 @@ export default function InteractiveTour({
         let found = false;
         const timers: number[] = [];
 
+        const centerFallbackPopover = () => {
+            const popoverEl = popoverRef.current;
+            const popoverWidth = popoverEl ? popoverEl.offsetWidth : 360;
+            const popoverHeight = popoverEl ? popoverEl.offsetHeight : 250;
+            setPopoverPos({
+                top: Math.max(16, (window.innerHeight - popoverHeight) / 2),
+                left: Math.max(16, (window.innerWidth - popoverWidth) / 2),
+                placement: 'auto',
+            });
+        };
+
         const scrollToTarget = (): void => {
             if (cancelled) return;
 
             const el = document.querySelector(step.target);
             if (!el) {
+                centerFallbackPopover();
                 // Content can mount a frame or two later (e.g. a tour-driven tab switch).
                 timers.push(window.setTimeout(scrollToTarget, 80));
                 return;
@@ -169,6 +188,7 @@ export default function InteractiveTour({
             if (!found) {
                 cancelled = true;
                 setIsTargetVisible(false);
+                centerFallbackPopover();
             }
         }, 1500);
 
@@ -298,13 +318,21 @@ export default function InteractiveTour({
                     position: 'fixed',
                     top: popoverPos.top,
                     left: popoverPos.left,
-                    width: '340px',
+                    width: '360px',
                     maxWidth: 'calc(100vw - 32px)',
                 }}
                 className="z-[9995] bg-card text-card-foreground rounded-2xl border border-border shadow-2xl flex flex-col overflow-hidden transition-all duration-200 ease-out animate-in fade-in zoom-in-95"
             >
+                {/* Top Progress Strip */}
+                <div className="h-0.5 w-full bg-muted overflow-hidden">
+                    <div
+                        className="h-full bg-primary transition-all duration-300 ease-out"
+                        style={{ width: `${progressPercent}%` }}
+                    />
+                </div>
+
                 {/* Popover Header */}
-                <div className="px-4 pt-3.5 pb-2.5 flex items-center justify-between border-b border-border/50">
+                <div className="px-4 pt-3 pb-2.5 flex items-center justify-between border-b border-border/50">
                     <div className="flex items-center gap-2 min-w-0">
                         <div className="w-5 h-5 rounded-md bg-primary/10 text-primary flex items-center justify-center shrink-0">
                             <Compass className="w-3 h-3" />
@@ -324,20 +352,49 @@ export default function InteractiveTour({
                 </div>
 
                 {/* Popover Body */}
-                <div className="p-4 space-y-1.5">
+                <div className="p-4 space-y-2">
+                    {step.badge && (
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-primary/10 text-primary border border-primary/20">
+                            {step.badge}
+                        </span>
+                    )}
                     <h3 className="text-sm font-semibold text-foreground tracking-tight leading-snug">
                         {step.title}
                     </h3>
                     <p className="text-xs text-muted-foreground leading-relaxed font-normal">
                         {step.content}
                     </p>
+                    {step.tip && (
+                        <div className="mt-2.5 flex items-start gap-2 rounded-xl bg-amber-500/[0.08] dark:bg-amber-400/[0.08] border border-amber-500/20 px-3 py-2 text-[11px] leading-relaxed text-foreground/90">
+                            <Lightbulb className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+                            <span>{step.tip}</span>
+                        </div>
+                    )}
                 </div>
 
                 {/* Popover Footer with Actions */}
-                <div className="px-4 py-3 bg-muted/30 border-t border-border/50 flex items-center justify-between">
-                    <span className="text-xs font-medium text-muted-foreground">
-                        {currentStepIndex + 1} of {steps.length}
-                    </span>
+                <div className="px-4 py-3 bg-muted/30 border-t border-border/50 flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                        <span className="text-xs font-medium text-muted-foreground tabular-nums">
+                            {currentStepIndex + 1} of {steps.length}
+                        </span>
+                        {steps.length > 1 && steps.length <= 8 && (
+                            <div className="hidden sm:flex items-center gap-1" aria-hidden="true">
+                                {steps.map((s, idx) => (
+                                    <span
+                                        key={`${s.target}-${idx}`}
+                                        className={`h-1.5 rounded-full transition-all duration-200 ${
+                                            idx === currentStepIndex
+                                                ? 'w-3.5 bg-primary'
+                                                : idx < currentStepIndex
+                                                ? 'w-1.5 bg-primary/45'
+                                                : 'w-1.5 bg-border'
+                                        }`}
+                                    />
+                                ))}
+                            </div>
+                        )}
+                    </div>
 
                     <div className="flex items-center gap-1.5">
                         <button

@@ -4,7 +4,6 @@ import {
     Menu,
     X,
     UserPlus,
-    Compass,
     Megaphone,
     UserCheck,
     CalendarCheck,
@@ -15,6 +14,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/Components/ui/button';
 import { ThemeToggle } from '@/Components/ThemeToggle';
+import PageTourButton from '@/Components/PageTourButton';
 import ApplicationLogo from '@/Components/ApplicationLogo';
 import { formatEthPhone } from '@/lib/utils';
 import { Toaster } from '@/Components/ui/sonner';
@@ -264,63 +264,9 @@ export default function AuthenticatedLayout({
                         <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
                             <NotificationBell />
                             <ThemeToggle className="mr-0.5" />
+                            <PageTourButton userId={user?.id} />
                             {!isEmployee ? (
                                 <>
-                                    <Button
-                                        size="sm"
-                                        variant="outline"
-                                        onClick={() => {
-                                            if (typeof window !== 'undefined') {
-                                                const path = window.location.pathname;
-                                                if (path.match(/\/employees\/\d+/))
-                                                    window.dispatchEvent(
-                                                        new CustomEvent('open-employee-detail-tour')
-                                                    );
-                                                else if (
-                                                    path.includes('/employees') &&
-                                                    !path.includes('/create')
-                                                )
-                                                    window.dispatchEvent(
-                                                        new CustomEvent('open-staff-directory-tour')
-                                                    );
-                                                else if (path.includes('/leave'))
-                                                    window.dispatchEvent(
-                                                        new CustomEvent('open-leave-ledger-tour')
-                                                    );
-                                                else if (path.includes('/portal'))
-                                                    window.dispatchEvent(
-                                                        new CustomEvent('open-portal-tour')
-                                                    );
-                                                else if (path.includes('/announcements/create'))
-                                                    window.dispatchEvent(
-                                                        new CustomEvent('open-announcement-create-tour')
-                                                    );
-                                                else if (path.match(/\/announcements\/\d+\/edit/))
-                                                    window.dispatchEvent(
-                                                        new CustomEvent('open-announcement-edit-tour')
-                                                    );
-                                                else if (path.includes('/announcements'))
-                                                    window.dispatchEvent(
-                                                        new CustomEvent('open-announcements-index-tour')
-                                                    );
-                                                else if (
-                                                    path.includes('/dashboard') ||
-                                                    path === '/'
-                                                )
-                                                    window.dispatchEvent(
-                                                        new CustomEvent('open-dashboard-tour')
-                                                    );
-                                                else
-                                                    toast.info(
-                                                        'A guided tour is not available for this page yet.'
-                                                    );
-                                            }
-                                        }}
-                                        className="hidden md:inline-flex gap-1.5 text-xs font-medium rounded-full border-border"
-                                    >
-                                        <Compass className="w-3.5 h-3.5 text-primary" />
-                                        <span>Tour</span>
-                                    </Button>
                                     <Link href={route('employees.create')}>
                                         <Button
                                             size="sm"

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Head, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import { usePageTour } from '@/Components/TourProvider';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/Components/ui/card';
 import { Badge } from '@/Components/ui/badge';
 import { Label } from '@/Components/ui/label';
@@ -151,6 +152,14 @@ interface Props {
 
 export default function LeaveRequests({ managerInfo, pendingRequests = [], recentReviews = [], stats }: Props) {
     const [selectedTab, setSelectedTab] = useState<'pending' | 'history'>('pending');
+
+    usePageTour('portal.leave-requests', {
+        filterStep: (step) =>
+            step.id === 'requests-actions' ? pendingRequests.length > 0 : true,
+        onStepChange: (stepId) => {
+            setSelectedTab(stepId === 'requests-history' ? 'history' : 'pending');
+        },
+    });
 
     // Approve Dialog State
     const [approveModalOpen, setApproveModalOpen] = useState(false);
@@ -369,7 +378,7 @@ export default function LeaveRequests({ managerInfo, pendingRequests = [], recen
                         </div>
 
                         {/* Fast Stats */}
-                        <div className="grid grid-cols-3 gap-2 sm:gap-3 shrink-0">
+                        <div data-tour="manager-leave-kpis" className="grid grid-cols-3 gap-2 sm:gap-3 shrink-0">
                             <div className="bg-card/90 rounded-xl p-3 border border-border text-center min-w-[90px]">
                                 <div className="text-2xl sm:text-3xl font-bold tracking-tight text-[#0066cc] dark:text-[#2997ff]">
                                     {stats.pending_count}
@@ -393,7 +402,7 @@ export default function LeaveRequests({ managerInfo, pendingRequests = [], recen
                 </div>
 
                 {/* Segmented Control Filter */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div data-tour="manager-leave-tabs" className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <SegmentedControl
                         aria-label="Leave Approval Filter"
                         selectedKeys={[selectedTab]}
@@ -437,7 +446,7 @@ export default function LeaveRequests({ managerInfo, pendingRequests = [], recen
 
                 {/* Tab 1: Pending Leave Applications */}
                 {selectedTab === 'pending' && (
-                    <div className="space-y-4">
+                    <div data-tour="manager-leave-queue" className="space-y-4">
                         {pendingRequests.length === 0 ? (
                             <Card className="rounded-2xl border-dashed border-border/80">
                                 <CardContent className="py-16 text-center space-y-3">
@@ -454,7 +463,7 @@ export default function LeaveRequests({ managerInfo, pendingRequests = [], recen
                             </Card>
                         ) : (
                             <div className="space-y-4">
-                                {pendingRequests.map((req) => (
+                                {pendingRequests.map((req, idx) => (
                                     <Card
                                         key={req.id}
                                         className="rounded-2xl border border-border/70 hover:border-[#0066cc]/40 transition-all shadow-xs overflow-hidden"
@@ -625,7 +634,10 @@ export default function LeaveRequests({ managerInfo, pendingRequests = [], recen
                                             </div>
 
                                             {/* Action Buttons */}
-                                            <div className="flex items-center justify-end gap-2.5 pt-2">
+                                            <div
+                                                data-tour={idx === 0 ? 'manager-leave-actions' : undefined}
+                                                className="flex items-center justify-end gap-2.5 pt-2"
+                                            >
                                                 <BoardUIButton
                                                     variant="secondary"
                                                     size="small"
@@ -656,7 +668,7 @@ export default function LeaveRequests({ managerInfo, pendingRequests = [], recen
 
                 {/* Tab 2: Decision History */}
                 {selectedTab === 'history' && (
-                    <div className="space-y-4">
+                    <div data-tour="manager-leave-history" className="space-y-4">
                         {recentReviews.length === 0 ? (
                             <Card className="rounded-2xl border-dashed border-border/80">
                                 <CardContent className="py-16 text-center space-y-2">

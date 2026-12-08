@@ -266,7 +266,8 @@ class EmployeeController extends Controller
             'currentSalary',
             'salaries' => fn ($q) => $q->orderByDesc('effective_date'),
             'leaveBalances' => fn ($q) => $q->orderByDesc('leave_year'),
-            'separation',
+            'separation.reinstatedBy:id,name',
+            'separations.reinstatedBy:id,name',
             'promotions',
         ]);
 
@@ -304,6 +305,8 @@ class EmployeeController extends Controller
             'tenure' => $tenure,
             'annualLeaveEntitlement' => $annualLeaveEntitlement,
             'retirementInfo' => $retirementInfo,
+            'departments' => Department::active()->orderBy('name')->get(['id', 'name']),
+            'workplaces' => Workplace::selectableOptions($employee->work_place),
         ]);
     }
 }

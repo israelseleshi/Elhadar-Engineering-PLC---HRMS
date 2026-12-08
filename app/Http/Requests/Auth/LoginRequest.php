@@ -62,6 +62,18 @@ class LoginRequest extends FormRequest
             ]);
         }
 
+        if (! $user->is_active || $user->employee?->status === 'Separated') {
+            RateLimiter::hit($this->throttleKey());
+
+            $errorField = $this->filled('login') ? 'login' : 'email';
+            $message = 'This account is inactive or separated from active employment. Contact HR to reinstate access.';
+
+            throw ValidationException::withMessages([
+                $errorField => $message,
+                'email' => $message,
+            ]);
+        }
+
         Auth::login($user, $this->boolean('remember'));
 
         RateLimiter::clear($this->throttleKey());

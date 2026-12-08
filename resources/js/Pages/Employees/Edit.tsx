@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect, useMemo } from 'react';
 import { Head, Link, useForm, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import { usePageTour } from '@/Components/TourProvider';
 import EmployeeAvatar from '@/Components/EmployeeAvatar';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/Components/ui/card';
 import { Badge } from '@/Components/ui/badge';
@@ -337,6 +338,14 @@ export default function Edit({ employee, departments, workplaces = [] }: Props) 
     const [salaryModalOpen, setSalaryModalOpen] = useState(false);
     const [deletePhotoOpen, setDeletePhotoOpen] = useState(false);
     const [resetConfirmOpen, setResetConfirmOpen] = useState(false);
+
+    usePageTour('employees.edit', {
+        onStepChange: (stepId) => {
+            if (stepId === 'edit-dates') setActiveSection('dates');
+            else if (stepId === 'edit-compensation') setActiveSection('compensation');
+            else if (stepId === 'edit-header' || stepId === 'edit-sections') setActiveSection('identity');
+        },
+    });
     const salaryForm = useForm({
         basic_salary: employee.currentSalary?.basic_salary || 0,
         responsibility_allowance: employee.currentSalary?.responsibility_allowance || 0,
@@ -428,7 +437,7 @@ export default function Edit({ employee, departments, workplaces = [] }: Props) 
             <Head title={`Edit ${employee.full_name} - Elhadar Engineering HRMS`} />
 
             {/* Sticky Command Bar */}
-            <div className="sticky top-0 z-30 -mx-4 lg:-mx-8 px-4 lg:px-8 py-3 bg-card/95 backdrop-blur-md border-b border-border shadow-xs transition-all mb-6">
+            <div data-tour="edit-dirty-bar" className="sticky top-0 z-30 -mx-4 lg:-mx-8 px-4 lg:px-8 py-3 bg-card/95 backdrop-blur-md border-b border-border shadow-xs transition-all mb-6">
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
                     <div className="flex items-center gap-3 min-w-0">
                         <Link href={route('employees.show', employee.id)}>
@@ -516,7 +525,7 @@ export default function Edit({ employee, departments, workplaces = [] }: Props) 
             </div>
 
             {/* Section Stepper / Progressive Disclosure Navigation */}
-            <div className="mb-6 overflow-x-auto pb-1 scrollbar-none">
+            <div data-tour="edit-section-nav" className="mb-6 overflow-x-auto pb-1 scrollbar-none">
                 <div className="flex items-center gap-2 min-w-max p-1 bg-muted/40 border border-border/60 rounded-xl">
                     {SECTIONS.map((sec) => {
                         const Icon = sec.icon;
@@ -1021,7 +1030,7 @@ export default function Edit({ employee, departments, workplaces = [] }: Props) 
                 </Card>
 
                 {/* 3. Dates & Statutory Milestones */}
-                <Card id="dates" className="border-border bg-card shadow-xs shadow-sm overflow-hidden scroll-mt-24">
+                <Card id="dates" data-tour="edit-dual-dates" className="border-border bg-card shadow-xs shadow-sm overflow-hidden scroll-mt-24">
                     <CardHeader className="border-b border-border/60 py-4 px-6 bg-muted/20 dark:bg-muted/10 flex flex-row items-center justify-between">
                         <div>
                             <CardTitle className="text-sm font-bold text-foreground flex items-center gap-2">
@@ -1549,7 +1558,7 @@ export default function Edit({ employee, departments, workplaces = [] }: Props) 
             </form>
 
             {/* Compensation & Salary Increment Adjuster Section */}
-            <div className="mt-12 pt-8 border-t border-border">
+            <div data-tour="edit-compensation-ledger" className="mt-12 pt-8 border-t border-border">
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
                     <div>
                         <h3 className="text-lg font-bold text-foreground flex items-center gap-2">

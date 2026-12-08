@@ -1,6 +1,7 @@
 ﻿import { useState } from 'react';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import { usePageTour } from '@/Components/TourProvider';
 import { Card, CardContent } from '@/Components/ui/card';
 import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
@@ -79,6 +80,8 @@ export default function Index({ promotions, filters, stats, activeEmployees }: P
     const [viewMode, setViewMode] = useViewMode('promotions');
     const [showModal, setShowModal] = useState(false);
 
+    usePageTour('promotions.index');
+
     const { data, setData, post, processing, reset, errors } = useForm({
         employee_id: activeEmployees.length > 0 ? String(activeEmployees[0].id) : '',
         promotion_date: new Date().toISOString().split('T')[0],
@@ -129,7 +132,7 @@ export default function Index({ promotions, filters, stats, activeEmployees }: P
             <Head title="Promotions & Career Ledger - Elhadar Engineering HRMS" />
 
             {/* Filter and Action Bar */}
-            <Card className="border-border bg-card shadow-xs mb-6">
+            <Card data-tour="promotions-filters" className="border-border bg-card shadow-xs mb-6">
                 <CardContent className="p-4">
                     <div className="flex flex-col sm:flex-row gap-3 items-center justify-between">
                         <div className="relative w-full sm:w-80">
@@ -147,7 +150,8 @@ export default function Index({ promotions, filters, stats, activeEmployees }: P
 
                         <div className="flex items-center gap-2 shrink-0">
                             <ViewToggle value={viewMode} onChange={setViewMode} />
-                            <Button 
+                            <Button
+                                data-tour="promotions-record-btn"
                                 onClick={() => setShowModal(true)}
                                 className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs text-xs font-medium rounded-full h-10 px-4 gap-2 shrink-0"
                             >
@@ -160,7 +164,7 @@ export default function Index({ promotions, filters, stats, activeEmployees }: P
             </Card>
 
             {/* Promotions Table */}
-            <Card className="border-border bg-card shadow-xs overflow-hidden shadow-sm">
+            <Card data-tour="promotions-ledger" className="border-border bg-card shadow-xs overflow-hidden shadow-sm">
                 {viewMode === 'table' ? (
                 <Table>
                     <TableHeader>

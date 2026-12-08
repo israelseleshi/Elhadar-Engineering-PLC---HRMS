@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Head, Link, useForm } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import { usePageTour } from '@/Components/TourProvider';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/Components/ui/card';
 import { Button } from '@/Components/ui/button';
 import { Textarea } from '@/Components/ui/textarea';
@@ -81,6 +82,16 @@ export default function Create({ departments, workplaces = [] }: Props) {
         'H.O';
     const [step, setStep] = useState(1);
     const [stepAttempted, setStepAttempted] = useState(false);
+
+    usePageTour('employees.create', {
+        onStepChange: (stepId) => {
+            if (stepId === 'create-stepper') setStep(1);
+            else if (stepId === 'create-dates') setStep(3);
+            else if (stepId === 'create-salary') setStep(4);
+            else if (stepId === 'create-review') setStep(5);
+        },
+        onTourClose: () => setStep(1),
+    });
 
     // Initial default Ethiopian date calculated from today
     const todayGc = useMemo(() => new Date().toISOString().split('T')[0], []);
@@ -400,7 +411,7 @@ export default function Create({ departments, workplaces = [] }: Props) {
             </div>
 
             {/* Apple Connected Pill Stepper Track */}
-            <div className="mb-6 bg-card border border-border rounded-xl p-3.5 shadow-xs">
+            <div data-tour="create-stepper" className="mb-6 bg-card border border-border rounded-xl p-3.5 shadow-xs">
                 <nav aria-label="Onboarding Progress" className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
                     {steps.map((st) => {
                         const Icon = st.icon;
@@ -906,7 +917,7 @@ export default function Create({ departments, workplaces = [] }: Props) {
                     {/* Step 3: Dual Calendar Dates & Milestones */}
                     {/* ========================================================================= */}
                     {step === 3 && (
-                        <div className="p-6 md:p-8 space-y-6">
+                        <div data-tour="create-dates-ec" className="p-6 md:p-8 space-y-6">
                             <CardHeader className="p-0 pb-5 border-b border-border/80">
                                 <CardTitle className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
                                     Dual Calendar Dates &amp; Milestone Engine
@@ -1047,7 +1058,7 @@ export default function Create({ departments, workplaces = [] }: Props) {
                     {/* Step 4: Compensation & Statutory Banking */}
                     {/* ========================================================================= */}
                     {step === 4 && (
-                        <div className="p-6 md:p-8 space-y-6">
+                        <div data-tour="create-salary-breakdown" className="p-6 md:p-8 space-y-6">
                             <CardHeader className="p-0 pb-5 border-b border-border/80">
                                 <CardTitle className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
                                     Statutory Wage, Itemized Allowances &amp; Banking
@@ -1620,6 +1631,7 @@ export default function Create({ departments, workplaces = [] }: Props) {
                             </Button>
                         ) : (
                             <Button
+                                data-tour="create-form-submit"
                                 type="submit"
                                 disabled={processing}
                                 className="h-11 px-7 bg-[#0066cc] hover:bg-[#0071e3] text-white text-sm font-bold rounded-xl gap-2 shadow-xs transition-colors"

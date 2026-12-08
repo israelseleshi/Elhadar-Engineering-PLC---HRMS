@@ -42,6 +42,9 @@ class Employee extends Model
         'contract_type',
         'employment_date_ec',
         'employment_date',
+        'rehire_date_ec',
+        'rehire_date',
+        'continuous_service_date',
         'birth_date_ec',
         'birth_date',
         'probation_end_date',
@@ -83,6 +86,8 @@ class Employee extends Model
     {
         return [
             'employment_date' => 'date:Y-m-d',
+            'rehire_date' => 'date:Y-m-d',
+            'continuous_service_date' => 'date:Y-m-d',
             'birth_date' => 'date:Y-m-d',
             'probation_end_date' => 'date:Y-m-d',
             'permanent_status_date' => 'date:Y-m-d',
@@ -146,7 +151,20 @@ class Employee extends Model
 
     public function separation(): HasOne
     {
-        return $this->hasOne(Separation::class);
+        return $this->hasOne(Separation::class)->latestOfMany('effective_date');
+    }
+
+    public function separations(): HasMany
+    {
+        return $this->hasMany(Separation::class)->orderByDesc('effective_date');
+    }
+
+    /**
+     * Resolve the start date for current continuous statutory service (rehire stint or original hire).
+     */
+    public function effectiveServiceStartDate(): Carbon
+    {
+        return Carbon::parse($this->continuous_service_date ?? $this->employment_date)->startOfDay();
     }
 
     public function promotions(): HasMany

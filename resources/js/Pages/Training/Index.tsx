@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import { usePageTour } from '@/Components/TourProvider';
 import { Card, CardContent } from '@/Components/ui/card';
 import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
@@ -82,6 +83,8 @@ export default function Index({ records, filters, stats, employees }: Props) {
     const [viewMode, setViewMode] = useViewMode('training');
     const [showModal, setShowModal] = useState(false);
 
+    usePageTour('training.index');
+
     const { data, setData, post, processing, reset, errors } = useForm({
         employee_id: employees.length > 0 ? String(employees[0].id) : '',
         training_name: '',
@@ -124,7 +127,7 @@ export default function Index({ records, filters, stats, employees }: Props) {
             <Head title="Training Registry - Elhadar Engineering HRMS" />
 
             {/* Filter and Action Bar */}
-            <Card className="border-border bg-card shadow-xs mb-6">
+            <Card data-tour="training-filters" className="border-border bg-card shadow-xs mb-6">
                 <CardContent className="p-4">
                     <div className="flex flex-col sm:flex-row gap-3 items-center justify-between">
                         <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto flex-1">
@@ -152,7 +155,8 @@ export default function Index({ records, filters, stats, employees }: Props) {
 
                         <div className="flex items-center gap-2 shrink-0">
                             <ViewToggle value={viewMode} onChange={setViewMode} />
-                            <Button 
+                            <Button
+                                data-tour="training-log-btn"
                                 onClick={() => setShowModal(true)}
                                 className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs text-xs font-bold uppercase rounded-xl h-10 px-4 gap-2 shrink-0"
                             >
@@ -165,7 +169,7 @@ export default function Index({ records, filters, stats, employees }: Props) {
             </Card>
 
             {/* Training Table */}
-            <Card className="border-border bg-card shadow-xs overflow-hidden shadow-sm">
+            <Card data-tour="training-ledger" className="border-border bg-card shadow-xs overflow-hidden shadow-sm">
                 {viewMode === 'table' ? (
                 <Table>
                     <TableHeader>

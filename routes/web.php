@@ -101,6 +101,7 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
         Route::get('/separations/{employee}/calculate', [SeparationController::class, 'calculate'])->name('separations.calculate');
         Route::post('/separations', [SeparationController::class, 'store'])->name('separations.store');
         Route::patch('/separations/{separation}/mark-paid', [SeparationController::class, 'markPaid'])->name('separations.mark-paid');
+        Route::post('/employees/{employee}/reinstate', [SeparationController::class, 'reinstate'])->name('employees.reinstate');
 
         // Career Progression & Promotions Ledger
         Route::get('/promotions', [PromotionController::class, 'index'])->name('promotions.index');

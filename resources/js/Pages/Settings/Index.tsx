@@ -1,6 +1,7 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { Head, router, useForm } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import { usePageTour } from '@/Components/TourProvider';
 import { Button } from '@/Components/boardui/components/base/buttons/button';
 import { Input } from '@/Components/boardui/components/base/input/input';
 import { Textarea } from '@/Components/boardui/components/base/textarea/textarea';
@@ -131,6 +132,14 @@ export default function Index({ groupedSettings, departments = [], workplaces = 
             window.history.replaceState({}, '', url.toString());
         }
     };
+
+    usePageTour('settings.index', {
+        onStepChange: (stepId) => {
+            if (stepId === 'settings-workplaces') handleTabChange('workplaces');
+            else if (stepId === 'settings-departments') handleTabChange('departments');
+            else if (stepId === 'settings-statutory') handleTabChange('statutory');
+        },
+    });
 
     /* ---------------------------------------------------------------------- */
     /*  Workplaces State & Handlers                                           */
@@ -448,7 +457,7 @@ export default function Index({ groupedSettings, departments = [], workplaces = 
                         </p>
                     </div>
 
-                    <div className="max-w-full shrink-0 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                    <div data-tour="settings-tabs" className="max-w-full shrink-0 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                         <SegmentedControl
                             aria-label="Settings sections"
                             selectedKeys={[activeTab]}
@@ -495,7 +504,7 @@ export default function Index({ groupedSettings, departments = [], workplaces = 
                 {/* TAB 1: WORKPLACES & SITES                                         */}
                 {/* ================================================================= */}
                 {activeTab === 'workplaces' && (
-                    <section aria-label="Workplaces and project sites" className="space-y-4">
+                    <section data-tour="settings-workplaces-panel" aria-label="Workplaces and project sites" className="space-y-4">
                         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                             <div className="flex flex-1 flex-col gap-2.5 sm:flex-row sm:items-center">
                                 <SearchField
@@ -691,7 +700,7 @@ export default function Index({ groupedSettings, departments = [], workplaces = 
                 {/* TAB 2: DEPARTMENTS                                                */}
                 {/* ================================================================= */}
                 {activeTab === 'departments' && (
-                    <section aria-label="Company departments" className="space-y-4">
+                    <section data-tour="settings-departments-panel" aria-label="Company departments" className="space-y-4">
                         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                             <div className="flex flex-1 flex-col gap-2.5 sm:flex-row sm:items-center">
                                 <SearchField
@@ -878,7 +887,7 @@ export default function Index({ groupedSettings, departments = [], workplaces = 
                 {/* TAB 3: STATUTORY RULES                                            */}
                 {/* ================================================================= */}
                 {activeTab === 'statutory' && (
-                    <section aria-label="Statutory labor and corporate rules" className="space-y-5">
+                    <section data-tour="settings-statutory-panel" aria-label="Statutory labor and corporate rules" className="space-y-5">
                         <div className="flex flex-col gap-3 rounded-xl border border-border bg-card px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
                             <div className="flex items-start gap-3">
                                 <div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#0066cc]/10 text-[#0066cc] dark:bg-[#2997ff]/15 dark:text-[#2997ff]">

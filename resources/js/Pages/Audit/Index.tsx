@@ -3,6 +3,7 @@ import { format } from 'date-fns';
 import { CalendarIcon } from 'lucide-react';
 import { Head, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import { usePageTour } from '@/Components/TourProvider';
 import { Card, CardContent, CardHeader, CardTitle } from '@/Components/ui/card';
 import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
@@ -96,6 +97,11 @@ export default function Index({ auditLogs, filters, stats, distinctActions }: Pr
     const [selectedLog, setSelectedLog] = useState<AuditItem | null>(null);
     const [diffModalOpen, setDiffModalOpen] = useState(false);
 
+    usePageTour('audit.index', {
+        filterStep: (step) =>
+            step.id === 'audit-inspect' ? auditLogs.data.length > 0 : true,
+    });
+
     const handleFilter = (updates: Record<string, string>) => {
         router.get(
             route('audit.index'),
@@ -175,7 +181,7 @@ export default function Index({ auditLogs, filters, stats, distinctActions }: Pr
             <Head title="Audit Log - Elhadar Engineering HRMS" />
 
             {/* Metrics Bar */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+            <div data-tour="audit-kpis" className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
                 <Card className="border-border bg-card shadow-xs">
                     <CardContent className="p-4 flex items-center justify-between">
                         <div>
@@ -226,7 +232,7 @@ export default function Index({ auditLogs, filters, stats, distinctActions }: Pr
             </div>
 
             {/* Filter Card */}
-            <Card className="border-border bg-card shadow-xs mb-6">
+            <Card data-tour="audit-filters" className="border-border bg-card shadow-xs mb-6">
                 <CardContent className="p-4">
                     <div className="grid grid-cols-1 md:grid-cols-4 gap-3 items-center">
                         <div className="relative md:col-span-1">
@@ -338,7 +344,7 @@ export default function Index({ auditLogs, filters, stats, distinctActions }: Pr
             </Card>
 
             {/* Audit Logs Table */}
-            <Card className="border-border bg-card shadow-xs">
+            <Card data-tour="audit-table" className="border-border bg-card shadow-xs">
                 <CardContent className="p-0">
                     <div className="overflow-x-auto">
                         <Table>
@@ -360,7 +366,7 @@ export default function Index({ auditLogs, filters, stats, distinctActions }: Pr
                                         </TableCell>
                                     </TableRow>
                                 ) : (
-                                    auditLogs.data.map((log) => (
+                                    auditLogs.data.map((log, idx) => (
                                         <TableRow key={log.id} className="hover:bg-muted/40/60">
                                             <TableCell className="text-xs text-foreground/90 whitespace-nowrap">
                                                 {new Date(log.created_at).toLocaleString('en-US', {
@@ -397,6 +403,7 @@ export default function Index({ auditLogs, filters, stats, distinctActions }: Pr
                                             </TableCell>
                                             <TableCell className="text-right">
                                                 <Button
+                                                    data-tour={idx === 0 ? 'audit-inspect-btn' : undefined}
                                                     size="sm"
                                                     variant="outline"
                                                     onClick={() => openDiffInspector(log)}

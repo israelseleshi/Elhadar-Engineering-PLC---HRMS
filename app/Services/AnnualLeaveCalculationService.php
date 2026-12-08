@@ -15,9 +15,9 @@ class AnnualLeaveCalculationService
      */
     public function calculateAnnualEntitlement(Employee $employee, bool $prorateFirstYear = false, ?Carbon $asOfDate = null): float
     {
-        $employmentDate = Carbon::parse($employee->employment_date);
+        $employmentDate = $employee->effectiveServiceStartDate();
         $now = $asOfDate ?? Carbon::now();
-        $yearsOfService = (int) $employmentDate->diffInYears($now);
+        $yearsOfService = $employmentDate->gt($now) ? 0 : (int) $employmentDate->diffInYears($now);
 
         if ($yearsOfService < 1) {
             if ($prorateFirstYear) {
