@@ -1,7 +1,10 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StorePushSubscriptionRequest;
 use App\Models\Announcement;
 use App\Models\UserPushSubscription;
 use App\Services\NotificationCenterService;
@@ -64,14 +67,8 @@ class NotificationController extends Controller
         return response()->json($service->getAnalytics($announcement));
     }
 
-    public function subscribePush(Request $request): JsonResponse
+    public function subscribePush(StorePushSubscriptionRequest $request): JsonResponse
     {
-        $request->validate([
-            'endpoint' => ['required', 'string'],
-            'public_key' => ['nullable', 'string'],
-            'auth_token' => ['nullable', 'string'],
-        ]);
-
         UserPushSubscription::updateOrCreate(
             [
                 'user_id' => $request->user()->id,
