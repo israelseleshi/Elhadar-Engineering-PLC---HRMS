@@ -3,6 +3,7 @@ import { Head, Link, router, useForm } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { usePageTour } from '@/Components/TourProvider';
 import { Card, CardContent } from '@/Components/ui/card';
+import { cn } from '@/lib/utils';
 import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
 import { Textarea } from '@/Components/ui/textarea';
@@ -33,11 +34,12 @@ import {
     TableHeader, 
     TableRow 
 } from '@/Components/ui/table';
-import { 
-    Search, 
-    Eye, 
+import {
+    Search,
+    Eye,
     Calculator,
-    UserCheck
+    UserCheck,
+    MoreHorizontal,
 } from 'lucide-react';
 import axios from 'axios';
 import ReinstateEmployeeDialog, {
@@ -47,6 +49,12 @@ import ReinstateEmployeeDialog, {
     type WorkplaceOption,
 } from '@/Components/ReinstateEmployeeDialog';
 
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+} from '@/Components/ui/dropdown-menu';
 import { Checkbox } from '@/Components/ui/checkbox';
 import { Input } from '@/Components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
@@ -216,19 +224,59 @@ export default function Index({
         });
     };
 
+    const openReinstate = (item: SeparationItem) => {
+        setReinstateTarget({
+            employee: {
+                id: item.employee.id,
+                file_no: item.employee.file_no,
+                full_name: item.employee.full_name,
+                status: item.employee.status,
+                department_id: item.employee.department_id,
+                department_name: item.employee.department?.name,
+                position: item.employee.position,
+                work_place: item.employee.work_place,
+                employment_type: item.employee.employment_type,
+                contract_type: item.employee.contract_type,
+                current_basic_salary: item.employee.current_salary?.basic_salary ?? item.basic_salary_at_separation,
+            },
+            separation: {
+                id: item.id,
+                separation_type: item.separation_type,
+                effective_date: item.effective_date,
+                reason: item.reason,
+                severance_amount: item.severance_amount,
+                leave_payout_amount: item.leave_payout_amount,
+                severance_paid: item.severance_paid,
+            },
+        });
+    };
+
+    const formatAmount = (val: number) =>
+        Number(val || 0) > 0 ? formatCurrency(val) : '—';
+
     const formatType = (typeStr: string) => {
         return typeStr.replace(/_/g, ' ');
     };
 
-    const getSeparationVariant = (typeStr: string) => {
-        if (typeStr.includes('Without_Cause') || typeStr === 'Layoff') {
-            return 'destructive' as const;
+    const getSeparationBadgeClass = (typeStr: string) => {
+        switch (typeStr) {
+            case 'Resignation':
+                return 'border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-300';
+            case 'Termination_Without_Cause':
+                return 'border-destructive/25 bg-destructive/10 text-destructive';
+            case 'Termination_With_Cause':
+                return 'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300';
+            case 'Layoff':
+                return 'border-violet-500/30 bg-violet-500/10 text-violet-700 dark:text-violet-300';
+            case 'Retirement':
+                return 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300';
+            case 'Probation_Failed':
+                return 'border-fuchsia-500/30 bg-fuchsia-500/10 text-fuchsia-700 dark:text-fuchsia-300';
+            case 'Contract_Expired':
+                return 'border-slate-500/30 bg-slate-500/10 text-slate-700 dark:text-slate-300';
+            default:
+                return 'border-border bg-muted/80 text-foreground';
         }
-        if (typeStr === 'Retirement') {
-            return 'mint' as const;
-        }
-
-        return 'secondary' as const;
     };
 
     return (
@@ -272,7 +320,7 @@ export default function Index({
                             <Button
                                 data-tour="separations-calculator-btn"
                                 onClick={() => setShowModal(true)}
-                                className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs text-xs font-medium rounded-full h-10 px-4 gap-2 shrink-0"
+                                className="shrink-0"
                             >
                                 <Calculator className="w-4 h-4" />
                                 Record Exit &amp; Estimate Severance
@@ -283,29 +331,35 @@ export default function Index({
             </Card>
 
             {/* Separations Table */}
-            <Card data-tour="separations-ledger" className="border-border bg-card shadow-xs overflow-hidden shadow-sm">
+            <Card data-tour="separations-ledger" className="overflow-hidden border-border bg-card shadow-xs">
                 {viewMode === 'table' ? (
-                <Table>
+                <Table className="[&_td]:px-3 [&_th]:px-3">
                     <TableHeader>
-                        <TableRow>
-                            <TableHead className="w-24">File no</TableHead>
-                            <TableHead>Staff name</TableHead>
-                            <TableHead>Department</TableHead>
-                            <TableHead>Separation type</TableHead>
-                            <TableHead>Effective date</TableHead>
-                            <TableHead className="text-center">Service</TableHead>
-                            <TableHead className="text-right">Severance pay</TableHead>
-                            <TableHead className="text-right">Leave payout</TableHead>
-                            <TableHead className="text-right">Total settlement</TableHead>
-                            <TableHead className="text-center">Disbursement</TableHead>
-                            <TableHead className="text-right"><span className="sr-only">Actions</span></TableHead>
+                        <TableRow className="bg-muted/40 hover:bg-muted/40">
+                            <TableHead className="whitespace-nowrap">File no</TableHead>
+                            <TableHead className="min-w-[170px]">Staff name</TableHead>
+                            <TableHead className="min-w-[120px]">Department</TableHead>
+                            <TableHead className="min-w-[120px] whitespace-nowrap">Separation type</TableHead>
+                            <TableHead className="whitespace-nowrap">Effective date</TableHead>
+                            <TableHead className="text-center whitespace-nowrap">Service</TableHead>
+                            <TableHead className="text-right whitespace-nowrap">Severance pay</TableHead>
+                            <TableHead className="text-right whitespace-nowrap">Leave payout</TableHead>
+                            <TableHead className="text-right whitespace-nowrap">Total settlement</TableHead>
+                            <TableHead>Status</TableHead>
+                            <TableHead className="w-24 text-right"><span className="sr-only">Actions</span></TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
                         {separations.data.length === 0 ? (
                             <TableRow>
-                                <TableCell colSpan={11} className="text-center py-12 text-muted-foreground">
-                                    No employee separation records found matching your query.
+                                <TableCell colSpan={11} className="py-16 text-center">
+                                    <div className="flex flex-col items-center gap-2">
+                                        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-muted text-muted-foreground">
+                                            <Search className="h-5 w-5" />
+                                        </div>
+                                        <p className="text-sm font-medium text-foreground">No separation records found</p>
+                                        <p className="text-xs text-muted-foreground">Try a different name, file number or separation type.</p>
+                                    </div>
                                 </TableCell>
                             </TableRow>
                         ) : (
@@ -314,128 +368,95 @@ export default function Index({
                                 const totalSettlement = Number(item.severance_amount || 0) + leavePay;
 
                                 return (
-                                <TableRow key={item.id} className="hover:bg-muted/40/50">
-                                    <TableCell className="font-bold text-primary text-xs">
+                                <TableRow key={item.id} className="align-middle">
+                                    <TableCell className="whitespace-nowrap font-mono text-xs font-medium text-primary">
                                         {item.employee.file_no}
                                     </TableCell>
                                     <TableCell>
-                                        <div className="font-bold text-foreground text-sm">{item.employee.full_name}</div>
-                                        <div className="text-xs text-muted-foreground truncate max-w-xs">{item.reason || 'No exit notes'}</div>
+                                        <div className="text-sm font-medium text-foreground">{item.employee.full_name}</div>
+                                        <div className="max-w-[220px] truncate text-xs text-muted-foreground">{item.reason || 'No exit notes'}</div>
                                     </TableCell>
                                     <TableCell className="text-xs text-foreground/90">
                                         {item.employee.department?.name || 'Operations'}
                                     </TableCell>
                                     <TableCell>
-                                        <Badge 
-                                            variant={
-                                                item.separation_type.includes('Without_Cause') || item.separation_type === 'Layoff' ? 'destructive' :
-                                                item.separation_type === 'Retirement' ? 'secondary' : 'outline'
-                                            }
+                                        <Badge
+                                            variant="outline"
+                                            className={cn('whitespace-nowrap', getSeparationBadgeClass(item.separation_type))}
                                         >
                                             {formatType(item.separation_type)}
                                         </Badge>
                                     </TableCell>
-                                    <TableCell className="text-xs font-semibold text-foreground">
+                                    <TableCell className="whitespace-nowrap text-xs tabular-nums text-foreground/90">
                                         {item.effective_date}
                                     </TableCell>
-                                    <TableCell className="text-center text-xs font-bold text-foreground">
-                                        {item.completed_years_service} Yrs
+                                    <TableCell className="whitespace-nowrap text-center text-xs tabular-nums text-foreground/90">
+                                        {item.completed_years_service} yrs
                                     </TableCell>
-                                    <TableCell className="text-right text-xs font-semibold text-foreground">
-                                        {item.severance_amount > 0 ? formatCurrency(item.severance_amount) : '0.00 ETB'}
+                                    <TableCell className="whitespace-nowrap text-right text-xs tabular-nums text-foreground">
+                                        {formatAmount(item.severance_amount)}
                                     </TableCell>
-                                    <TableCell className="text-right text-xs text-foreground font-semibold">
-                                        {leavePay > 0 ? (
-                                            <span className="text-emerald-600 dark:text-emerald-400">
-                                                {formatCurrency(leavePay)}
-                                                {item.unused_leave_days !== undefined && (
-                                                    <span className="block text-[10px] text-muted-foreground font-normal">
-                                                        ({item.unused_leave_days}d)
-                                                    </span>
-                                                )}
+                                    <TableCell className="whitespace-nowrap text-right text-xs tabular-nums text-foreground">
+                                        {formatAmount(leavePay)}
+                                        {leavePay > 0 && item.unused_leave_days !== undefined && (
+                                            <span className="block text-[11px] text-muted-foreground">
+                                                {item.unused_leave_days} days
                                             </span>
-                                        ) : (
-                                            <span className="text-muted-foreground">0.00 ETB</span>
                                         )}
                                     </TableCell>
-                                    <TableCell className="text-right font-bold text-foreground text-sm">
-                                        {formatCurrency(totalSettlement)}
+                                    <TableCell className="whitespace-nowrap text-right text-sm font-semibold tabular-nums text-foreground">
+                                        {formatAmount(totalSettlement)}
                                     </TableCell>
-                                    <TableCell className="text-center">
-                                        <div className="flex flex-col items-center gap-1">
-                                            <Badge variant={item.severance_paid ? 'secondary' : 'outline'}>
-                                                {item.severance_paid ? 'Disbursed' : 'Unpaid / Accrued'}
+                                    <TableCell>
+                                        <div className="flex flex-wrap items-center gap-1.5">
+                                            <Badge variant={item.severance_paid ? 'lime' : 'outline'}>
+                                                {item.severance_paid ? 'Disbursed' : 'Unpaid'}
                                             </Badge>
                                             {item.reinstated_at && (
-                                                <Badge
-                                                    variant="outline"
-                                                    className="text-[10px] border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
-                                                >
-                                                    {item.reinstatement_type === 'Rescinded'
-                                                        ? 'Rescinded'
-                                                        : `Rehired${item.reinstatement_effective_date ? ` · ${item.reinstatement_effective_date}` : ''}`}
+                                                <Badge variant="mint">
+                                                    {item.reinstatement_type === 'Rescinded' ? 'Rescinded' : 'Rehired'}
                                                 </Badge>
                                             )}
                                         </div>
                                     </TableCell>
                                     <TableCell className="text-right">
-                                        <div className="flex flex-wrap items-center justify-end gap-2">
+                                        <div className="flex items-center justify-end gap-1.5">
                                             {!item.severance_paid && totalSettlement > 0 && (
                                                 <Button
                                                     data-tour={item.id === firstDisbursableId ? 'separations-disburse-btn' : undefined}
                                                     onClick={() => handleMarkPaid(item.id)}
                                                     size="sm"
-                                                    className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs font-medium text-xs h-9 px-3 rounded-full"
+                                                    className="h-8 px-3 text-xs"
                                                 >
                                                     Disburse
                                                 </Button>
                                             )}
-                                            {item.employee.status === 'Separated' && !item.reinstated_at && (
-                                                <Button
-                                                    onClick={() =>
-                                                        setReinstateTarget({
-                                                            employee: {
-                                                                id: item.employee.id,
-                                                                file_no: item.employee.file_no,
-                                                                full_name: item.employee.full_name,
-                                                                status: item.employee.status,
-                                                                department_id: item.employee.department_id,
-                                                                department_name: item.employee.department?.name,
-                                                                position: item.employee.position,
-                                                                work_place: item.employee.work_place,
-                                                                employment_type: item.employee.employment_type,
-                                                                contract_type: item.employee.contract_type,
-                                                                current_basic_salary: item.employee.current_salary?.basic_salary ?? item.basic_salary_at_separation,
-                                                            },
-                                                            separation: {
-                                                                id: item.id,
-                                                                separation_type: item.separation_type,
-                                                                effective_date: item.effective_date,
-                                                                reason: item.reason,
-                                                                severance_amount: item.severance_amount,
-                                                                leave_payout_amount: item.leave_payout_amount,
-                                                                severance_paid: item.severance_paid,
-                                                            },
-                                                        })
-                                                    }
-                                                    size="sm"
-                                                    variant="outline"
-                                                    className="border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 font-medium text-xs h-9 px-3 rounded-full"
-                                                >
-                                                    <UserCheck className="w-3.5 h-3.5 mr-1" />
-                                                    Reinstate
-                                                </Button>
-                                            )}
-                                            <Link href={route('employees.show', item.employee.id)}>
-                                                <Button 
-                                                    variant="outline" 
-                                                    size="sm"
-                                                    className="border-border bg-card hover:bg-muted text-primary font-medium text-xs h-9 px-3 rounded-full"
-                                                >
-                                                    <Eye className="w-3.5 h-3.5 mr-1" />
-                                                    Profile
-                                                </Button>
-                                            </Link>
+                                            <DropdownMenu>
+                                                <DropdownMenuTrigger asChild>
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="icon"
+                                                        className="h-8 w-8 rounded-lg"
+                                                        aria-label={`Actions for ${item.employee.full_name}`}
+                                                    >
+                                                        <MoreHorizontal className="h-4 w-4" />
+                                                    </Button>
+                                                </DropdownMenuTrigger>
+                                                <DropdownMenuContent align="end" className="w-48">
+                                                    {item.employee.status === 'Separated' && !item.reinstated_at && (
+                                                        <DropdownMenuItem onClick={() => openReinstate(item)}>
+                                                            <UserCheck className="mr-2 h-4 w-4" />
+                                                            Reinstate
+                                                        </DropdownMenuItem>
+                                                    )}
+                                                    <DropdownMenuItem asChild>
+                                                        <Link href={route('employees.show', item.employee.id)}>
+                                                            <Eye className="mr-2 h-4 w-4" />
+                                                            View profile
+                                                        </Link>
+                                                    </DropdownMenuItem>
+                                                </DropdownMenuContent>
+                                            </DropdownMenu>
                                         </div>
                                     </TableCell>
                                 </TableRow>
@@ -467,7 +488,10 @@ export default function Index({
                                                 {item.employee.file_no} · {item.employee.department?.name || 'Operations'}
                                             </p>
                                         </div>
-                                        <Badge variant={getSeparationVariant(item.separation_type)} className="shrink-0">
+                                        <Badge
+                                            variant="outline"
+                                            className={cn('shrink-0', getSeparationBadgeClass(item.separation_type))}
+                                        >
                                             {formatType(item.separation_type)}
                                         </Badge>
                                     </div>
@@ -521,7 +545,7 @@ export default function Index({
                                                 data-tour={item.id === firstDisbursableId ? 'separations-disburse-btn' : undefined}
                                                 onClick={() => handleMarkPaid(item.id)}
                                                 size="sm"
-                                                className="flex-1 bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs font-medium text-xs h-9 rounded-full"
+                                                className="flex-1 h-9 text-xs"
                                             >
                                                 Disburse
                                             </Button>
@@ -556,7 +580,7 @@ export default function Index({
                                                 }
                                                 size="sm"
                                                 variant="outline"
-                                                className="flex-1 border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 font-medium text-xs h-9 rounded-full"
+                                                className="flex-1 h-9 text-xs"
                                             >
                                                 <UserCheck className="w-3.5 h-3.5 mr-1" />
                                                 Reinstate
@@ -566,7 +590,7 @@ export default function Index({
                                             <Button 
                                                 variant="outline" 
                                                 size="sm"
-                                                className="w-full border-border bg-card hover:bg-muted text-primary font-medium text-xs h-9 rounded-full"
+                                                className="w-full h-9 text-xs"
                                             >
                                                 <Eye className="w-3.5 h-3.5 mr-1" />
                                                 Profile
@@ -582,26 +606,38 @@ export default function Index({
 
                 {/* Pagination */}
                 {separations.last_page > 1 && (
-                    <div className="p-4 border-t border-border/60 bg-muted/40 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-muted-foreground">
+                    <div className="flex flex-col gap-2 border-t border-border px-4 py-3 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
                         <div>
-                            Showing <strong>{separations.from || 0}</strong> to <strong>{separations.to || 0}</strong> of <strong>{separations.total}</strong> records
+                            Showing{' '}
+                            <span className="font-medium text-foreground">{separations.from || 0}</span> to{' '}
+                            <span className="font-medium text-foreground">{separations.to || 0}</span> of{' '}
+                            <span className="font-medium text-foreground">{separations.total}</span> records
                         </div>
-                        <div className="flex gap-1">
-                            {separations.links.map((link, idx) => (
-                                <Link
-                                    key={idx}
-                                    href={link.url || '#'}
-                                    preserveState
-                                    className={`px-3 py-1.5 rounded-xl text-xs font-medium border transition-colors ${
-                                        link.active
-                                            ? 'bg-primary text-white border-[#0066cc] font-bold'
-                                            : link.url
-                                            ? 'bg-white text-foreground/90 border-border bg-card hover:bg-muted'
-                                            : 'bg-white/50 text-muted-foreground/60 border-border/60 cursor-not-allowed'
-                                    }`}
-                                    dangerouslySetInnerHTML={{ __html: link.label }}
-                                />
-                            ))}
+                        <div className="flex flex-wrap items-center gap-1">
+                            {separations.links.map((link, idx) =>
+                                link.url ? (
+                                    <Button
+                                        key={idx}
+                                        asChild
+                                        size="sm"
+                                        variant={link.active ? 'default' : 'outline'}
+                                        className="h-8 min-w-8 px-2.5 text-xs"
+                                    >
+                                        <Link href={link.url} preserveScroll preserveState>
+                                            <span dangerouslySetInnerHTML={{ __html: link.label }} />
+                                        </Link>
+                                    </Button>
+                                ) : (
+                                    <Button
+                                        key={idx}
+                                        size="sm"
+                                        variant="outline"
+                                        disabled
+                                        className="h-8 min-w-8 px-2.5 text-xs text-muted-foreground"
+                                        dangerouslySetInnerHTML={{ __html: link.label }}
+                                    />
+                                )
+                            )}
                         </div>
                     </div>
                 )}
