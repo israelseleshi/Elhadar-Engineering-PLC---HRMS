@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StorePromotionRequest;
+use App\Models\Department;
 use App\Models\Employee;
 use App\Models\Promotion;
 use App\Services\EthiopianCalendarService;
+use App\Support\TableFilter;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -34,7 +36,32 @@ class PromotionController extends Controller
             });
         }
 
-        $promotions = $query->latest('promotion_date')->paginate(15)->withQueryString();
+        if ($departmentIds = TableFilter::values($request, 'department_id')) {
+            $query->whereHas('employee', function ($q) use ($departmentIds) {
+                $q->whereIn('department_id', $departmentIds);
+            });
+        }
+
+        if ($positions = TableFilter::values($request, 'new_position')) {
+            $query->whereIn('new_position', $positions);
+        }
+
+        $employeeSort = static fn (string $column): \Closure => static function ($builder, string $direction) use ($column): void {
+            $builder->orderBy(
+                Employee::select($column)->whereColumn('employees.id', 'promotions.employee_id')->limit(1),
+                $direction
+            );
+        };
+
+        TableFilter::applySort($query, $request, [
+            'file_no' => $employeeSort('file_no'),
+            'full_name' => $employeeSort('full_name'),
+            'department_id' => $employeeSort('department_id'),
+            'new_position' => 'new_position',
+            'promotion_date' => 'promotion_date',
+        ], 'promotion_date', 'desc');
+
+        $promotions = $query->paginate(15)->withQueryString();
 
         $promotionsCollection = Promotion::all();
         $totalHikes = $promotionsCollection->sum(fn ($p) => max(0, $p->new_basic_salary - $p->previous_basic_salary));
@@ -53,9 +80,16 @@ class PromotionController extends Controller
 
         return Inertia::render('Promotions/Index', [
             'promotions' => $promotions,
-            'filters' => $request->only(['search']),
+            'filters' => $request->only(['search', 'department_id', 'new_position', 'sort_by', 'sort_direction']),
             'stats' => $stats,
             'activeEmployees' => $activeEmployees,
+            'departments' => Department::orderBy('name')->get(['id', 'name']),
+            'positions' => Promotion::query()
+                ->whereNotNull('new_position')
+                ->where('new_position', '!=', '')
+                ->distinct()
+                ->orderBy('new_position')
+                ->pluck('new_position'),
         ]);
     }
 

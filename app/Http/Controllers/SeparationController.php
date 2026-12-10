@@ -16,6 +16,7 @@ use App\Services\AnnualLeaveCalculationService;
 use App\Services\EthiopianCalendarService;
 use App\Services\ProbationCalculationService;
 use App\Services\SeveranceCalculationService;
+use App\Support\TableFilter;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -50,11 +51,43 @@ class SeparationController extends Controller
             });
         }
 
-        if ($type = $request->input('separation_type')) {
-            $query->where('separation_type', $type);
+        if ($departmentIds = TableFilter::values($request, 'department_id')) {
+            $query->whereHas('employee', function ($q) use ($departmentIds) {
+                $q->whereIn('department_id', $departmentIds);
+            });
         }
 
-        $separations = $query->orderByDesc('effective_date')->paginate(15)->withQueryString();
+        if ($types = TableFilter::values($request, 'separation_type')) {
+            $query->whereIn('separation_type', $types);
+        }
+
+        $paymentStatuses = TableFilter::values($request, 'payment_status');
+        if ($paymentStatuses !== []) {
+            $paid = in_array('paid', $paymentStatuses, true);
+            $unpaid = in_array('unpaid', $paymentStatuses, true);
+
+            if ($paid !== $unpaid) {
+                $query->where('severance_paid', $paid);
+            }
+        }
+
+        $employeeSort = static fn (string $column): \Closure => static function ($builder, string $direction) use ($column): void {
+            $builder->orderBy(
+                Employee::select($column)->whereColumn('employees.id', 'separations.employee_id')->limit(1),
+                $direction
+            );
+        };
+
+        TableFilter::applySort($query, $request, [
+            'file_no' => $employeeSort('file_no'),
+            'full_name' => $employeeSort('full_name'),
+            'department_id' => $employeeSort('department_id'),
+            'separation_type' => 'separation_type',
+            'effective_date' => 'effective_date',
+            'payment_status' => 'severance_paid',
+        ], 'effective_date', 'desc');
+
+        $separations = $query->paginate(15)->withQueryString();
 
         $activeSeparationsQuery = Separation::notRescinded();
 
@@ -73,9 +106,18 @@ class SeparationController extends Controller
 
         return Inertia::render('Separations/Index', [
             'separations' => $separations,
-            'filters' => $request->only(['search', 'separation_type']),
+            'filters' => $request->only(['search', 'separation_type', 'department_id', 'payment_status', 'sort_by', 'sort_direction']),
             'stats' => $stats,
             'activeEmployees' => $activeEmployees,
+            'separationTypes' => [
+                'Resignation',
+                'Termination_Without_Cause',
+                'Termination_With_Cause',
+                'Layoff',
+                'Retirement',
+                'Probation_Failed',
+                'Contract_Expired',
+            ],
             'departments' => Department::active()->orderBy('name')->get(['id', 'name']),
             'workplaces' => Workplace::selectableOptions(),
         ]);

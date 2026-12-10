@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ContractRenewalRequest;
+use App\Models\Department;
 use App\Models\Employee;
+use App\Models\Workplace;
+use App\Support\TableFilter;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -44,7 +47,37 @@ class ContractController extends Controller
             });
         }
 
-        $contracts = $query->orderBy('contract_end_date')->paginate(15)->withQueryString();
+        if ($departmentIds = TableFilter::values($request, 'department_id')) {
+            $query->whereIn('department_id', $departmentIds);
+        }
+
+        if ($workPlaces = TableFilter::values($request, 'work_place')) {
+            $query->where(function ($q) use ($workPlaces) {
+                $hasHeadOffice = in_array('Head Office', $workPlaces, true) || in_array('H.O', $workPlaces, true);
+                $hasProject = in_array('Project', $workPlaces, true);
+                $regularPlaces = array_diff($workPlaces, ['Head Office', 'H.O', 'Project']);
+
+                if ($hasHeadOffice) {
+                    $q->orWhereIn('work_place', ['Head Office', 'H.O']);
+                }
+                if ($hasProject) {
+                    $q->orWhereNotIn('work_place', ['Head Office', 'H.O']);
+                }
+                if ($regularPlaces !== []) {
+                    $q->orWhereIn('work_place', $regularPlaces);
+                }
+            });
+        }
+
+        TableFilter::applySort($query, $request, [
+            'file_no' => 'file_no',
+            'full_name' => 'full_name',
+            'department_id' => 'department_id',
+            'work_place' => 'work_place',
+            'contract_end_date' => 'contract_end_date',
+        ], 'contract_end_date');
+
+        $contracts = $query->paginate(15)->withQueryString();
 
         $now = Carbon::now();
         $contracts->getCollection()->transform(function ($emp) use ($now) {
@@ -75,8 +108,10 @@ class ContractController extends Controller
 
         return Inertia::render('Contracts/Index', [
             'contracts' => $contracts,
-            'filters' => $request->only(['urgency', 'search']),
+            'filters' => $request->only(['urgency', 'search', 'department_id', 'work_place', 'sort_by', 'sort_direction']),
             'stats' => $stats,
+            'departments' => Department::orderBy('name')->get(['id', 'name']),
+            'workplaces' => Workplace::allDistinctNames(),
         ]);
     }
 

@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Models\Department;
 use App\Models\Employee;
 use App\Services\ProbationCalculationService;
+use App\Support\TableFilter;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -49,7 +51,20 @@ class ProbationController extends Controller
             });
         }
 
-        $candidates = $query->orderBy('probation_end_date')->paginate(15)->withQueryString();
+        if ($departmentIds = TableFilter::values($request, 'department_id')) {
+            $query->whereIn('department_id', $departmentIds);
+        }
+
+        TableFilter::applySort($query, $request, [
+            'file_no' => 'file_no',
+            'full_name' => 'full_name',
+            'department_id' => 'department_id',
+            'employment_date_ec' => 'employment_date_ec',
+            'probation_end_date' => 'probation_end_date',
+            'status' => 'status',
+        ], 'probation_end_date');
+
+        $candidates = $query->paginate(15)->withQueryString();
 
         // Calculate days remaining dynamically for each record
         $candidates->getCollection()->transform(function ($emp) {
@@ -71,8 +86,9 @@ class ProbationController extends Controller
 
         return Inertia::render('Probation/Index', [
             'candidates' => $candidates,
-            'filters' => $request->only(['status', 'search']),
+            'filters' => $request->only(['status', 'search', 'department_id', 'sort_by', 'sort_direction']),
             'stats' => $stats,
+            'departments' => Department::orderBy('name')->get(['id', 'name']),
         ]);
     }
 

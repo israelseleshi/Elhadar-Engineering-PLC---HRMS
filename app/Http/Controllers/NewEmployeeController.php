@@ -8,6 +8,7 @@ use App\Models\Department;
 use App\Models\Employee;
 use App\Models\SystemSetting;
 use App\Models\Workplace;
+use App\Support\TableFilter;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -36,28 +37,57 @@ class NewEmployeeController extends Controller
             });
         }
 
-        if ($departmentId = $request->input('department_id')) {
-            $query->where('department_id', $departmentId);
+        if ($departmentIds = TableFilter::values($request, 'department_id')) {
+            $query->whereIn('department_id', $departmentIds);
         }
 
-        if ($workPlace = $request->input('work_place')) {
-            if ($workPlace === 'Head Office' || $workPlace === 'H.O') {
-                $query->whereIn('work_place', ['Head Office', 'H.O']);
-            } elseif ($workPlace === 'Project') {
-                $query->whereNotIn('work_place', ['Head Office', 'H.O']);
-            } else {
-                $query->where('work_place', $workPlace);
-            }
+        $positions = Employee::active()
+            ->where('employment_date', '>=', $cutoff)
+            ->whereNotNull('position')
+            ->where('position', '!=', '')
+            ->distinct()
+            ->orderBy('position')
+            ->pluck('position');
+
+        if ($positions = TableFilter::values($request, 'position')) {
+            $query->whereIn('position', $positions);
         }
 
-        if ($status = $request->input('status')) {
-            if ($status !== 'Separated') {
-                $query->where('status', $status);
-            }
+        if ($workPlaces = TableFilter::values($request, 'work_place')) {
+            $query->where(function ($q) use ($workPlaces) {
+                $hasHeadOffice = in_array('Head Office', $workPlaces, true) || in_array('H.O', $workPlaces, true);
+                $hasProject = in_array('Project', $workPlaces, true);
+                $regularPlaces = array_diff($workPlaces, ['Head Office', 'H.O', 'Project']);
+
+                if ($hasHeadOffice) {
+                    $q->orWhereIn('work_place', ['Head Office', 'H.O']);
+                }
+                if ($hasProject) {
+                    $q->orWhereNotIn('work_place', ['Head Office', 'H.O']);
+                }
+                if ($regularPlaces !== []) {
+                    $q->orWhereIn('work_place', $regularPlaces);
+                }
+            });
         }
 
-        $newHires = $query->orderByDesc('employment_date')
-            ->orderBy('file_no')
+        $statuses = array_values(array_diff(TableFilter::values($request, 'status'), ['Separated']));
+        if ($statuses !== []) {
+            $query->whereIn('status', $statuses);
+        }
+
+        TableFilter::applySort($query, $request, [
+            'file_no' => 'file_no',
+            'full_name' => 'full_name',
+            'department_id' => 'department_id',
+            'position' => 'position',
+            'work_place' => 'work_place',
+            'employment_date_ec' => 'employment_date_ec',
+            'employment_date' => 'employment_date',
+            'status' => 'status',
+        ], 'employment_date', 'desc');
+
+        $newHires = $query->orderBy('file_no')
             ->paginate(15)
             ->withQueryString();
 
@@ -89,10 +119,11 @@ class NewEmployeeController extends Controller
 
         return Inertia::render('NewEmployees/Index', [
             'newHires' => $newHires,
-            'filters' => $request->only(['search', 'department_id', 'work_place', 'status']),
+            'filters' => $request->only(['search', 'department_id', 'position', 'work_place', 'status', 'sort_by', 'sort_direction']),
             'stats' => $stats,
             'departments' => $departments,
             'workplaces' => $workplaces,
+            'positions' => $positions,
             'cutoff' => $cutoff,
         ]);
     }

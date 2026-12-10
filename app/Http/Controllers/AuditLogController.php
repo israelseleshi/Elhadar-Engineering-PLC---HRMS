@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 
 use App\Models\AuditLog;
 use App\Models\User;
+use App\Support\TableFilter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -18,10 +19,10 @@ class AuditLogController extends Controller
      */
     public function index(Request $request): Response
     {
-        $query = AuditLog::with(['user'])->latest();
+        $query = AuditLog::with(['user']);
 
-        if ($action = $request->input('action')) {
-            $query->where('action', $action);
+        if ($actions = TableFilter::values($request, 'action')) {
+            $query->whereIn('action', $actions);
         }
 
         if ($search = $request->input('search')) {
@@ -43,6 +44,13 @@ class AuditLogController extends Controller
             $query->whereDate('created_at', '<=', $dateTo);
         }
 
+        TableFilter::applySort($query, $request, [
+            'created_at' => 'created_at',
+            'action' => 'action',
+            'auditable_type' => 'auditable_type',
+            'ip_address' => 'ip_address',
+        ], 'created_at', 'desc');
+
         $auditLogs = $query->paginate(20)->withQueryString();
 
         $stats = [
@@ -58,7 +66,7 @@ class AuditLogController extends Controller
 
         return Inertia::render('Audit/Index', [
             'auditLogs' => $auditLogs,
-            'filters' => $request->only(['action', 'search', 'date_from', 'date_to']),
+            'filters' => $request->only(['action', 'search', 'date_from', 'date_to', 'sort_by', 'sort_direction']),
             'stats' => $stats,
             'distinctActions' => $distinctActions,
         ]);
