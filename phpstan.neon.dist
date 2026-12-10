@@ -1,0 +1,20 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+    - phpstan-baseline.neon
+
+parameters:
+    paths:
+        - app
+
+    level: 5
+
+    excludePaths:
+        analyse:
+            - app/Console/Commands/ImportExcelMasterListCommand.php
+            - app/Console/Commands/ImportTerminatedEmployeesCommand.php
+
+    treatPhpDocTypesAsCertain: false
+
+    stubFiles:
+        - stubs/musonza-chat.stub
+

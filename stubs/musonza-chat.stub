@@ -1,0 +1,51 @@
+<?php
+
+namespace Musonza\Chat\Models;
+
+/**
+ * @property int $id
+ * @property int $conversation_id
+ * @property string|null $body
+ * @property string|null $type
+ * @property mixed $data
+ * @property Participation|null $participation
+ */
+class Message
+{
+}
+
+/**
+ * @property int $id
+ * @property bool $direct_message
+ * @property Message|null $last_message
+ * @property Message|null $lastMessage
+ */
+class Conversation
+{
+}
+
+/**
+ * @property int $id
+ * @property int $conversation_id
+ * @property int $message_id
+ * @property int $messageable_id
+ * @property string $messageable_type
+ * @property \Illuminate\Database\Eloquent\Model|null $messageable
+ * @property Message|null $message
+ */
+class Participation
+{
+}
+
+/**
+ * @property int $id
+ * @property int $conversation_id
+ * @property int $message_id
+ * @property int $messageable_id
+ * @property int $is_seen
+ * @property int $is_sender
+ * @property \Illuminate\Database\Eloquent\Model|null $messageable
+ */
+class MessageNotification
+{
+}
