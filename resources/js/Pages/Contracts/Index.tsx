@@ -23,6 +23,7 @@ import {
     TableHeader, 
     TableRow 
 } from '@/Components/ui/table';
+import ExcelColumnFilter from '@/Components/ExcelColumnFilter';
 import { 
     Briefcase, 
     AlertTriangle, 
@@ -62,17 +63,30 @@ interface Props {
     filters: {
         urgency?: string;
         search?: string;
+        department_id?: string | string[];
+        work_place?: string | string[];
+        sort_by?: string;
+        sort_direction?: 'asc' | 'desc';
     };
     stats: {
         total_contracts: number;
         expiring_soon: number;
         expired: number;
     };
+    departments?: { id: number; name: string }[];
+    workplaces?: string[];
 }
 
-export default function Index({ contracts, filters, stats }: Props) {
+export default function Index({ contracts, filters, stats, departments = [], workplaces = [] }: Props) {
+    const toArray = (value?: string | string[] | null) =>
+        Array.isArray(value) ? value : value ? [value] : [];
+
     const [search, setSearch] = useState(filters.search || '');
     const [urgency, setUrgency] = useState(filters.urgency || 'all');
+    const [departmentId, setDepartmentId] = useState<string[]>(toArray(filters.department_id));
+    const [workPlace, setWorkPlace] = useState<string[]>(toArray(filters.work_place));
+    const [sortBy, setSortBy] = useState(filters.sort_by || '');
+    const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>(filters.sort_direction || 'asc');
     const [selectedStaff, setSelectedStaff] = useState<ContractStaff | null>(null);
 
     usePageTour('contracts.index', {
@@ -88,16 +102,26 @@ export default function Index({ contracts, filters, stats }: Props) {
         terms_summary: '',
     });
 
-    const handleFilter = (updates: Record<string, string>) => {
+    const handleFilter = (updates: Record<string, unknown>) => {
         router.get(
             route('contracts.index'),
             {
                 urgency,
                 search,
+                department_id: departmentId,
+                work_place: workPlace,
+                sort_by: sortBy || undefined,
+                sort_direction: sortDirection,
                 ...updates,
             },
             { preserveState: true, replace: true }
         );
+    };
+
+    const handleSort = (key: string, direction: 'asc' | 'desc') => {
+        setSortBy(key);
+        setSortDirection(direction);
+        handleFilter({ sort_by: key, sort_direction: direction });
     };
 
     const openRenewalModal = (staff: ContractStaff) => {
@@ -263,11 +287,72 @@ export default function Index({ contracts, filters, stats }: Props) {
                 <Table>
                     <TableHeader>
                         <TableRow>
-                            <TableHead className="w-24">File no</TableHead>
-                            <TableHead>Staff name</TableHead>
-                            <TableHead>Department</TableHead>
-                            <TableHead>Work place</TableHead>
-                            <TableHead>Expiration date</TableHead>
+                            <TableHead className="w-24">
+                                <ExcelColumnFilter
+                                    title="File no"
+                                    enableSort
+                                    sortKey="file_no"
+                                    currentSortBy={sortBy}
+                                    currentSortDir={sortDirection}
+                                    onSort={handleSort}
+                                />
+                            </TableHead>
+                            <TableHead>
+                                <ExcelColumnFilter
+                                    title="Staff name"
+                                    enableSort
+                                    sortKey="full_name"
+                                    currentSortBy={sortBy}
+                                    currentSortDir={sortDirection}
+                                    onSort={handleSort}
+                                />
+                            </TableHead>
+                            <TableHead>
+                                <ExcelColumnFilter
+                                    title="Department"
+                                    columnKey="department_id"
+                                    options={departments.map((d) => ({ label: d.name, value: String(d.id) }))}
+                                    selectedValues={departmentId}
+                                    onApply={(vals) => { setDepartmentId(vals); handleFilter({ department_id: vals }); }}
+                                    onReset={() => { setDepartmentId([]); handleFilter({ department_id: [] }); }}
+                                    enableSort
+                                    sortKey="department_id"
+                                    currentSortBy={sortBy}
+                                    currentSortDir={sortDirection}
+                                    onSort={handleSort}
+                                />
+                            </TableHead>
+                            <TableHead>
+                                <ExcelColumnFilter
+                                    title="Work place"
+                                    columnKey="work_place"
+                                    options={[
+                                        { label: 'Head Office', value: 'Head Office' },
+                                        { label: 'All Project Sites', value: 'Project' },
+                                        ...workplaces
+                                            .filter((w) => w !== 'H.O' && w !== 'Head Office')
+                                            .map((w) => ({ label: w, value: w })),
+                                    ]}
+                                    selectedValues={workPlace}
+                                    onApply={(vals) => { setWorkPlace(vals); handleFilter({ work_place: vals }); }}
+                                    onReset={() => { setWorkPlace([]); handleFilter({ work_place: [] }); }}
+                                    enableSort
+                                    sortKey="work_place"
+                                    currentSortBy={sortBy}
+                                    currentSortDir={sortDirection}
+                                    onSort={handleSort}
+                                />
+                            </TableHead>
+                            <TableHead>
+                                <ExcelColumnFilter
+                                    title="Expiration date"
+                                    enableSort
+                                    sortKey="contract_end_date"
+                                    currentSortBy={sortBy}
+                                    currentSortDir={sortDirection}
+                                    onSort={handleSort}
+                                />
+                            </TableHead>
                             <TableHead className="text-center">Days left</TableHead>
                             <TableHead>Status</TableHead>
                             <TableHead className="text-right"><span className="sr-only">Actions</span></TableHead>

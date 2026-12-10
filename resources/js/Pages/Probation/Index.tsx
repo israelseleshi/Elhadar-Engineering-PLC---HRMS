@@ -24,6 +24,7 @@ import {
     TableHeader, 
     TableRow 
 } from '@/Components/ui/table';
+import ExcelColumnFilter from '@/Components/ExcelColumnFilter';
 import { 
     CalendarClock, 
     CheckCircle2, 
@@ -65,17 +66,27 @@ interface Props {
     filters: {
         status?: string;
         search?: string;
+        department_id?: string | string[];
+        sort_by?: string;
+        sort_direction?: 'asc' | 'desc';
     };
     stats: {
         total_under_probation: number;
         urgent_reviews: number;
         confirmed_permanent: number;
     };
+    departments?: { id: number; name: string }[];
 }
 
-export default function Index({ candidates, filters, stats }: Props) {
+export default function Index({ candidates, filters, stats, departments = [] }: Props) {
+    const toArray = (value?: string | string[] | null) =>
+        Array.isArray(value) ? value : value ? [value] : [];
+
     const [search, setSearch] = useState(filters.search || '');
     const [status, setStatus] = useState(filters.status || 'Probation');
+    const [departmentId, setDepartmentId] = useState<string[]>(toArray(filters.department_id));
+    const [sortBy, setSortBy] = useState(filters.sort_by || '');
+    const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>(filters.sort_direction || 'asc');
     const [candidateToConfirm, setCandidateToConfirm] = useState<Candidate | null>(null);
 
     const firstConfirmableId = candidates.data.find((c) => c.status === 'Probation')?.id;
@@ -86,16 +97,25 @@ export default function Index({ candidates, filters, stats }: Props) {
             step.id === 'probation-confirm' ? hasConfirmableCandidate : true,
     });
 
-    const handleFilter = (updates: Record<string, string>) => {
+    const handleFilter = (updates: Record<string, unknown>) => {
         router.get(
             route('probation.index'),
             {
                 status,
                 search,
+                department_id: departmentId,
+                sort_by: sortBy || undefined,
+                sort_direction: sortDirection,
                 ...updates,
             },
             { preserveState: true, replace: true }
         );
+    };
+
+    const handleSort = (key: string, direction: 'asc' | 'desc') => {
+        setSortBy(key);
+        setSortDirection(direction);
+        handleFilter({ sort_by: key, sort_direction: direction });
     };
 
     const handleConfirm = (candidate: Candidate) => {
@@ -237,11 +257,61 @@ export default function Index({ candidates, filters, stats }: Props) {
                 <Table>
                     <TableHeader>
                         <TableRow>
-                            <TableHead className="w-24">File no</TableHead>
-                            <TableHead>Staff name</TableHead>
-                            <TableHead>Department</TableHead>
-                            <TableHead>Employment date (E.C)</TableHead>
-                            <TableHead>Deadline date</TableHead>
+                            <TableHead className="w-24">
+                                <ExcelColumnFilter
+                                    title="File no"
+                                    enableSort
+                                    sortKey="file_no"
+                                    currentSortBy={sortBy}
+                                    currentSortDir={sortDirection}
+                                    onSort={handleSort}
+                                />
+                            </TableHead>
+                            <TableHead>
+                                <ExcelColumnFilter
+                                    title="Staff name"
+                                    enableSort
+                                    sortKey="full_name"
+                                    currentSortBy={sortBy}
+                                    currentSortDir={sortDirection}
+                                    onSort={handleSort}
+                                />
+                            </TableHead>
+                            <TableHead>
+                                <ExcelColumnFilter
+                                    title="Department"
+                                    columnKey="department_id"
+                                    options={departments.map((d) => ({ label: d.name, value: String(d.id) }))}
+                                    selectedValues={departmentId}
+                                    onApply={(vals) => { setDepartmentId(vals); handleFilter({ department_id: vals }); }}
+                                    onReset={() => { setDepartmentId([]); handleFilter({ department_id: [] }); }}
+                                    enableSort
+                                    sortKey="department_id"
+                                    currentSortBy={sortBy}
+                                    currentSortDir={sortDirection}
+                                    onSort={handleSort}
+                                />
+                            </TableHead>
+                            <TableHead>
+                                <ExcelColumnFilter
+                                    title="Employment date (E.C)"
+                                    enableSort
+                                    sortKey="employment_date_ec"
+                                    currentSortBy={sortBy}
+                                    currentSortDir={sortDirection}
+                                    onSort={handleSort}
+                                />
+                            </TableHead>
+                            <TableHead>
+                                <ExcelColumnFilter
+                                    title="Deadline date"
+                                    enableSort
+                                    sortKey="probation_end_date"
+                                    currentSortBy={sortBy}
+                                    currentSortDir={sortDirection}
+                                    onSort={handleSort}
+                                />
+                            </TableHead>
                             <TableHead className="text-center">Working days left</TableHead>
                             <TableHead>Status</TableHead>
                             <TableHead className="text-right"><span className="sr-only">Actions</span></TableHead>

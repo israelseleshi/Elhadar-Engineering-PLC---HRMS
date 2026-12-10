@@ -26,6 +26,7 @@ import {
     AlertDialogTitle,
 } from '@/Components/ui/alert-dialog';
 import ViewToggle, { useViewMode } from '@/Components/ViewToggle';
+import ExcelColumnFilter from '@/Components/ExcelColumnFilter';
 import { 
     Table, 
     TableBody, 
@@ -108,7 +109,11 @@ interface Props {
     };
     filters: {
         search?: string;
-        separation_type?: string;
+        separation_type?: string | string[];
+        department_id?: string | string[];
+        payment_status?: string | string[];
+        sort_by?: string;
+        sort_direction?: 'asc' | 'desc';
     };
     stats: {
         total_separations: number;
@@ -118,6 +123,7 @@ interface Props {
         pending_leave_liability?: number;
     };
     activeEmployees: ActiveStaffOption[];
+    separationTypes?: string[];
     departments?: DepartmentOption[];
     workplaces?: WorkplaceOption[];
 }
@@ -127,11 +133,19 @@ export default function Index({
     filters,
     stats,
     activeEmployees,
+    separationTypes = [],
     departments = [],
     workplaces = [],
 }: Props) {
+    const toArray = (value?: string | string[] | null) =>
+        Array.isArray(value) ? value : value ? [value] : [];
+
     const [search, setSearch] = useState(filters.search || '');
-    const [separationType, setSeparationType] = useState(filters.separation_type || '');
+    const [separationType, setSeparationType] = useState<string[]>(toArray(filters.separation_type));
+    const [departmentId, setDepartmentId] = useState<string[]>(toArray(filters.department_id));
+    const [paymentStatus, setPaymentStatus] = useState<string[]>(toArray(filters.payment_status));
+    const [sortBy, setSortBy] = useState(filters.sort_by || '');
+    const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>(filters.sort_direction || 'desc');
     const [viewMode, setViewMode] = useViewMode('separations');
     const [showModal, setShowModal] = useState(false);
     const [payoutToMarkPaid, setPayoutToMarkPaid] = useState<number | null>(null);
@@ -179,16 +193,26 @@ export default function Index({
         }).format(val);
     };
 
-    const handleFilter = (updates: Record<string, string>) => {
+    const handleFilter = (updates: Record<string, unknown>) => {
         router.get(
             route('separations.index'),
             {
                 search,
                 separation_type: separationType,
+                department_id: departmentId,
+                payment_status: paymentStatus,
+                sort_by: sortBy || undefined,
+                sort_direction: sortDirection,
                 ...updates,
             },
             { preserveState: true, replace: true }
         );
+    };
+
+    const handleSort = (key: string, direction: 'asc' | 'desc') => {
+        setSortBy(key);
+        setSortDirection(direction);
+        handleFilter({ sort_by: key, sort_direction: direction });
     };
 
     // Live calculate statutory severance when employee or date changes
@@ -304,7 +328,7 @@ export default function Index({
                                 />
                             </div>
 
-                            <Select value={separationType || '__all__'} onValueChange={(v) => { const next=v==='__all__'?'':v; setSeparationType(next); handleFilter({ separation_type: next }); }}><SelectTrigger className="h-11 rounded-xl border-input bg-background text-foreground text-xs text-foreground/90"><SelectValue placeholder="All Separation Types" /></SelectTrigger><SelectContent><SelectItem value="__all__">All Separation Types</SelectItem>
+                            <Select value={separationType.length === 1 ? separationType[0] : '__all__'} onValueChange={(v) => { const next = v === '__all__' ? [] : [v]; setSeparationType(next); handleFilter({ separation_type: next }); }}><SelectTrigger className="h-11 rounded-xl border-input bg-background text-foreground text-xs text-foreground/90"><SelectValue placeholder="All Separation Types" /></SelectTrigger><SelectContent><SelectItem value="__all__">All Separation Types</SelectItem>
                                 <SelectItem value="Resignation">Resignation</SelectItem>
                                 <SelectItem value="Termination_Without_Cause">Termination Without Cause</SelectItem>
                                 <SelectItem value="Termination_With_Cause">Termination With Cause</SelectItem>
@@ -336,16 +360,88 @@ export default function Index({
                 <Table className="[&_td]:px-3 [&_th]:px-3">
                     <TableHeader>
                         <TableRow className="bg-muted/40 hover:bg-muted/40">
-                            <TableHead className="whitespace-nowrap">File no</TableHead>
-                            <TableHead className="min-w-[170px]">Staff name</TableHead>
-                            <TableHead className="min-w-[120px]">Department</TableHead>
-                            <TableHead className="min-w-[120px] whitespace-nowrap">Separation type</TableHead>
-                            <TableHead className="whitespace-nowrap">Effective date</TableHead>
+                            <TableHead className="whitespace-nowrap">
+                                <ExcelColumnFilter
+                                    title="File no"
+                                    enableSort
+                                    sortKey="file_no"
+                                    currentSortBy={sortBy}
+                                    currentSortDir={sortDirection}
+                                    onSort={handleSort}
+                                />
+                            </TableHead>
+                            <TableHead className="min-w-[170px]">
+                                <ExcelColumnFilter
+                                    title="Staff name"
+                                    enableSort
+                                    sortKey="full_name"
+                                    currentSortBy={sortBy}
+                                    currentSortDir={sortDirection}
+                                    onSort={handleSort}
+                                />
+                            </TableHead>
+                            <TableHead className="min-w-[120px]">
+                                <ExcelColumnFilter
+                                    title="Department"
+                                    columnKey="department_id"
+                                    options={departments.map((d) => ({ label: d.name, value: String(d.id) }))}
+                                    selectedValues={departmentId}
+                                    onApply={(vals) => { setDepartmentId(vals); handleFilter({ department_id: vals }); }}
+                                    onReset={() => { setDepartmentId([]); handleFilter({ department_id: [] }); }}
+                                    enableSort
+                                    sortKey="department_id"
+                                    currentSortBy={sortBy}
+                                    currentSortDir={sortDirection}
+                                    onSort={handleSort}
+                                />
+                            </TableHead>
+                            <TableHead className="min-w-[120px] whitespace-nowrap">
+                                <ExcelColumnFilter
+                                    title="Separation type"
+                                    columnKey="separation_type"
+                                    options={separationTypes.map((type) => ({ label: formatType(type), value: type }))}
+                                    selectedValues={separationType}
+                                    onApply={(vals) => { setSeparationType(vals); handleFilter({ separation_type: vals }); }}
+                                    onReset={() => { setSeparationType([]); handleFilter({ separation_type: [] }); }}
+                                    enableSort
+                                    sortKey="separation_type"
+                                    currentSortBy={sortBy}
+                                    currentSortDir={sortDirection}
+                                    onSort={handleSort}
+                                />
+                            </TableHead>
+                            <TableHead className="whitespace-nowrap">
+                                <ExcelColumnFilter
+                                    title="Effective date"
+                                    enableSort
+                                    sortKey="effective_date"
+                                    currentSortBy={sortBy}
+                                    currentSortDir={sortDirection}
+                                    onSort={handleSort}
+                                />
+                            </TableHead>
                             <TableHead className="text-center whitespace-nowrap">Service</TableHead>
                             <TableHead className="text-right whitespace-nowrap">Severance pay</TableHead>
                             <TableHead className="text-right whitespace-nowrap">Leave payout</TableHead>
                             <TableHead className="text-right whitespace-nowrap">Total settlement</TableHead>
-                            <TableHead>Status</TableHead>
+                            <TableHead>
+                                <ExcelColumnFilter
+                                    title="Status"
+                                    columnKey="payment_status"
+                                    options={[
+                                        { label: 'Disbursed', value: 'paid' },
+                                        { label: 'Unpaid', value: 'unpaid' },
+                                    ]}
+                                    selectedValues={paymentStatus}
+                                    onApply={(vals) => { setPaymentStatus(vals); handleFilter({ payment_status: vals }); }}
+                                    onReset={() => { setPaymentStatus([]); handleFilter({ payment_status: [] }); }}
+                                    enableSort
+                                    sortKey="payment_status"
+                                    currentSortBy={sortBy}
+                                    currentSortDir={sortDirection}
+                                    onSort={handleSort}
+                                />
+                            </TableHead>
                             <TableHead className="w-24 text-right"><span className="sr-only">Actions</span></TableHead>
                         </TableRow>
                     </TableHeader>

@@ -28,6 +28,7 @@ import {
     TableHeader, 
     TableRow 
 } from '@/Components/ui/table';
+import ExcelColumnFilter from '@/Components/ExcelColumnFilter';
 import { 
     ShieldCheck, 
     Search, 
@@ -72,10 +73,12 @@ interface Props {
         links: { url: string | null; label: string; active: boolean }[];
     };
     filters: {
-        action?: string;
+        action?: string | string[];
         search?: string;
         date_from?: string;
         date_to?: string;
+        sort_by?: string;
+        sort_direction?: 'asc' | 'desc';
     };
     stats: {
         total_events: number;
@@ -87,10 +90,15 @@ interface Props {
 }
 
 export default function Index({ auditLogs, filters, stats, distinctActions }: Props) {
+    const toArray = (value?: string | string[] | null) =>
+        Array.isArray(value) ? value : value ? [value] : [];
+
     const [search, setSearch] = useState(filters.search || '');
-    const [action, setAction] = useState(filters.action || '');
+    const [action, setAction] = useState<string[]>(toArray(filters.action));
     const [dateFrom, setDateFrom] = useState(filters.date_from || '');
     const [dateTo, setDateTo] = useState(filters.date_to || '');
+    const [sortBy, setSortBy] = useState(filters.sort_by || '');
+    const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>(filters.sort_direction || 'desc');
     const [fromOpen, setFromOpen] = useState(false);
     const [toOpen, setToOpen] = useState(false);
 
@@ -102,7 +110,7 @@ export default function Index({ auditLogs, filters, stats, distinctActions }: Pr
             step.id === 'audit-inspect' ? auditLogs.data.length > 0 : true,
     });
 
-    const handleFilter = (updates: Record<string, string>) => {
+    const handleFilter = (updates: Record<string, unknown>) => {
         router.get(
             route('audit.index'),
             {
@@ -110,10 +118,18 @@ export default function Index({ auditLogs, filters, stats, distinctActions }: Pr
                 action,
                 date_from: dateFrom,
                 date_to: dateTo,
+                sort_by: sortBy || undefined,
+                sort_direction: sortDirection,
                 ...updates,
             },
             { preserveState: true, replace: true }
         );
+    };
+
+    const handleSort = (key: string, direction: 'asc' | 'desc') => {
+        setSortBy(key);
+        setSortDirection(direction);
+        handleFilter({ sort_by: key, sort_direction: direction });
     };
 
     const openDiffInspector = (log: AuditItem) => {
@@ -249,7 +265,7 @@ export default function Index({ auditLogs, filters, stats, distinctActions }: Pr
                         </div>
 
                         <div>
-                            <Select value={action || '__all__'} onValueChange={(v) => { const next = v === '__all__' ? '' : v; setAction(next); handleFilter({ action: next }); }}>
+                            <Select value={action.length === 1 ? action[0] : '__all__'} onValueChange={(v) => { const next = v === '__all__' ? [] : [v]; setAction(next); handleFilter({ action: next }); }}>
                                 <SelectTrigger className="w-full h-11 rounded-xl border-input bg-background text-foreground text-xs text-foreground/90">
                                     <SelectValue placeholder={`All Audit Actions (${distinctActions.length})`} />
                                 </SelectTrigger>
@@ -350,11 +366,52 @@ export default function Index({ auditLogs, filters, stats, distinctActions }: Pr
                         <Table>
                             <TableHeader className="bg-muted/40">
                                 <TableRow>
-                                    <TableHead className="text-xs font-bold text-foreground">Timestamp</TableHead>
-                                    <TableHead className="text-xs font-bold text-foreground">Action</TableHead>
+                                    <TableHead className="text-xs font-bold text-foreground">
+                                        <ExcelColumnFilter
+                                            title="Timestamp"
+                                            enableSort
+                                            sortKey="created_at"
+                                            currentSortBy={sortBy}
+                                            currentSortDir={sortDirection}
+                                            onSort={handleSort}
+                                        />
+                                    </TableHead>
+                                    <TableHead className="text-xs font-bold text-foreground">
+                                        <ExcelColumnFilter
+                                            title="Action"
+                                            columnKey="action"
+                                            options={distinctActions.map((act) => ({ label: act, value: act }))}
+                                            selectedValues={action}
+                                            onApply={(vals) => { setAction(vals); handleFilter({ action: vals }); }}
+                                            onReset={() => { setAction([]); handleFilter({ action: [] }); }}
+                                            enableSort
+                                            sortKey="action"
+                                            currentSortBy={sortBy}
+                                            currentSortDir={sortDirection}
+                                            onSort={handleSort}
+                                        />
+                                    </TableHead>
                                     <TableHead className="text-xs font-bold text-foreground">Operator</TableHead>
-                                    <TableHead className="text-xs font-bold text-foreground">Audited resource</TableHead>
-                                    <TableHead className="text-xs font-bold text-foreground">IP address</TableHead>
+                                    <TableHead className="text-xs font-bold text-foreground">
+                                        <ExcelColumnFilter
+                                            title="Audited resource"
+                                            enableSort
+                                            sortKey="auditable_type"
+                                            currentSortBy={sortBy}
+                                            currentSortDir={sortDirection}
+                                            onSort={handleSort}
+                                        />
+                                    </TableHead>
+                                    <TableHead className="text-xs font-bold text-foreground">
+                                        <ExcelColumnFilter
+                                            title="IP address"
+                                            enableSort
+                                            sortKey="ip_address"
+                                            currentSortBy={sortBy}
+                                            currentSortDir={sortDirection}
+                                            onSort={handleSort}
+                                        />
+                                    </TableHead>
                                     <TableHead className="text-xs font-bold text-foreground text-right">Details</TableHead>
                                 </TableRow>
                             </TableHeader>

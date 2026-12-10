@@ -28,6 +28,7 @@ import {
     TableHeader, 
     TableRow 
 } from '@/Components/ui/table';
+import ExcelColumnFilter from '@/Components/ExcelColumnFilter';
 import { 
     Search, 
     Eye, 
@@ -148,9 +149,11 @@ interface Props {
     };
     filters: {
         search?: string;
-        department_id?: string;
+        department_id?: string | string[];
         work_place?: string;
         status?: string;
+        sort_by?: string;
+        sort_direction?: 'asc' | 'desc';
     };
     departments?: { id: number; name: string }[];
     workplaces?: string[];
@@ -184,7 +187,15 @@ export default function Index({
     pendingCount = 0,
 }: Props) {
     const [search, setSearch] = useState(filters.search || '');
-    const [departmentId, setDepartmentId] = useState(filters.department_id || '__all__');
+    const [departmentId, setDepartmentId] = useState<string[]>(
+        Array.isArray(filters.department_id)
+            ? filters.department_id
+            : filters.department_id
+              ? [filters.department_id]
+              : []
+    );
+    const [sortBy, setSortBy] = useState(filters.sort_by || '');
+    const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>(filters.sort_direction || 'asc');
     const [workPlace, setWorkPlace] = useState(filters.work_place || '__all__');
     const [statusFilter, setStatusFilter] = useState(filters.status || 'all');
     const [selectedStaff, setSelectedStaff] = useState<StaffLeave | null>(null);
@@ -253,22 +264,36 @@ export default function Index({
         });
     };
 
-    const handleFilter = (updates: Record<string, string>) => {
-        const nextSearch = updates.search !== undefined ? updates.search : search;
-        const nextDept = updates.department_id !== undefined ? updates.department_id : departmentId;
-        const nextWorkplace = updates.work_place !== undefined ? updates.work_place : workPlace;
-        const nextStatus = updates.status !== undefined ? updates.status : statusFilter;
+    const handleFilter = (updates: Record<string, unknown>) => {
+        const nextSearch = updates.search !== undefined ? String(updates.search) : search;
+        const nextDept: string | string[] = Array.isArray(updates.department_id)
+            ? (updates.department_id as string[])
+            : updates.department_id !== undefined
+              ? String(updates.department_id)
+              : departmentId;
+        const nextWorkplace = updates.work_place !== undefined ? String(updates.work_place) : workPlace;
+        const nextStatus = updates.status !== undefined ? String(updates.status) : statusFilter;
+        const nextSortBy = updates.sort_by !== undefined ? String(updates.sort_by) : sortBy;
+        const nextSortDirection = updates.sort_direction !== undefined ? String(updates.sort_direction) : sortDirection;
 
         router.get(
             route('leave.index'),
             {
                 search: nextSearch || undefined,
-                department_id: nextDept && nextDept !== '__all__' ? nextDept : undefined,
+                department_id: Array.isArray(nextDept) ? (nextDept.length > 0 ? nextDept : undefined) : nextDept && nextDept !== '__all__' ? nextDept : undefined,
                 work_place: nextWorkplace && nextWorkplace !== '__all__' ? nextWorkplace : undefined,
                 status: nextStatus && nextStatus !== 'all' ? nextStatus : undefined,
+                sort_by: nextSortBy || undefined,
+                sort_direction: nextSortDirection,
             },
             { preserveState: true, replace: true }
         );
+    };
+
+    const handleSort = (key: string, direction: 'asc' | 'desc') => {
+        setSortBy(key);
+        setSortDirection(direction);
+        handleFilter({ sort_by: key, sort_direction: direction });
     };
 
     const openAdjustModal = (staff: StaffLeave) => {
@@ -417,10 +442,11 @@ export default function Index({
 
                                 <div className="w-44 sm:w-48">
                                     <Select
-                                        value={departmentId}
+                                        value={departmentId.length === 1 ? departmentId[0] : '__all__'}
                                         onValueChange={(val) => {
-                                            setDepartmentId(val);
-                                            handleFilter({ department_id: val });
+                                            const next = val === '__all__' ? [] : [val];
+                                            setDepartmentId(next);
+                                            handleFilter({ department_id: next });
                                         }}
                                     >
                                         <SelectTrigger className="w-full h-9 rounded-lg border-border bg-card text-foreground text-xs">
@@ -457,14 +483,14 @@ export default function Index({
                                     </Select>
                                 </div>
 
-                                {(search || departmentId !== '__all__' || workPlace !== '__all__' || statusFilter !== 'all') && (
+                                {(search || departmentId.length > 0 || workPlace !== '__all__' || statusFilter !== 'all') && (
                                     <Button
                                         type="button"
                                         variant="ghost"
                                         size="sm"
                                         onClick={() => {
                                             setSearch('');
-                                            setDepartmentId('__all__');
+                                            setDepartmentId([]);
                                             setWorkPlace('__all__');
                                             setStatusFilter('all');
                                             router.get(route('leave.index'), {}, { preserveState: true, replace: true });
@@ -484,10 +510,51 @@ export default function Index({
                         <Table>
                             <TableHeader>
                                 <TableRow>
-                                    <TableHead className="w-24 text-xs font-semibold text-muted-foreground">File no</TableHead>
-                                    <TableHead className="text-xs font-semibold text-muted-foreground">Staff name</TableHead>
-                                    <TableHead className="text-xs font-semibold text-muted-foreground">Department</TableHead>
-                                    <TableHead className="text-xs font-semibold text-muted-foreground">Employment date (E.C)</TableHead>
+                                    <TableHead className="w-24 text-xs font-semibold text-muted-foreground">
+                                        <ExcelColumnFilter
+                                            title="File no"
+                                            enableSort
+                                            sortKey="file_no"
+                                            currentSortBy={sortBy}
+                                            currentSortDir={sortDirection}
+                                            onSort={handleSort}
+                                        />
+                                    </TableHead>
+                                    <TableHead className="text-xs font-semibold text-muted-foreground">
+                                        <ExcelColumnFilter
+                                            title="Staff name"
+                                            enableSort
+                                            sortKey="full_name"
+                                            currentSortBy={sortBy}
+                                            currentSortDir={sortDirection}
+                                            onSort={handleSort}
+                                        />
+                                    </TableHead>
+                                    <TableHead className="text-xs font-semibold text-muted-foreground">
+                                        <ExcelColumnFilter
+                                            title="Department"
+                                            columnKey="department_id"
+                                            options={departments.map((d) => ({ label: d.name, value: String(d.id) }))}
+                                            selectedValues={departmentId}
+                                            onApply={(vals) => { setDepartmentId(vals); handleFilter({ department_id: vals }); }}
+                                            onReset={() => { setDepartmentId([]); handleFilter({ department_id: [] }); }}
+                                            enableSort
+                                            sortKey="department_id"
+                                            currentSortBy={sortBy}
+                                            currentSortDir={sortDirection}
+                                            onSort={handleSort}
+                                        />
+                                    </TableHead>
+                                    <TableHead className="text-xs font-semibold text-muted-foreground">
+                                        <ExcelColumnFilter
+                                            title="Employment date (E.C)"
+                                            enableSort
+                                            sortKey="employment_date_ec"
+                                            currentSortBy={sortBy}
+                                            currentSortDir={sortDirection}
+                                            onSort={handleSort}
+                                        />
+                                    </TableHead>
                                     <TableHead className="text-center text-xs font-semibold text-muted-foreground" data-tour="col-entitlement">Annual entitlement</TableHead>
                                     <TableHead className="text-center text-xs font-semibold text-muted-foreground">Carried over</TableHead>
                                     <TableHead className="text-center text-xs font-semibold text-muted-foreground">Days taken</TableHead>

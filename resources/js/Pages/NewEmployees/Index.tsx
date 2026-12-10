@@ -7,6 +7,7 @@ import { Button } from '@/Components/ui/button';
 import { Input } from '@/Components/ui/input';
 import EmployeeAvatar from '@/Components/EmployeeAvatar';
 import ViewToggle, { useViewMode } from '@/Components/ViewToggle';
+import ExcelColumnFilter from '@/Components/ExcelColumnFilter';
 import { formatDate } from '@/lib/utils';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
 import {
@@ -63,9 +64,12 @@ interface Props {
     };
     filters: {
         search?: string;
-        department_id?: string;
-        work_place?: string;
-        status?: string;
+        department_id?: string | string[];
+        position?: string | string[];
+        work_place?: string | string[];
+        status?: string | string[];
+        sort_by?: string;
+        sort_direction?: 'asc' | 'desc';
     };
     stats: {
         total_new_hires: number;
@@ -80,39 +84,56 @@ interface Props {
     };
     departments: { id: number; name: string }[];
     workplaces?: string[];
+    positions?: string[];
     cutoff: string;
 }
 
-export default function Index({ newHires, filters, stats, departments, workplaces = [], cutoff }: Props) {
+export default function Index({ newHires, filters, stats, departments, workplaces = [], positions = [], cutoff }: Props) {
+    const toArray = (value?: string | string[] | null) =>
+        Array.isArray(value) ? value : value ? [value] : [];
+
     const [search, setSearch] = useState(filters.search || '');
-    const [departmentId, setDepartmentId] = useState(filters.department_id || '');
-    const [workPlace, setWorkPlace] = useState(filters.work_place || '');
-    const [status, setStatus] = useState(filters.status || '');
+    const [departmentId, setDepartmentId] = useState<string[]>(toArray(filters.department_id));
+    const [position, setPosition] = useState<string[]>(toArray(filters.position));
+    const [workPlace, setWorkPlace] = useState<string[]>(toArray(filters.work_place));
+    const [status, setStatus] = useState<string[]>(toArray(filters.status));
+    const [sortBy, setSortBy] = useState(filters.sort_by || '');
+    const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>(filters.sort_direction || 'asc');
     const [viewMode, setViewMode] = useViewMode('new-employees');
 
-    const handleFilter = (updates: Record<string, string>) => {
+    const handleFilter = (updates: Record<string, unknown>) => {
         router.get(
             route('new-employees.index'),
             {
                 search,
                 department_id: departmentId,
+                position,
                 work_place: workPlace,
                 status,
+                sort_by: sortBy || undefined,
+                sort_direction: sortDirection,
                 ...updates,
             },
             { preserveState: true, replace: true }
         );
     };
 
+    const handleSort = (key: string, direction: 'asc' | 'desc') => {
+        setSortBy(key);
+        setSortDirection(direction);
+        handleFilter({ sort_by: key, sort_direction: direction });
+    };
+
     const clearFilters = () => {
         setSearch('');
-        setDepartmentId('');
-        setWorkPlace('');
-        setStatus('');
+        setDepartmentId([]);
+        setPosition([]);
+        setWorkPlace([]);
+        setStatus([]);
         router.get(route('new-employees.index'), {}, { preserveState: false, replace: true });
     };
 
-    const hasActiveFilters = Boolean(search || departmentId || workPlace || status);
+    const hasActiveFilters = Boolean(search) || departmentId.length > 0 || position.length > 0 || workPlace.length > 0 || status.length > 0;
 
     const formatCurrency = (amount?: number) => {
         if (!amount || amount <= 0) return 'â€”';
@@ -190,14 +211,14 @@ export default function Index({ newHires, filters, stats, departments, workplace
                     { label: 'Permanent', val: 'Permanent', count: stats.permanent_count },
                     { label: 'Contracts', val: 'Contract', count: stats.contract_count },
                 ].map((tab) => {
-                    const isActive = (status || '') === tab.val;
+                                                const isActive = (status.length === 1 ? status[0] : '') === tab.val;
                     return (
                         <button
                             key={tab.label}
                             type="button"
                             onClick={() => {
-                                setStatus(tab.val);
-                                handleFilter({ status: tab.val });
+                                setStatus(tab.val ? [tab.val] : []);
+                                handleFilter({ status: tab.val ? [tab.val] : [] });
                             }}
                             className={`px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-2 transition-all border ${
                                 isActive
@@ -238,15 +259,15 @@ export default function Index({ newHires, filters, stats, departments, workplace
                         </div>
 
                         <div>
-                            <Select value={departmentId || '__all__'} onValueChange={(v) => { const next=v==='__all__'?'':v; setDepartmentId(next); handleFilter({ department_id: next }); }}><SelectTrigger className="w-full h-10 rounded-xl border-input bg-background text-foreground text-xs text-foreground/90"><SelectValue placeholder={`All Departments (${departments.length})`} /></SelectTrigger><SelectContent><SelectItem value="__all__">All Departments ({departments.length})</SelectItem>{departments.map((d) => (<SelectItem key={d.id} value={String(d.id)}>{d.name}</SelectItem>))}</SelectContent></Select>
+                            <Select value={departmentId.length === 1 ? departmentId[0] : '__all__'} onValueChange={(v) => { const next = v === '__all__' ? [] : [v]; setDepartmentId(next); handleFilter({ department_id: next }); }}><SelectTrigger className="w-full h-10 rounded-xl border-input bg-background text-foreground text-xs text-foreground/90"><SelectValue placeholder={`All Departments (${departments.length})`} /></SelectTrigger><SelectContent><SelectItem value="__all__">All Departments ({departments.length})</SelectItem>{departments.map((d) => (<SelectItem key={d.id} value={String(d.id)}>{d.name}</SelectItem>))}</SelectContent></Select>
                         </div>
 
                         <div>
-                            <Select value={workPlace || '__all__'} onValueChange={(v) => { const next=v==='__all__'?'':v; setWorkPlace(next); handleFilter({ work_place: next }); }}><SelectTrigger className="w-full h-10 rounded-xl border-input bg-background text-foreground text-xs text-foreground/90"><SelectValue placeholder="All Workplaces" /></SelectTrigger><SelectContent><SelectItem value="__all__">All Workplaces ({workplaces.length > 0 ? workplaces.length : 'All'})</SelectItem><SelectItem value="H.O">Head Office (H.O)</SelectItem><SelectItem value="Project">All Project Sites</SelectItem>{workplaces.filter(w => w !== 'H.O' && w !== 'Head Office').map((w) => (<SelectItem key={w} value={w}>{w}</SelectItem>))}</SelectContent></Select>
+                            <Select value={workPlace.length === 1 ? workPlace[0] : '__all__'} onValueChange={(v) => { const next = v === '__all__' ? [] : [v]; setWorkPlace(next); handleFilter({ work_place: next }); }}><SelectTrigger className="w-full h-10 rounded-xl border-input bg-background text-foreground text-xs text-foreground/90"><SelectValue placeholder="All Workplaces" /></SelectTrigger><SelectContent><SelectItem value="__all__">All Workplaces ({workplaces.length > 0 ? workplaces.length : 'All'})</SelectItem><SelectItem value="H.O">Head Office (H.O)</SelectItem><SelectItem value="Project">All Project Sites</SelectItem>{workplaces.filter(w => w !== 'H.O' && w !== 'Head Office').map((w) => (<SelectItem key={w} value={w}>{w}</SelectItem>))}</SelectContent></Select>
                         </div>
 
                         <div className="flex flex-wrap gap-2">
-                            <Select value={status || '__all__'} onValueChange={(v) => { const next = v === '__all__' ? '' : v; setStatus(next); handleFilter({ status: next }); }}>
+                            <Select value={status.length === 1 ? status[0] : '__all__'} onValueChange={(v) => { const next = v === '__all__' ? [] : [v]; setStatus(next); handleFilter({ status: next }); }}>
                                 <SelectTrigger className="w-full h-10 rounded-xl border-input bg-background text-foreground text-xs text-foreground/90"><SelectValue placeholder="All Statuses" /></SelectTrigger>
                                 <SelectContent>
                                     <SelectItem value="__all__">All Statuses</SelectItem>
@@ -274,16 +295,118 @@ export default function Index({ newHires, filters, stats, departments, workplace
                     <TableHeader>
                         <TableRow>
                             <TableHead className="w-14 text-center">Photo</TableHead>
-                            <TableHead className="w-24">File no</TableHead>
-                            <TableHead>Staff name</TableHead>
-                            <TableHead>Department</TableHead>
-                            <TableHead>Position</TableHead>
-                            <TableHead>Work place</TableHead>
-                            <TableHead>Joined (G.C)</TableHead>
-                            <TableHead>Joined (E.C)</TableHead>
+                            <TableHead className="w-24">
+                                <ExcelColumnFilter
+                                    title="File no"
+                                    enableSort
+                                    sortKey="file_no"
+                                    currentSortBy={sortBy}
+                                    currentSortDir={sortDirection}
+                                    onSort={handleSort}
+                                />
+                            </TableHead>
+                            <TableHead>
+                                <ExcelColumnFilter
+                                    title="Staff name"
+                                    enableSort
+                                    sortKey="full_name"
+                                    currentSortBy={sortBy}
+                                    currentSortDir={sortDirection}
+                                    onSort={handleSort}
+                                />
+                            </TableHead>
+                            <TableHead>
+                                <ExcelColumnFilter
+                                    title="Department"
+                                    columnKey="department_id"
+                                    options={departments.map((d) => ({ label: d.name, value: String(d.id) }))}
+                                    selectedValues={departmentId}
+                                    onApply={(vals) => { setDepartmentId(vals); handleFilter({ department_id: vals }); }}
+                                    onReset={() => { setDepartmentId([]); handleFilter({ department_id: [] }); }}
+                                    enableSort
+                                    sortKey="department_id"
+                                    currentSortBy={sortBy}
+                                    currentSortDir={sortDirection}
+                                    onSort={handleSort}
+                                />
+                            </TableHead>
+                            <TableHead>
+                                <ExcelColumnFilter
+                                    title="Position"
+                                    columnKey="position"
+                                    options={positions.map((p) => ({ label: p, value: p }))}
+                                    selectedValues={position}
+                                    onApply={(vals) => { setPosition(vals); handleFilter({ position: vals }); }}
+                                    onReset={() => { setPosition([]); handleFilter({ position: [] }); }}
+                                    enableSort
+                                    sortKey="position"
+                                    currentSortBy={sortBy}
+                                    currentSortDir={sortDirection}
+                                    onSort={handleSort}
+                                />
+                            </TableHead>
+                            <TableHead>
+                                <ExcelColumnFilter
+                                    title="Work place"
+                                    columnKey="work_place"
+                                    options={[
+                                        { label: 'Head Office', value: 'Head Office' },
+                                        { label: 'All Project Sites', value: 'Project' },
+                                        ...workplaces
+                                            .filter((w) => w !== 'H.O' && w !== 'Head Office')
+                                            .map((w) => ({ label: w, value: w })),
+                                    ]}
+                                    selectedValues={workPlace}
+                                    onApply={(vals) => { setWorkPlace(vals); handleFilter({ work_place: vals }); }}
+                                    onReset={() => { setWorkPlace([]); handleFilter({ work_place: [] }); }}
+                                    enableSort
+                                    sortKey="work_place"
+                                    currentSortBy={sortBy}
+                                    currentSortDir={sortDirection}
+                                    onSort={handleSort}
+                                />
+                            </TableHead>
+                            <TableHead>
+                                <ExcelColumnFilter
+                                    title="Joined (G.C)"
+                                    enableSort
+                                    sortKey="employment_date"
+                                    currentSortBy={sortBy}
+                                    currentSortDir={sortDirection}
+                                    onSort={handleSort}
+                                />
+                            </TableHead>
+                            <TableHead>
+                                <ExcelColumnFilter
+                                    title="Joined (E.C)"
+                                    enableSort
+                                    sortKey="employment_date_ec"
+                                    currentSortBy={sortBy}
+                                    currentSortDir={sortDirection}
+                                    onSort={handleSort}
+                                />
+                            </TableHead>
                             <TableHead className="text-center">Tenure</TableHead>
                             <TableHead className="text-right">Total salary</TableHead>
-                            <TableHead>Status</TableHead>
+                            <TableHead>
+                                <ExcelColumnFilter
+                                    title="Status"
+                                    columnKey="status"
+                                    options={[
+                                        { label: 'Permanent', value: 'Permanent' },
+                                        { label: 'Contract', value: 'Contract' },
+                                        { label: 'Probation', value: 'Probation' },
+                                    ]}
+                                    selectedValues={status}
+                                    onApply={(vals) => { setStatus(vals); handleFilter({ status: vals }); }}
+                                    onReset={() => { setStatus([]); handleFilter({ status: [] }); }}
+                                    enableSort
+                                    sortKey="status"
+                                    currentSortBy={sortBy}
+                                    currentSortDir={sortDirection}
+                                    onSort={handleSort}
+                                />
+                            </TableHead>
                             <TableHead className="text-right"><span className="sr-only">Actions</span></TableHead>
                         </TableRow>
                     </TableHeader>

@@ -17,6 +17,7 @@ import {
     TableHeader, 
     TableRow 
 } from '@/Components/ui/table';
+import ExcelColumnFilter from '@/Components/ExcelColumnFilter';
 import { 
     ArrowRight, 
     Search, 
@@ -66,6 +67,10 @@ interface Props {
     };
     filters: {
         search?: string;
+        department_id?: string | string[];
+        new_position?: string | string[];
+        sort_by?: string;
+        sort_direction?: 'asc' | 'desc';
     };
     stats: {
         total_promotions: number;
@@ -73,10 +78,19 @@ interface Props {
         average_wage_hike: number;
     };
     activeEmployees: ActiveEmployee[];
+    departments?: { id: number; name: string }[];
+    positions?: string[];
 }
 
-export default function Index({ promotions, filters, stats, activeEmployees }: Props) {
+export default function Index({ promotions, filters, stats, activeEmployees, departments = [], positions = [] }: Props) {
+    const toArray = (value?: string | string[] | null) =>
+        Array.isArray(value) ? value : value ? [value] : [];
+
     const [search, setSearch] = useState(filters.search || '');
+    const [departmentId, setDepartmentId] = useState<string[]>(toArray(filters.department_id));
+    const [position, setPosition] = useState<string[]>(toArray(filters.new_position));
+    const [sortBy, setSortBy] = useState(filters.sort_by || '');
+    const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>(filters.sort_direction || 'desc');
     const [viewMode, setViewMode] = useViewMode('promotions');
     const [showModal, setShowModal] = useState(false);
 
@@ -101,15 +115,25 @@ export default function Index({ promotions, filters, stats, activeEmployees }: P
         }).format(val);
     };
 
-    const handleFilter = (updates: Record<string, string>) => {
+    const handleFilter = (updates: Record<string, unknown>) => {
         router.get(
             route('promotions.index'),
             {
                 search,
+                department_id: departmentId,
+                new_position: position,
+                sort_by: sortBy || undefined,
+                sort_direction: sortDirection,
                 ...updates,
             },
             { preserveState: true, replace: true }
         );
+    };
+
+    const handleSort = (key: string, direction: 'asc' | 'desc') => {
+        setSortBy(key);
+        setSortDirection(direction);
+        handleFilter({ sort_by: key, sort_direction: direction });
     };
 
     const selectedEmployeeObj = activeEmployees.find(e => String(e.id) === data.employee_id);
@@ -169,13 +193,68 @@ export default function Index({ promotions, filters, stats, activeEmployees }: P
                 <Table>
                     <TableHeader>
                         <TableRow>
-                            <TableHead className="w-24">File no</TableHead>
-                            <TableHead>Staff name</TableHead>
-                            <TableHead>Department</TableHead>
-                            <TableHead>Career transition</TableHead>
+                            <TableHead className="w-24">
+                                <ExcelColumnFilter
+                                    title="File no"
+                                    enableSort
+                                    sortKey="file_no"
+                                    currentSortBy={sortBy}
+                                    currentSortDir={sortDirection}
+                                    onSort={handleSort}
+                                />
+                            </TableHead>
+                            <TableHead>
+                                <ExcelColumnFilter
+                                    title="Staff name"
+                                    enableSort
+                                    sortKey="full_name"
+                                    currentSortBy={sortBy}
+                                    currentSortDir={sortDirection}
+                                    onSort={handleSort}
+                                />
+                            </TableHead>
+                            <TableHead>
+                                <ExcelColumnFilter
+                                    title="Department"
+                                    columnKey="department_id"
+                                    options={departments.map((d) => ({ label: d.name, value: String(d.id) }))}
+                                    selectedValues={departmentId}
+                                    onApply={(vals) => { setDepartmentId(vals); handleFilter({ department_id: vals }); }}
+                                    onReset={() => { setDepartmentId([]); handleFilter({ department_id: [] }); }}
+                                    enableSort
+                                    sortKey="department_id"
+                                    currentSortBy={sortBy}
+                                    currentSortDir={sortDirection}
+                                    onSort={handleSort}
+                                />
+                            </TableHead>
+                            <TableHead>
+                                <ExcelColumnFilter
+                                    title="Career transition"
+                                    columnKey="new_position"
+                                    options={positions.map((p) => ({ label: p, value: p }))}
+                                    selectedValues={position}
+                                    onApply={(vals) => { setPosition(vals); handleFilter({ new_position: vals }); }}
+                                    onReset={() => { setPosition([]); handleFilter({ new_position: [] }); }}
+                                    enableSort
+                                    sortKey="new_position"
+                                    currentSortBy={sortBy}
+                                    currentSortDir={sortDirection}
+                                    onSort={handleSort}
+                                />
+                            </TableHead>
                             <TableHead>Salary adjustment</TableHead>
                             <TableHead className="text-center">Wage hike</TableHead>
-                            <TableHead>Effective date (E.C)</TableHead>
+                            <TableHead>
+                                <ExcelColumnFilter
+                                    title="Effective date"
+                                    enableSort
+                                    sortKey="promotion_date"
+                                    currentSortBy={sortBy}
+                                    currentSortDir={sortDirection}
+                                    onSort={handleSort}
+                                />
+                            </TableHead>
                             <TableHead className="text-right"><span className="sr-only">Actions</span></TableHead>
                         </TableRow>
                     </TableHeader>

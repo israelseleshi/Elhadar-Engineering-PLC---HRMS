@@ -24,6 +24,7 @@ import {
     TableHeader, 
     TableRow 
 } from '@/Components/ui/table';
+import ExcelColumnFilter from '@/Components/ExcelColumnFilter';
 import { 
     Star, 
     Search, 
@@ -67,7 +68,10 @@ interface Props {
     };
     filters: {
         search?: string;
-        impact_score?: string;
+        impact_score?: string | string[];
+        institution?: string | string[];
+        sort_by?: string;
+        sort_direction?: 'asc' | 'desc';
     };
     stats: {
         total_certifications: number;
@@ -75,11 +79,18 @@ interface Props {
         certified_staff_count: number;
     };
     employees: StaffOption[];
+    institutions?: string[];
 }
 
-export default function Index({ records, filters, stats, employees }: Props) {
+export default function Index({ records, filters, stats, employees, institutions = [] }: Props) {
+    const toArray = (value?: string | string[] | null) =>
+        Array.isArray(value) ? value : value ? [value] : [];
+
     const [search, setSearch] = useState(filters.search || '');
-    const [impactScore, setImpactScore] = useState(filters.impact_score || '');
+    const [impactScore, setImpactScore] = useState<string[]>(toArray(filters.impact_score));
+    const [institution, setInstitution] = useState<string[]>(toArray(filters.institution));
+    const [sortBy, setSortBy] = useState(filters.sort_by || '');
+    const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>(filters.sort_direction || 'desc');
     const [viewMode, setViewMode] = useViewMode('training');
     const [showModal, setShowModal] = useState(false);
 
@@ -97,16 +108,25 @@ export default function Index({ records, filters, stats, employees }: Props) {
         notes: '',
     });
 
-    const handleFilter = (updates: Record<string, string>) => {
+    const handleFilter = (updates: Record<string, unknown>) => {
         router.get(
             route('training.index'),
             {
                 search,
                 impact_score: impactScore,
+                institution,
+                sort_by: sortBy || undefined,
+                sort_direction: sortDirection,
                 ...updates,
             },
             { preserveState: true, replace: true }
         );
+    };
+
+    const handleSort = (key: string, direction: 'asc' | 'desc') => {
+        setSortBy(key);
+        setSortDirection(direction);
+        handleFilter({ sort_by: key, sort_direction: direction });
     };
 
     const handleSubmit = (e: React.FormEvent) => {
@@ -144,7 +164,7 @@ export default function Index({ records, filters, stats, employees }: Props) {
                                 />
                             </div>
 
-                            <Select value={impactScore || '__all__'} onValueChange={(v) => { const next=v==='__all__'?'':v; setImpactScore(next); handleFilter({ impact_score: next }); }}><SelectTrigger className="h-10 rounded-xl border-input bg-background text-foreground text-xs text-foreground/90"><SelectValue placeholder="All Impact Ratings" /></SelectTrigger><SelectContent><SelectItem value="__all__">All Impact Ratings</SelectItem><option value="">All Impact Ratings</option>
+                            <Select value={impactScore.length === 1 ? impactScore[0] : '__all__'} onValueChange={(v) => { const next = v === '__all__' ? [] : [v]; setImpactScore(next); handleFilter({ impact_score: next }); }}><SelectTrigger className="h-10 rounded-xl border-input bg-background text-foreground text-xs text-foreground/90"><SelectValue placeholder="All Impact Ratings" /></SelectTrigger><SelectContent><SelectItem value="__all__">All Impact Ratings</SelectItem><option value="">All Impact Ratings</option>
                                 <SelectItem value="5">Score 5: Exceptional Impact</SelectItem>
                                 <SelectItem value="4">Score 4: High Impact</SelectItem>
                                 <SelectItem value="3">Score 3: Moderate Impact</SelectItem>
@@ -174,12 +194,83 @@ export default function Index({ records, filters, stats, employees }: Props) {
                 <Table>
                     <TableHeader>
                         <TableRow>
-                            <TableHead className="w-24">File no</TableHead>
-                            <TableHead>Staff name</TableHead>
-                            <TableHead>Course / certificate</TableHead>
-                            <TableHead>Institution</TableHead>
-                            <TableHead className="text-center">Impact score</TableHead>
-                            <TableHead>Date / period</TableHead>
+                            <TableHead className="w-24">
+                                <ExcelColumnFilter
+                                    title="File no"
+                                    enableSort
+                                    sortKey="file_no"
+                                    currentSortBy={sortBy}
+                                    currentSortDir={sortDirection}
+                                    onSort={handleSort}
+                                />
+                            </TableHead>
+                            <TableHead>
+                                <ExcelColumnFilter
+                                    title="Staff name"
+                                    enableSort
+                                    sortKey="full_name"
+                                    currentSortBy={sortBy}
+                                    currentSortDir={sortDirection}
+                                    onSort={handleSort}
+                                />
+                            </TableHead>
+                            <TableHead>
+                                <ExcelColumnFilter
+                                    title="Course / certificate"
+                                    enableSort
+                                    sortKey="training_name"
+                                    currentSortBy={sortBy}
+                                    currentSortDir={sortDirection}
+                                    onSort={handleSort}
+                                />
+                            </TableHead>
+                            <TableHead>
+                                <ExcelColumnFilter
+                                    title="Institution"
+                                    columnKey="institution"
+                                    options={institutions.map((i) => ({ label: i, value: i }))}
+                                    selectedValues={institution}
+                                    onApply={(vals) => { setInstitution(vals); handleFilter({ institution: vals }); }}
+                                    onReset={() => { setInstitution([]); handleFilter({ institution: [] }); }}
+                                    enableSort
+                                    sortKey="institution"
+                                    currentSortBy={sortBy}
+                                    currentSortDir={sortDirection}
+                                    onSort={handleSort}
+                                />
+                            </TableHead>
+                            <TableHead className="text-center">
+                                <ExcelColumnFilter
+                                    title="Impact score"
+                                    columnKey="impact_score"
+                                    align="center"
+                                    options={[
+                                        { label: 'Score 5', value: '5' },
+                                        { label: 'Score 4', value: '4' },
+                                        { label: 'Score 3', value: '3' },
+                                        { label: 'Score 2', value: '2' },
+                                        { label: 'Score 1', value: '1' },
+                                    ]}
+                                    selectedValues={impactScore}
+                                    onApply={(vals) => { setImpactScore(vals); handleFilter({ impact_score: vals }); }}
+                                    onReset={() => { setImpactScore([]); handleFilter({ impact_score: [] }); }}
+                                    enableSort
+                                    sortKey="performance_impact_score"
+                                    currentSortBy={sortBy}
+                                    currentSortDir={sortDirection}
+                                    onSort={handleSort}
+                                />
+                            </TableHead>
+                            <TableHead>
+                                <ExcelColumnFilter
+                                    title="Date / period"
+                                    enableSort
+                                    sortKey="start_date"
+                                    currentSortBy={sortBy}
+                                    currentSortDir={sortDirection}
+                                    onSort={handleSort}
+                                />
+                            </TableHead>
                             <TableHead className="text-right"><span className="sr-only">Actions</span></TableHead>
                         </TableRow>
                     </TableHeader>
