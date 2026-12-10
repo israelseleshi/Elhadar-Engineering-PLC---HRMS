@@ -1,13 +1,16 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers;
 
+use App\Http\Requests\UpdateSystemSettingsRequest;
 use App\Models\AuditLog;
 use App\Models\Department;
 use App\Models\SystemSetting;
 use App\Models\Workplace;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -204,47 +207,46 @@ class SystemSettingController extends Controller
     /**
      * Update statutory parameters and write to audit trail.
      */
-    public function update(Request $request): RedirectResponse
+    public function update(UpdateSystemSettingsRequest $request): RedirectResponse
     {
-        $data = $request->validate([
-            'settings' => ['required', 'array'],
-            'settings.*' => ['required'],
-        ]);
+        $data = $request->validated();
 
-        $oldValues = [];
-        $newValues = [];
+        DB::transaction(function () use ($data): void {
+            $oldValues = [];
+            $newValues = [];
 
-        foreach ($data['settings'] as $key => $value) {
-            $setting = SystemSetting::where('key', $key)->first();
-            if ($setting) {
-                if ((string) $setting->value !== (string) $value) {
-                    $oldValues[$key] = $setting->value;
-                    $setting->update(['value' => (string) $value]);
+            foreach ($data['settings'] as $key => $value) {
+                $setting = SystemSetting::where('key', $key)->first();
+                if ($setting) {
+                    if ((string) $setting->value !== (string) $value) {
+                        $oldValues[$key] = $setting->value;
+                        $setting->update(['value' => (string) $value]);
+                        $newValues[$key] = (string) $value;
+                    }
+                } else {
+                    SystemSetting::create([
+                        'key' => $key,
+                        'value' => (string) $value,
+                        'data_type' => is_numeric($value) ? (str_contains((string) $value, '.') ? 'float' : 'integer') : 'string',
+                        'description' => $key,
+                    ]);
                     $newValues[$key] = (string) $value;
                 }
-            } else {
-                SystemSetting::create([
-                    'key' => $key,
-                    'value' => (string) $value,
-                    'data_type' => is_numeric($value) ? (str_contains((string) $value, '.') ? 'float' : 'integer') : 'string',
-                    'description' => $key,
-                ]);
-                $newValues[$key] = (string) $value;
             }
-        }
 
-        if (! empty($newValues)) {
-            AuditLog::create([
-                'user_id' => auth()->id(),
-                'action' => 'SETTINGS_UPDATE',
-                'auditable_type' => SystemSetting::class,
-                'auditable_id' => null,
-                'old_values' => $oldValues,
-                'new_values' => $newValues,
-                'ip_address' => request()->ip(),
-                'user_agent' => request()->userAgent(),
-            ]);
-        }
+            if (! empty($newValues)) {
+                AuditLog::create([
+                    'user_id' => auth()->id(),
+                    'action' => 'SETTINGS_UPDATE',
+                    'auditable_type' => SystemSetting::class,
+                    'auditable_id' => null,
+                    'old_values' => $oldValues,
+                    'new_values' => $newValues,
+                    'ip_address' => request()->ip(),
+                    'user_agent' => request()->userAgent(),
+                ]);
+            }
+        });
 
         return back()->with('success', 'Statutory parameters successfully updated and archived to audit log.');
     }
