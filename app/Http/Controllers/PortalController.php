@@ -1,8 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ReviewDiscrepancyRequest;
 use App\Http\Requests\StoreDiscrepancyRequest;
+use App\Http\Requests\StoreLeaveRequest;
 use App\Models\AuditLog;
 use App\Models\DataCorrectionReport;
 use App\Models\Employee;
@@ -14,6 +18,7 @@ use App\Services\TenureCalculationService;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -227,76 +232,54 @@ class PortalController extends Controller
     /**
      * Submit an employee leave request.
      */
-    public function requestLeave(Request $request): RedirectResponse
+    public function requestLeave(StoreLeaveRequest $request): RedirectResponse
     {
         $user = $request->user();
         $employee = $user->employee;
         if (! $employee && in_array($user->role, ['HRAdmin', 'SysAdmin'], true)) {
             $employee = Employee::first();
         }
-        abort_unless($employee, 403, 'Your account is not linked to an employee profile.');
+        abort_unless((bool) $employee, 403, 'Your account is not linked to an employee profile.');
 
-        $validated = $request->validate([
-            'leave_type' => ['required', 'string', 'in:Annual,Sick,Mourning,Marriage,Paternity,Maternity,Compassionate,Unpaid'],
-            'start_date' => ['required', 'date'],
-            'start_date_ec' => ['required', 'string', 'max:30'],
-            'end_date' => ['required', 'date', 'after_or_equal:start_date'],
-            'end_date_ec' => ['required', 'string', 'max:30'],
-            'requested_days' => ['required', 'numeric', 'min:0.5', 'max:120'],
-            'reason' => ['required', 'string', 'max:1000'],
-            'handover_employee_id' => ['nullable', 'exists:employees,id'],
-            'assigned_to_user_id' => [
-                'nullable',
-                'exists:users,id',
-                function ($attribute, $value, $fail) use ($user) {
-                    if ($value && (int) $value === (int) $user->id) {
-                        $fail('You cannot assign yourself as the approving manager.');
-                    }
-                    if ($value) {
-                        $approver = User::find($value);
-                        if (! $approver?->canApproveLeave()) {
-                            $fail('The selected staff member does not have leave approval authority.');
-                        }
-                    }
-                },
-            ],
-            'contact_phone' => ['nullable', 'string', 'max:50'],
-            'attachment' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png,webp', 'max:5120'],
-        ]);
+        $validated = $request->validated();
 
         $attachmentPath = null;
         if ($request->hasFile('attachment')) {
             $attachmentPath = $request->file('attachment')->store('leave_attachments', 'public');
         }
 
-        $leaveRequest = LeaveRequest::create([
-            'employee_id' => $employee->id,
-            'user_id' => $user->id,
-            'leave_type' => $validated['leave_type'],
-            'start_date' => $validated['start_date'],
-            'start_date_ec' => $validated['start_date_ec'],
-            'end_date' => $validated['end_date'],
-            'end_date_ec' => $validated['end_date_ec'],
-            'requested_days' => $validated['requested_days'],
-            'reason' => $validated['reason'],
-            'handover_employee_id' => $validated['handover_employee_id'] ?? null,
-            'assigned_to_user_id' => $validated['assigned_to_user_id'] ?? null,
-            'contact_phone' => $validated['contact_phone'] ?? null,
-            'attachment_path' => $attachmentPath,
-            'status' => 'Pending',
-            'is_deducted' => true,
-            'days_deducted' => 0.0,
-        ]);
+        $leaveRequest = DB::transaction(function () use ($employee, $user, $validated, $attachmentPath, $request): LeaveRequest {
+            $leaveRequest = LeaveRequest::create([
+                'employee_id' => $employee->id,
+                'user_id' => $user->id,
+                'leave_type' => $validated['leave_type'],
+                'start_date' => $validated['start_date'],
+                'start_date_ec' => $validated['start_date_ec'],
+                'end_date' => $validated['end_date'],
+                'end_date_ec' => $validated['end_date_ec'],
+                'requested_days' => $validated['requested_days'],
+                'reason' => $validated['reason'],
+                'handover_employee_id' => $validated['handover_employee_id'] ?? null,
+                'assigned_to_user_id' => $validated['assigned_to_user_id'] ?? null,
+                'contact_phone' => $validated['contact_phone'] ?? null,
+                'attachment_path' => $attachmentPath,
+                'status' => 'Pending',
+                'is_deducted' => true,
+                'days_deducted' => 0.0,
+            ]);
 
-        AuditLog::create([
-            'user_id' => $user->id,
-            'action' => 'LEAVE_REQUEST_SUBMITTED',
-            'auditable_type' => LeaveRequest::class,
-            'auditable_id' => $leaveRequest->id,
-            'new_values' => $leaveRequest->toArray(),
-            'ip_address' => $request->ip(),
-            'user_agent' => $request->userAgent(),
-        ]);
+            AuditLog::create([
+                'user_id' => $user->id,
+                'action' => 'LEAVE_REQUEST_SUBMITTED',
+                'auditable_type' => LeaveRequest::class,
+                'auditable_id' => $leaveRequest->id,
+                'new_values' => $leaveRequest->toArray(),
+                'ip_address' => $request->ip(),
+                'user_agent' => $request->userAgent(),
+            ]);
+
+            return $leaveRequest;
+        });
 
         $assignedName = null;
         if (! empty($validated['assigned_to_user_id'])) {
@@ -350,12 +333,9 @@ class PortalController extends Controller
     /**
      * Review or update a data discrepancy report (HR Admin).
      */
-    public function reviewDiscrepancy(Request $request, DataCorrectionReport $report): RedirectResponse
+    public function reviewDiscrepancy(ReviewDiscrepancyRequest $request, DataCorrectionReport $report): RedirectResponse
     {
-        $validated = $request->validate([
-            'status' => ['required', 'in:Approved,Rejected'],
-            'reviewer_notes' => ['nullable', 'string', 'max:1000'],
-        ]);
+        $validated = $request->validated();
 
         $report->update([
             'status' => $validated['status'],
