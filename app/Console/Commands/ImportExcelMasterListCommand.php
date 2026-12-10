@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Console\Commands;
 
 use App\Models\Department;
@@ -10,6 +12,7 @@ use App\Models\Separation;
 use App\Services\AnnualLeaveCalculationService;
 use App\Services\EthiopianCalendarService;
 use App\Services\ExcelDateNormalizer;
+use App\Services\HrmsImportMappingService;
 use App\Services\ProbationCalculationService;
 use App\Services\RetirementCalculationService;
 use App\Services\TenureCalculationService;
@@ -35,7 +38,8 @@ class ImportExcelMasterListCommand extends Command
         protected AnnualLeaveCalculationService $leaveService,
         protected ProbationCalculationService $probationService,
         protected RetirementCalculationService $retirementService,
-        protected TenureCalculationService $tenureService
+        protected TenureCalculationService $tenureService,
+        protected HrmsImportMappingService $mapping
     ) {
         parent::__construct();
     }
@@ -196,13 +200,12 @@ class ImportExcelMasterListCommand extends Command
                 $fileNo = sprintf('GEN-%04d', $r);
             }
 
-            $empIdNo = $this->cleanString($this->getVal($sheet, $r, $headerMap, ['employment id']));
+            $empIdNo = $this->mapping->cleanString($this->getVal($sheet, $r, $headerMap, ['employment id']));
             $genderVal = $this->getVal($sheet, $r, $headerMap, ['gender'])
                 ?? $this->getVal($sheet, $r, $headerMap, ['sex'])
                 ?? $this->getVal($sheet, $r, $headerMap, ['male'])
                 ?? $sheet->getCell([5, $r])->getValue();
-            $genderRaw = strtolower(trim((string) $genderVal));
-            $gender = ($genderRaw === 'female' || $genderRaw === 'f' || str_starts_with($genderRaw, 'f')) ? 'Female' : 'Male';
+            $gender = $this->mapping->normalizeGender($genderVal);
 
             // Dates (E.C. & G.C.)
             $birthEc = $this->formatDateString($this->getVal($sheet, $r, $headerMap, ['date of birth', 'e.c']));
@@ -220,21 +223,21 @@ class ImportExcelMasterListCommand extends Command
             }
 
             // Department & Workplace
-            $deptName = $this->cleanString($this->getVal($sheet, $r, $headerMap, ['department'])) ?: 'General Management';
+            $deptName = $this->mapping->cleanString($this->getVal($sheet, $r, $headerMap, ['department'])) ?: 'General Management';
             // Normalize department typos
             if (str_starts_with(strtolower($deptName), 'constrruction')) {
                 $deptName = 'Construction & Engineering';
             }
             $department = Department::firstOrCreate(['name' => $deptName]);
 
-            $workPlace = $this->cleanString($this->getVal($sheet, $r, $headerMap, ['work place'])) ?: 'Head Office';
-            $position = $this->cleanString($this->getVal($sheet, $r, $headerMap, ['job title'])) ?: 'Staff';
-            $grade = $this->cleanString($this->getVal($sheet, $r, $headerMap, ['job grade']));
-            $step = $this->cleanString($this->getVal($sheet, $r, $headerMap, ['steps']));
+            $workPlace = $this->mapping->cleanString($this->getVal($sheet, $r, $headerMap, ['work place'])) ?: 'Head Office';
+            $position = $this->mapping->cleanString($this->getVal($sheet, $r, $headerMap, ['job title'])) ?: 'Staff';
+            $grade = $this->mapping->cleanString($this->getVal($sheet, $r, $headerMap, ['job grade']));
+            $step = $this->mapping->cleanString($this->getVal($sheet, $r, $headerMap, ['steps']));
 
             // Status & Terms
             $termRaw = strtolower(trim((string) $this->getVal($sheet, $r, $headerMap, ['term of employment'])));
-            $remark = $this->cleanString($this->getVal($sheet, $r, $headerMap, ['remark']));
+            $remark = $this->mapping->cleanString($this->getVal($sheet, $r, $headerMap, ['remark']));
 
             if ($isTerminated) {
                 $status = 'Separated';
@@ -268,29 +271,26 @@ class ImportExcelMasterListCommand extends Command
             }
 
             // Managerial vs Non-Managerial
-            $posLower = strtolower($position);
-            $empType = (str_contains($posLower, 'head') || str_contains($posLower, 'manager') || str_contains($posLower, 'ceo') || str_contains($posLower, 'officer') || str_contains($posLower, 'director') || str_contains($posLower, 'dceo'))
-                ? 'Managerial'
-                : 'Non-Managerial';
+            $empType = $this->mapping->resolveEmploymentType($position);
 
             // Education & Experience
-            $education = $this->cleanString($this->getVal($sheet, $r, $headerMap, ['educational qualification']));
-            $institution = $this->cleanString($this->getVal($sheet, $r, $headerMap, ['name of institution']));
-            $gradYear = $this->cleanString($this->getVal($sheet, $r, $headerMap, ['year of graduation']));
-            $license = $this->cleanString($this->getVal($sheet, $r, $headerMap, ['professional license']));
-            $companyExp = $this->cleanString($this->getVal($sheet, $r, $headerMap, ['company experience']));
+            $education = $this->mapping->cleanString($this->getVal($sheet, $r, $headerMap, ['educational qualification']));
+            $institution = $this->mapping->cleanString($this->getVal($sheet, $r, $headerMap, ['name of institution']));
+            $gradYear = $this->mapping->cleanString($this->getVal($sheet, $r, $headerMap, ['year of graduation']));
+            $license = $this->mapping->cleanString($this->getVal($sheet, $r, $headerMap, ['professional license']));
+            $companyExp = $this->mapping->cleanString($this->getVal($sheet, $r, $headerMap, ['company experience']));
             if ($companyExp && (str_starts_with($companyExp, '=') || str_contains($companyExp, 'DATEDIF'))) {
                 $companyExp = null;
             }
 
             // IDs & Contacts
-            $poessa = $this->cleanString($this->getVal($sheet, $r, $headerMap, ['poessa no']));
-            $psssa = $this->cleanString($this->getVal($sheet, $r, $headerMap, ['psssa no']));
-            $tin = $this->cleanString($this->getVal($sheet, $r, $headerMap, ['tin']));
-            $phone = $this->cleanString($this->getVal($sheet, $r, $headerMap, ['telephone']));
+            $poessa = $this->mapping->cleanString($this->getVal($sheet, $r, $headerMap, ['poessa no']));
+            $psssa = $this->mapping->cleanString($this->getVal($sheet, $r, $headerMap, ['psssa no']));
+            $tin = $this->mapping->cleanString($this->getVal($sheet, $r, $headerMap, ['tin']));
+            $phone = $this->mapping->cleanString($this->getVal($sheet, $r, $headerMap, ['telephone']));
 
-            $emPerson = $this->cleanString($this->getVal($sheet, $r, $headerMap, ['emergency contact person']));
-            $emPhone = $this->cleanString($this->getVal($sheet, $r, $headerMap, ['emergency contact phone']));
+            $emPerson = $this->mapping->cleanString($this->getVal($sheet, $r, $headerMap, ['emergency contact person']));
+            $emPhone = $this->mapping->cleanString($this->getVal($sheet, $r, $headerMap, ['emergency contact phone']));
             if (! $emPhone && $emPerson && preg_match('/^[0-9\-\+\s]{7,20}$/', $emPerson)) {
                 $emPhone = $emPerson;
                 $emPerson = null;
@@ -299,8 +299,8 @@ class ImportExcelMasterListCommand extends Command
             // Merge cached banking details if available
             $nameKey = $this->normalizeKey($fullName);
             $cachedBank = $existingBankCache[$fileNo] ?? ($existingBankCache[$nameKey] ?? []);
-            $bankAcc = $this->cleanString($this->getVal($sheet, $r, $headerMap, ['bank acct'])) ?: ($cachedBank['bank_account_no'] ?? null);
-            $bankName = $this->cleanString($this->getVal($sheet, $r, $headerMap, ['bank name'])) ?: ($cachedBank['bank_name'] ?? 'Commercial Bank of Ethiopia (CBE)');
+            $bankAcc = $this->mapping->cleanString($this->getVal($sheet, $r, $headerMap, ['bank acct'])) ?: ($cachedBank['bank_account_no'] ?? null);
+            $bankName = $this->mapping->cleanString($this->getVal($sheet, $r, $headerMap, ['bank name'])) ?: ($cachedBank['bank_name'] ?? 'Commercial Bank of Ethiopia (CBE)');
             if (! $tin && ! empty($cachedBank['tin'])) {
                 $tin = $cachedBank['tin'];
             }
@@ -312,7 +312,7 @@ class ImportExcelMasterListCommand extends Command
                     'employee_id_no' => $empIdNo,
                     'full_name' => $fullName,
                     'gender' => $gender,
-                    'marital_status' => $this->cleanString($this->getVal($sheet, $r, $headerMap, ['marital status'])),
+                    'marital_status' => $this->mapping->cleanString($this->getVal($sheet, $r, $headerMap, ['marital status'])),
                     'department_id' => $department->id,
                     'position' => $position,
                     'work_place' => $workPlace,
@@ -426,21 +426,8 @@ class ImportExcelMasterListCommand extends Command
                 $termDateEc = $this->formatDateString($this->getVal($sheet, $r, $headerMap, ['date of termination']));
                 $termDateGc = $this->resolveGregorianDate(null, $termDateEc, isEthiopian: true) ?: ($employmentDate ? $employmentDate->copy()->addMonths(6) : Carbon::now());
 
-                $termReason = $this->cleanString($this->getVal($sheet, $r, $headerMap, ['reason for termination'])) ?: ($remark ?: 'Resigned');
-                $termReasonLower = strtolower($termReason);
-
-                $sepType = 'Resignation';
-                if (str_contains($termReasonLower, 'probation')) {
-                    $sepType = 'Probation_Failed';
-                } elseif (str_contains($termReasonLower, 'disappear') || str_contains($termReasonLower, 'abandon') || str_contains($termReasonLower, 'with cause')) {
-                    $sepType = 'Termination_With_Cause';
-                } elseif (str_contains($termReasonLower, 'retire')) {
-                    $sepType = 'Retirement';
-                } elseif (str_contains($termReasonLower, 'layoff')) {
-                    $sepType = 'Layoff';
-                } elseif (str_contains($termReasonLower, 'contract')) {
-                    $sepType = 'Contract_Expired';
-                }
+                $termReason = $this->mapping->cleanString($this->getVal($sheet, $r, $headerMap, ['reason for termination'])) ?: ($remark ?: 'Resigned');
+                $sepType = $this->mapping->resolveSeparationType($termReason);
 
                 $completedYears = $employmentDate ? max(0.0, round((float) $employmentDate->floatDiffInYears($termDateGc), 2)) : 0.00;
 
@@ -566,20 +553,6 @@ class ImportExcelMasterListCommand extends Command
         $str = trim((string) $val);
 
         return $str !== '' ? $str : null;
-    }
-
-    protected function cleanString(mixed $val, int $maxLength = 150): ?string
-    {
-        if ($val === null) {
-            return null;
-        }
-        $str = trim((string) $val);
-
-        if ($str === '' || $str === '-' || $str === '0' || $str === '000' || str_starts_with($str, '=')) {
-            return null;
-        }
-
-        return mb_substr($str, 0, $maxLength);
     }
 
     protected function normalizeKey(string $name): string

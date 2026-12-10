@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Console\Commands;
 
 use App\Models\Department;
@@ -8,6 +10,7 @@ use App\Models\EmployeeSalary;
 use App\Models\Separation;
 use App\Models\User;
 use App\Services\EthiopianCalendarService;
+use App\Services\HrmsImportMappingService;
 use Carbon\Carbon;
 use Illuminate\Console\Command;
 use Throwable;
@@ -27,6 +30,12 @@ class ImportTerminatedEmployeesCommand extends Command
      * @var string
      */
     protected $description = 'Ingest all 49 terminated personnel records from Terminate.json into employees, salaries, and separations tables';
+
+    public function __construct(
+        protected HrmsImportMappingService $mapping
+    ) {
+        parent::__construct();
+    }
 
     /**
      * Execute the console command.
@@ -113,8 +122,7 @@ class ImportTerminatedEmployeesCommand extends Command
                 $department = $this->resolveDepartment($deptRaw, $departments, $deptFallback);
 
                 // Parse Gender
-                $maleVal = strtolower(trim((string) ($row['Male'] ?? '')));
-                $gender = ($maleVal === 'female' || $maleVal === 'f') ? 'Female' : 'Male';
+                $gender = $this->mapping->normalizeGender($row['Male'] ?? '');
 
                 // Parse Employment Dates
                 $hireEc = trim((string) ($row['Date of Employment (D/M/Y) E.C'] ?? ''));
@@ -137,7 +145,7 @@ class ImportTerminatedEmployeesCommand extends Command
                 if (! $reason) {
                     $reason = 'Resigned';
                 }
-                $sepType = $this->resolveSeparationType($reason);
+                $sepType = $this->mapping->resolveSeparationType($reason);
 
                 // Basic Salary & Allowances
                 $basicSalary = (float) ($row['Gross Basic Salary'] ?? 0);
@@ -176,7 +184,7 @@ class ImportTerminatedEmployeesCommand extends Command
                     'full_name' => $fullName,
                     'gender' => $gender,
                     'marital_status' => $row['Marital Status'] ?? null,
-                    'employment_type' => $this->resolveEmploymentType($row['Job Title'] ?? ''),
+                    'employment_type' => $this->mapping->resolveEmploymentType($row['Job Title'] ?? ''),
                     'contract_type' => $contractType,
                     'status' => 'Separated',
                     'remarks' => $reason,
@@ -308,39 +316,6 @@ class ImportTerminatedEmployeesCommand extends Command
         }
 
         return Department::firstOrCreate(['name' => $targetName]);
-    }
-
-    protected function resolveSeparationType(string $reason): string
-    {
-        $lower = strtolower($reason);
-
-        if (str_contains($lower, 'probation')) {
-            return 'Probation_Failed';
-        }
-        if (str_contains($lower, 'lay off') || str_contains($lower, 'layoff')) {
-            return 'Layoff';
-        }
-        if (str_contains($lower, 'disappear') || str_contains($lower, 'abandon') || str_contains($lower, 'with cause')) {
-            return 'Termination_With_Cause';
-        }
-        if (str_contains($lower, 'retire')) {
-            return 'Retirement';
-        }
-        if (str_contains($lower, 'contract')) {
-            return 'Contract_Expired';
-        }
-
-        return 'Resignation';
-    }
-
-    protected function resolveEmploymentType(string $position): string
-    {
-        $pos = strtolower($position);
-        if (str_contains($pos, 'head') || str_contains($pos, 'director') || str_contains($pos, 'manager') || str_contains($pos, 'officer') || str_contains($pos, 'ceo')) {
-            return 'Managerial';
-        }
-
-        return 'Non-Managerial';
     }
 
     protected function parseGregorianOrConvert(string $gcRaw, string $ecRaw, int $defaultYear): ?Carbon

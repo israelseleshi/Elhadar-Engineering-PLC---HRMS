@@ -1,20 +1,21 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ExecuteImportRequest;
+use App\Http\Requests\PreviewImportRequest;
 use App\Models\AuditLog;
-use App\Models\Department;
 use App\Models\Employee;
 use App\Models\SystemSetting;
 use App\Services\EmployeeMasterWorkbookService;
-use App\Services\EthiopianCalendarService;
-use Carbon\Carbon;
+use App\Services\EmployeeRosterPreviewService;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use PhpOffice\PhpSpreadsheet\IOFactory;
-use PhpOffice\PhpSpreadsheet\Shared\Date as ExcelDate;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -23,6 +24,7 @@ class ExcelImportExportController extends Controller
 {
     public function __construct(
         protected EmployeeMasterWorkbookService $workbookService,
+        protected EmployeeRosterPreviewService $previewService,
     ) {}
 
     /**
@@ -36,200 +38,22 @@ class ExcelImportExportController extends Controller
     /**
      * Preview and dry-run validate uploaded spreadsheet before committing.
      */
-    public function preview(Request $request)
+    public function preview(PreviewImportRequest $request): JsonResponse|RedirectResponse
     {
-        $request->validate([
-            'file' => ['required', 'file', 'mimes:xlsx,xls,csv', 'max:10240'],
-        ]);
+        $payload = $this->previewService->buildPreview($request->file('file')->getRealPath());
 
-        $file = $request->file('file');
-        $spreadsheet = IOFactory::load($file->getRealPath());
-        $sheet = $spreadsheet->getActiveSheet();
-        $rows = $sheet->toArray(null, true, true, true);
-
-        if (empty($rows)) {
+        if ($payload === null) {
             return back()->withErrors(['file' => 'Uploaded spreadsheet contains no data rows.']);
         }
 
-        $headerRow = array_shift($rows);
-        $firstCell = strtoupper(trim((string) ($headerRow['A'] ?? '')));
-        $rowNumber = 1;
-        if (str_contains($firstCell, 'PERSONAL IDENTIFICATION') && ! empty($rows)) {
-            $headerRow = array_shift($rows);
-            $rowNumber = 2;
-        }
-
-        $headerMap = [];
-        foreach ($headerRow as $colLetter => $headerText) {
-            if ($headerText) {
-                $clean = strtolower(trim(preg_replace('/[^A-Za-z0-9]/', '', (string) $headerText)));
-                $headerMap[$colLetter] = $clean;
-            }
-        }
-
-        $newRecords = [];
-        $updateRecords = [];
-        $errorRecords = [];
-
-        $departments = Department::pluck('id', 'name')->toArray();
-        $existingFileNos = Employee::pluck('id', 'file_no')->toArray();
-
-        foreach ($rows as $row) {
-            $rowNumber++;
-
-            // Extract fields based on fuzzy header matching or positional defaults
-            $fileNo = null;
-            $fullName = null;
-            $deptName = null;
-            $position = null;
-            $workPlace = 'Project';
-            $gender = 'Male';
-            $basicSalary = 0.0;
-            $employmentDate = null;
-            $employmentDateEc = null;
-
-            foreach ($row as $col => $val) {
-                $h = $headerMap[$col] ?? '';
-                $valStr = is_string($val) ? trim($val) : (string) $val;
-
-                if (in_array($h, ['fileno', 'idno', 'empno', 'filenumber', 'id'], true)) {
-                    $fileNo = $valStr;
-                } elseif (in_array($h, ['fullname', 'fullnamewithgrandfather', 'name', 'employeename'], true)) {
-                    $fullName = $valStr;
-                } elseif (in_array($h, ['department', 'dept'], true)) {
-                    $deptName = $valStr;
-                } elseif (in_array($h, ['position', 'jobtitle', 'title'], true)) {
-                    $position = $valStr;
-                } elseif (in_array($h, ['workplace', 'worksite', 'site', 'location'], true)) {
-                    $workPlace = stripos($valStr, 'head') !== false || strtoupper($valStr) === 'H.O' ? 'Head Office' : ($valStr ?: 'Project');
-                } elseif (in_array($h, ['gender', 'sex', 'male', 'female', 'gendersex'], true)) {
-                    $gender = (stripos($valStr, 'f') === 0 || strtolower($valStr) === 'female') ? 'Female' : 'Male';
-                } elseif (in_array($h, ['basicsalary', 'grossbasicsalary', 'salary', 'basicwage', 'basic'], true)) {
-                    $basicSalary = (float) preg_replace('/[^0-9.]/', '', $valStr);
-                } elseif (in_array($h, ['employmentdate', 'dateofemploymentdmygc', 'hiredate', 'startdate'], true)) {
-                    if (is_numeric($val) && (float) $val > 10000) {
-                        $employmentDate = ExcelDate::excelToDateTimeObject((float) $val)->format('Y-m-d');
-                    } else {
-                        $employmentDate = $valStr;
-                    }
-                } elseif (in_array($h, ['employmentdateec', 'dateofemploymentdmyec', 'hiredateec', 'startdateec'], true)) {
-                    $employmentDateEc = $valStr;
-                }
-            }
-
-            // Positional fallback if headers did not match standard keywords
-            if (! $fileNo && ! empty($row['A'])) {
-                $fileNo = trim((string) $row['A']);
-            }
-            if (! $fullName && ! empty($row['B'])) {
-                $fullName = trim((string) $row['B']);
-            }
-            if ($gender === 'Male' && ! empty($row['E'])) {
-                $eVal = strtolower(trim((string) $row['E']));
-                if (in_array($eVal, ['female', 'f']) || str_starts_with($eVal, 'f')) {
-                    $gender = 'Female';
-                }
-            }
-
-            // Skip completely empty spacer rows
-            if (! $fileNo && ! $fullName) {
-                continue;
-            }
-
-            $errors = [];
-            if (! $fileNo) {
-                $errors[] = 'Missing File No';
-            }
-            if (! $fullName) {
-                $errors[] = 'Missing Full Name';
-            }
-
-            // Resolve or create department
-            $deptId = null;
-            if ($deptName) {
-                $deptId = $departments[$deptName] ?? null;
-                if (! $deptId) {
-                    $d = Department::firstOrCreate(['name' => $deptName]);
-                    $deptId = $d->id;
-                    $departments[$deptName] = $deptId;
-                }
-            } else {
-                $deptId = array_values($departments)[0] ?? Department::firstOrCreate(['name' => 'General Operations'])->id;
-            }
-
-            // Normalize employment date
-            $parsedDate = now()->toDateString();
-            if ($employmentDate) {
-                try {
-                    $parsedDate = Carbon::parse($employmentDate)->toDateString();
-                } catch (\Throwable) {
-                    $parsedDate = now()->toDateString();
-                }
-            }
-
-            if (! $employmentDateEc) {
-                $conv = EthiopianCalendarService::toEthiopian(Carbon::parse($parsedDate));
-                $employmentDateEc = $conv['formatted'];
-            }
-
-            $recordData = [
-                'row' => $rowNumber,
-                'file_no' => $fileNo,
-                'full_name' => $fullName,
-                'department_id' => $deptId,
-                'department_name' => $deptName ?: 'General Operations',
-                'position' => $position ?: 'General Staff',
-                'work_place' => $workPlace,
-                'gender' => $gender,
-                'employment_type' => 'Non-Managerial',
-                'contract_type' => 'Permanent',
-                'status' => 'Permanent',
-                'employment_date' => $parsedDate,
-                'employment_date_ec' => $employmentDateEc,
-                'basic_salary' => $basicSalary > 0 ? $basicSalary : 10000.0,
-            ];
-
-            if (! empty($errors)) {
-                $recordData['errors'] = $errors;
-                $errorRecords[] = $recordData;
-            } elseif (isset($existingFileNos[$fileNo])) {
-                $recordData['employee_id'] = $existingFileNos[$fileNo];
-                $updateRecords[] = $recordData;
-            } else {
-                $newRecords[] = $recordData;
-            }
-        }
-
-        return response()->json([
-            'summary' => [
-                'total_scanned' => count($newRecords) + count($updateRecords) + count($errorRecords),
-                'new_count' => count($newRecords),
-                'update_count' => count($updateRecords),
-                'error_count' => count($errorRecords),
-            ],
-            'new_records' => array_slice($newRecords, 0, 50),
-            'update_records' => array_slice($updateRecords, 0, 50),
-            'error_records' => $errorRecords,
-            'all_valid_payload' => array_merge($newRecords, $updateRecords),
-        ]);
+        return response()->json($payload);
     }
 
     /**
      * Commit verified spreadsheet records to database.
      */
-    public function execute(Request $request): RedirectResponse
+    public function execute(ExecuteImportRequest $request): RedirectResponse
     {
-        $request->validate([
-            'records' => ['required', 'array', 'min:1'],
-            'records.*.file_no' => ['required', 'string'],
-            'records.*.full_name' => ['required', 'string'],
-            'records.*.department_id' => ['required', 'exists:departments,id'],
-            'records.*.position' => ['required', 'string'],
-            'records.*.work_place' => ['required', 'string', 'max:100'],
-            'records.*.gender' => ['required', 'in:Male,Female'],
-            'records.*.basic_salary' => ['required', 'numeric', 'min:0'],
-        ]);
-
         $records = $request->input('records');
         $createdCount = 0;
         $updatedCount = 0;
