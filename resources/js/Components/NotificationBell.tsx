@@ -140,7 +140,7 @@ export default function NotificationBell() {
         fetchFeed();
 
         // Responsive polling every 10 seconds for real-time updates across browsers
-        const timer = setInterval(fetchFeed, 10000);
+        const timer = setInterval(fetchFeed, 60000);
 
         // Instantly poll whenever employee focuses or switches to this tab
         const onVisibilityChange = () => {
