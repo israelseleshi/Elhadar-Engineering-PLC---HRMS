@@ -160,7 +160,14 @@ interface Props {
         staff_tracked_count: number;
     };
     currentYear: number;
-    pendingRequests?: LeaveRequest[];
+    pendingRequests?: {
+        data: LeaveRequest[];
+        total: number;
+        current_page: number;
+        last_page: number;
+        prev_page_url: string | null;
+        next_page_url: string | null;
+    };
     recentRequests?: LeaveRequest[];
     pendingCount?: number;
 }
@@ -172,7 +179,7 @@ export default function Index({
     workplaces = [],
     stats,
     currentYear,
-    pendingRequests = [],
+    pendingRequests = { data: [], total: 0, current_page: 1, last_page: 1, prev_page_url: null, next_page_url: null },
     recentRequests = [],
     pendingCount = 0,
 }: Props) {
@@ -704,13 +711,34 @@ export default function Index({
                             Review staff leave applications, evaluate remaining balance, and approve with deduction or as excused leave
                         </CardDescription>
                     </div>
-                    <Badge variant="outline" className="text-xs font-mono self-start sm:self-auto">
-                        {pendingRequests.length} Waiting Review
-                    </Badge>
+                    <div className="flex items-center gap-2 self-start sm:self-auto">
+                        <Badge variant="outline" className="text-xs font-mono">
+                            {pendingRequests.total} Waiting Review
+                        </Badge>
+                        {pendingRequests.last_page > 1 && (
+                            <div className="flex items-center gap-1 text-xs">
+                                <a
+                                    href={pendingRequests.prev_page_url || '#'}
+                                    className={`px-2 py-1 rounded border border-border ${pendingRequests.prev_page_url ? 'hover:bg-muted/40' : 'pointer-events-none opacity-40'}`}
+                                >
+                                    Prev
+                                </a>
+                                <span className="font-mono text-muted-foreground">
+                                    {pendingRequests.current_page}/{pendingRequests.last_page}
+                                </span>
+                                <a
+                                    href={pendingRequests.next_page_url || '#'}
+                                    className={`px-2 py-1 rounded border border-border ${pendingRequests.next_page_url ? 'hover:bg-muted/40' : 'pointer-events-none opacity-40'}`}
+                                >
+                                    Next
+                                </a>
+                            </div>
+                        )}
+                    </div>
                 </CardHeader>
 
                 <CardContent className="p-0">
-                    {pendingRequests.length === 0 ? (
+                    {pendingRequests.data.length === 0 ? (
                         <div className="py-16 flex flex-col items-center justify-center text-center px-4">
                             <div className="w-12 h-12 rounded-full bg-emerald-500/10 flex items-center justify-center text-emerald-600 mb-3">
                                 <CheckCircle2 className="w-6 h-6" />
@@ -735,7 +763,7 @@ export default function Index({
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody className="divide-y divide-border/60">
-                                    {pendingRequests.map((req) => (
+                                    {pendingRequests.data.map((req) => (
                                         <TableRow key={req.id} className="hover:bg-muted/30">
                                             <TableCell>
                                                 <div className="font-bold text-foreground text-sm">

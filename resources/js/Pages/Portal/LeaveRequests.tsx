@@ -139,9 +139,18 @@ interface ManagerInfo {
     department: string;
 }
 
+interface PendingQueue {
+    data: LeaveRequestItem[];
+    total: number;
+    current_page: number;
+    last_page: number;
+    prev_page_url: string | null;
+    next_page_url: string | null;
+}
+
 interface Props {
     managerInfo: ManagerInfo;
-    pendingRequests: LeaveRequestItem[];
+    pendingRequests: PendingQueue;
     recentReviews: LeaveRequestItem[];
     stats: {
         pending_count: number;
@@ -150,12 +159,17 @@ interface Props {
     };
 }
 
-export default function LeaveRequests({ managerInfo, pendingRequests = [], recentReviews = [], stats }: Props) {
+export default function LeaveRequests({
+    managerInfo,
+    pendingRequests = { data: [], total: 0, current_page: 1, last_page: 1, prev_page_url: null, next_page_url: null },
+    recentReviews = [],
+    stats,
+}: Props) {
     const [selectedTab, setSelectedTab] = useState<'pending' | 'history'>('pending');
 
     usePageTour('portal.leave-requests', {
         filterStep: (step) =>
-            step.id === 'requests-actions' ? pendingRequests.length > 0 : true,
+            step.id === 'requests-actions' ? pendingRequests.data.length > 0 : true,
         onStepChange: (stepId) => {
             setSelectedTab(stepId === 'requests-history' ? 'history' : 'pending');
         },
@@ -418,9 +432,9 @@ export default function LeaveRequests({ managerInfo, pendingRequests = [], recen
                         >
                             <Clock className="w-3.5 h-3.5 text-primary" />
                             <span>Pending Review</span>
-                            {pendingRequests.length > 0 && (
+                            {pendingRequests.total > 0 && (
                                 <span className="ml-1 px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-[#0066cc] text-white">
-                                    {pendingRequests.length}
+                                    {pendingRequests.total}
                                 </span>
                             )}
                         </SegmentedControlItem>
@@ -442,12 +456,32 @@ export default function LeaveRequests({ managerInfo, pendingRequests = [], recen
                             Reviewing as: <strong className="text-foreground">{managerInfo.name}</strong> ({managerInfo.position})
                         </span>
                     </div>
+
+                    {pendingRequests.last_page > 1 && (
+                        <div className="flex items-center gap-1 text-xs">
+                            <a
+                                href={pendingRequests.prev_page_url || '#'}
+                                className={`px-2 py-1 rounded border border-border ${pendingRequests.prev_page_url ? 'hover:bg-muted/40' : 'pointer-events-none opacity-40'}`}
+                            >
+                                Prev
+                            </a>
+                            <span className="font-mono text-muted-foreground">
+                                {pendingRequests.current_page}/{pendingRequests.last_page}
+                            </span>
+                            <a
+                                href={pendingRequests.next_page_url || '#'}
+                                className={`px-2 py-1 rounded border border-border ${pendingRequests.next_page_url ? 'hover:bg-muted/40' : 'pointer-events-none opacity-40'}`}
+                            >
+                                Next
+                            </a>
+                        </div>
+                    )}
                 </div>
 
                 {/* Tab 1: Pending Leave Applications */}
                 {selectedTab === 'pending' && (
                     <div data-tour="manager-leave-queue" className="space-y-4">
-                        {pendingRequests.length === 0 ? (
+                        {pendingRequests.data.length === 0 ? (
                             <Card className="rounded-2xl border-dashed border-border/80">
                                 <CardContent className="py-16 text-center space-y-3">
                                     <div className="w-14 h-14 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto shadow-xs">
@@ -463,7 +497,7 @@ export default function LeaveRequests({ managerInfo, pendingRequests = [], recen
                             </Card>
                         ) : (
                             <div className="space-y-4">
-                                {pendingRequests.map((req, idx) => (
+                                {pendingRequests.data.map((req, idx) => (
                                     <Card
                                         key={req.id}
                                         className="rounded-2xl border border-border/70 hover:border-[#0066cc]/40 transition-all shadow-xs overflow-hidden"
