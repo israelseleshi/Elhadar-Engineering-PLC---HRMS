@@ -1,11 +1,15 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Models;
 
 use App\Observers\EmployeeObserver;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -13,6 +17,47 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
+/**
+ * @property-read int $id
+ * @property int|null $user_id
+ * @property string $file_no
+ * @property string $full_name
+ * @property string $position
+ * @property string $work_place
+ * @property string $status
+ * @property int|null $department_id
+ * @property float|null $basic_salary
+ * @property \Illuminate\Support\Carbon|null $employment_date
+ * @property string|null $profile_photo_path
+ * @property-read string|null $profile_photo_url
+ * @property-read int|null $age
+ * @property float $total_available
+ * @property float $display_entitlement
+ * @property float $display_taken
+ * @property float $display_remaining
+ * @property float $statutory_entitlement
+ * @property float $max_carryover
+ * @property float $display_entitlement
+ * @property float $total_available
+ * @property float $display_taken
+ * @property float $display_remaining
+ * @property float $carried_over_days
+ * @property float $available_annual_days
+ * @property float $carried_over_days
+ * @property int|null $days_until_expiration
+ * @property bool $is_expired
+ * @property bool $is_critical
+ * @property int|null $days_remaining
+ * @property bool $is_urgent
+ * @property bool $is_overdue
+ * @property int $count
+ * @property-read Department|null $department
+ * @property-read EmployeeSalary|null $currentSalary
+ * @property-read LeaveBalance|null $currentLeaveBalance
+ * @property-read Collection<int, LeaveBalance> $leaveBalances
+ * @property-read Collection<int, LeaveRequest> $leaveRequests
+ * @property-read Separation|null $separation
+ */
 #[ObservedBy([EmployeeObserver::class])]
 class Employee extends Model
 {
@@ -112,36 +157,57 @@ class Employee extends Model
         );
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * @return BelongsTo<Department, $this>
+     */
     public function department(): BelongsTo
     {
         return $this->belongsTo(Department::class);
     }
 
+    /**
+     * @return HasMany<EmployeeSalary, $this>
+     */
     public function salaries(): HasMany
     {
         return $this->hasMany(EmployeeSalary::class);
     }
 
+    /**
+     * @return HasOne<EmployeeSalary, $this>
+     */
     public function currentSalary(): HasOne
     {
         return $this->hasOne(EmployeeSalary::class)->where('is_current', true)->latestOfMany();
     }
 
+    /**
+     * @return HasMany<TrainingRecord, $this>
+     */
     public function trainingRecords(): HasMany
     {
         return $this->hasMany(TrainingRecord::class);
     }
 
+    /**
+     * @return HasMany<LeaveBalance, $this>
+     */
     public function leaveBalances(): HasMany
     {
         return $this->hasMany(LeaveBalance::class);
     }
 
+    /**
+     * @return HasOne<LeaveBalance, $this>
+     */
     public function currentLeaveBalance(): HasOne
     {
         $year = (int) date('Y');
@@ -149,11 +215,17 @@ class Employee extends Model
         return $this->hasOne(LeaveBalance::class)->where('leave_year', $year);
     }
 
+    /**
+     * @return HasOne<Separation, $this>
+     */
     public function separation(): HasOne
     {
         return $this->hasOne(Separation::class)->latestOfMany('effective_date');
     }
 
+    /**
+     * @return HasMany<Separation, $this>
+     */
     public function separations(): HasMany
     {
         return $this->hasMany(Separation::class)->orderByDesc('effective_date');
@@ -167,21 +239,33 @@ class Employee extends Model
         return Carbon::parse($this->continuous_service_date ?? $this->employment_date)->startOfDay();
     }
 
+    /**
+     * @return HasMany<Promotion, $this>
+     */
     public function promotions(): HasMany
     {
         return $this->hasMany(Promotion::class);
     }
 
+    /**
+     * @return HasMany<ContractRenewal, $this>
+     */
     public function contractRenewals(): HasMany
     {
         return $this->hasMany(ContractRenewal::class);
     }
 
+    /**
+     * @return HasMany<DataCorrectionReport, $this>
+     */
     public function dataCorrectionReports(): HasMany
     {
         return $this->hasMany(DataCorrectionReport::class);
     }
 
+    /**
+     * @return HasMany<LeaveRequest, $this>
+     */
     public function leaveRequests(): HasMany
     {
         return $this->hasMany(LeaveRequest::class);
@@ -247,27 +331,47 @@ class Employee extends Model
     }
 
     // Scopes
-    public function scopeActive($query)
+    /**
+     * @param  Builder<Employee>  $query
+     * @return Builder<Employee>
+     */
+    public function scopeActive(Builder $query): Builder
     {
         return $query->where('status', '!=', 'Separated');
     }
 
-    public function scopePermanent($query)
+    /**
+     * @param  Builder<Employee>  $query
+     * @return Builder<Employee>
+     */
+    public function scopePermanent(Builder $query): Builder
     {
         return $query->where('status', 'Permanent');
     }
 
-    public function scopeProbationary($query)
+    /**
+     * @param  Builder<Employee>  $query
+     * @return Builder<Employee>
+     */
+    public function scopeProbationary(Builder $query): Builder
     {
         return $query->where('status', 'Probation');
     }
 
-    public function scopeProjectStaff($query)
+    /**
+     * @param  Builder<Employee>  $query
+     * @return Builder<Employee>
+     */
+    public function scopeProjectStaff(Builder $query): Builder
     {
         return $query->where('work_place', 'Project');
     }
 
-    public function scopeHeadOfficeStaff($query)
+    /**
+     * @param  Builder<Employee>  $query
+     * @return Builder<Employee>
+     */
+    public function scopeHeadOfficeStaff(Builder $query): Builder
     {
         return $query->where('work_place', 'Head Office');
     }

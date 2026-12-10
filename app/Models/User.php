@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Models;
 
 use Database\Factories\UserFactory;
@@ -9,6 +11,18 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Musonza\Chat\Traits\Messageable;
 
+/**
+ * @property-read int $id
+ * @property string $name
+ * @property string $email
+ * @property string $role
+ * @property bool $is_active
+ * @property-read Employee|null $employee
+ * @property-read string|null $phone
+ * @property-read string|null $profile_photo_url
+ * @property-read bool $can_approve_leave
+ * @property-read bool $is_managerial
+ */
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
@@ -31,7 +45,7 @@ class User extends Authenticatable
     /**
      * The accessors to append to the model's array form.
      *
-     * @var array<int, string>
+     * @var list<string>
      */
     protected $appends = [
         'phone',
@@ -50,6 +64,9 @@ class User extends Authenticatable
         ];
     }
 
+    /**
+     * @return HasOne<Employee, $this>
+     */
     public function employee(): HasOne
     {
         return $this->hasOne(Employee::class);

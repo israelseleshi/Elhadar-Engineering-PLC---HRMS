@@ -1,7 +1,10 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -10,6 +13,30 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Storage;
 
+/**
+ * @property-read int $id
+ * @property string $title
+ * @property string|null $title_am
+ * @property string $content
+ * @property string|null $content_am
+ * @property string $priority
+ * @property string $category
+ * @property string $status
+ * @property bool $is_pinned
+ * @property bool $is_active
+ * @property bool $requires_acknowledgment
+ * @property bool $allow_reactions
+ * @property string|null $attachment_path
+ * @property string|null $attachment_name
+ * @property Carbon|null $published_at
+ * @property Carbon|null $expires_at
+ * @property Carbon $created_at
+ * @property Carbon $updated_at
+ * @property-read string|null $attachment_url
+ * @property-read User|null $creator
+ * @property-read int|null $reactions_count
+ * @property-read int|null $reads_count
+ */
 class Announcement extends Model
 {
     use HasFactory, SoftDeletes;

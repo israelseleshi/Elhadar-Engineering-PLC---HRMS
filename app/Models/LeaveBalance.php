@@ -1,11 +1,23 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * @property-read int $id
+ * @property int $employee_id
+ * @property int $leave_year
+ * @property float $entitled_days
+ * @property float $carried_over_days
+ * @property float $taken_days
+ * @property float $remaining_days
+ * @property-read Employee $employee
+ */
 class LeaveBalance extends Model
 {
     use HasFactory;
@@ -30,6 +42,9 @@ class LeaveBalance extends Model
         ];
     }
 
+    /**
+     * @return BelongsTo<Employee, $this>
+     */
     public function employee(): BelongsTo
     {
         return $this->belongsTo(Employee::class);

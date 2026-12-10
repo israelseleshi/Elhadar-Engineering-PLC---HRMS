@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -37,7 +39,8 @@ class SystemSetting extends Model
         $dataType = gettype($value);
         $encodedValue = is_array($value) || is_object($value) ? json_encode($value) : (string) $value;
 
-        return static::updateOrCreate(
+        /** @var static $setting */
+        $setting = static::updateOrCreate(
             ['key' => $key],
             [
                 'value' => $encodedValue,
@@ -45,5 +48,7 @@ class SystemSetting extends Model
                 'description' => $description ?? $key,
             ]
         );
+
+        return $setting;
     }
 }

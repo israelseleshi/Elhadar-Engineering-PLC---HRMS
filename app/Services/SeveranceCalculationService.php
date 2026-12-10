@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Services;
 
 use App\Models\Employee;
@@ -32,7 +34,7 @@ class SeveranceCalculationService
 
         $serviceYears = $employmentDate->gt($separationDate)
             ? 0.0
-            : (float) $employmentDate->floatDiffInYears($separationDate);
+            : (float) abs($employmentDate->diffInYears($separationDate));
 
         // Year 1 entitlement
         $firstYearAmount = min(1.0, $serviceYears) * $currentSalary;
