@@ -1,10 +1,16 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ReactToChatMessageRequest;
+use App\Http\Requests\StoreChatMessageRequest;
 use App\Models\ChatAttachment;
 use App\Models\User;
-use App\Services\DepartmentChatService;
+use App\Services\ChannelDirectoryService;
+use App\Services\ChatMessagingService;
+use App\Services\ChatVaultService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -17,7 +23,9 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 class ChatController extends Controller
 {
     public function __construct(
-        protected DepartmentChatService $chatService
+        protected ChatMessagingService $chatService,
+        protected ChannelDirectoryService $directory,
+        protected ChatVaultService $vault,
     ) {}
 
     /**
@@ -26,8 +34,8 @@ class ChatController extends Controller
     public function index(Request $request, ?int $conversationId = null): Response
     {
         $user = $request->user();
-        $channels = $this->chatService->getAccessibleChannels($user);
-        $directConversations = $this->chatService->getDirectConversations($user);
+        $channels = $this->directory->getAccessibleChannels($user);
+        $directConversations = $this->directory->getDirectConversations($user);
 
         if (empty($channels) && empty($directConversations)) {
             abort(403, 'Your account is not assigned to an active department channel.');
@@ -44,7 +52,7 @@ class ChatController extends Controller
                 Gate::authorize('view', $requestedConversation);
 
                 if ($requestedConversation->direct_message) {
-                    $activeChannel = $this->chatService->formatDirectConversation($user, $requestedConversation);
+                    $activeChannel = $this->directory->formatDirectConversation($user, $requestedConversation);
                 }
             }
         }
@@ -58,7 +66,7 @@ class ChatController extends Controller
 
         // Fetch initial messages and vault data
         $messagesData = $this->chatService->getConversationMessages($user, $activeConversation, page: 1, perPage: 40);
-        $vaultData = $this->chatService->getVaultData($user, $activeConversation);
+        $vaultData = $this->vault->getVaultData($user, $activeConversation);
 
         // Mark as read on entry
         $this->chatService->markAsRead($user, $activeConversation);
@@ -98,16 +106,9 @@ class ChatController extends Controller
     /**
      * Send a new message with optional attachments and reply quote.
      */
-    public function send(Request $request, Conversation $conversation): JsonResponse
+    public function send(StoreChatMessageRequest $request, Conversation $conversation): JsonResponse
     {
         Gate::authorize('sendMessage', $conversation);
-
-        $request->validate([
-            'body' => ['nullable', 'string', 'max:5000'],
-            'reply_to_id' => ['nullable', 'integer'],
-            'files' => ['nullable', 'array', 'max:10'],
-            'files.*' => ['file', 'max:25600'], // 25 MB max per file
-        ]);
 
         $body = (string) $request->input('body', '');
         $files = $request->file('files', []);
@@ -161,12 +162,8 @@ class ChatController extends Controller
     /**
      * Toggle reaction on a message.
      */
-    public function react(Request $request, int $messageId): JsonResponse
+    public function react(ReactToChatMessageRequest $request, int $messageId): JsonResponse
     {
-        $request->validate([
-            'emoji' => ['required', 'string', 'max:32'],
-        ]);
-
         $res = $this->chatService->toggleReaction($request->user(), $messageId, $request->input('emoji'));
 
         return response()->json($res);
@@ -194,7 +191,7 @@ class ChatController extends Controller
     {
         Gate::authorize('view', $conversation);
 
-        $data = $this->chatService->getVaultData($request->user(), $conversation);
+        $data = $this->vault->getVaultData($request->user(), $conversation);
 
         return response()->json($data);
     }
@@ -205,7 +202,7 @@ class ChatController extends Controller
     public function searchColleagues(Request $request): JsonResponse
     {
         $query = (string) $request->input('search', '');
-        $colleagues = $this->chatService->searchColleagues($request->user(), $query);
+        $colleagues = $this->directory->searchColleagues($request->user(), $query);
 
         return response()->json(['colleagues' => $colleagues]);
     }
@@ -213,7 +210,7 @@ class ChatController extends Controller
     /**
      * Initiate or continue a 1-to-1 direct conversation with a colleague and send the message.
      */
-    public function startDirect(Request $request, User $targetUser): JsonResponse
+    public function startDirect(StoreChatMessageRequest $request, User $targetUser): JsonResponse
     {
         $user = $request->user();
 
@@ -224,13 +221,6 @@ class ChatController extends Controller
         if ($targetUser->employee?->status === 'Separated') {
             return response()->json(['message' => 'This employee is no longer with the organization.'], 403);
         }
-
-        $request->validate([
-            'body' => ['nullable', 'string', 'max:5000'],
-            'reply_to_id' => ['nullable', 'integer'],
-            'files' => ['nullable', 'array', 'max:10'],
-            'files.*' => ['file', 'max:25600'],
-        ]);
 
         $body = (string) $request->input('body', '');
         $files = $request->file('files', []);
