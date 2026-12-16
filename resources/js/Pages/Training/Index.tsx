@@ -15,6 +15,7 @@ import {
     DialogFooter,
 } from '@/Components/ui/dialog';
 import ViewToggle, { useViewMode } from '@/Components/ViewToggle';
+import EmptyStateVisual from '@/Components/EmptyStateVisual';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
 import { 
     Table, 
@@ -277,8 +278,13 @@ export default function Index({ records, filters, stats, employees, institutions
                     <TableBody>
                         {records.data.length === 0 ? (
                             <TableRow>
-                                <TableCell colSpan={7} className="text-center py-12 text-muted-foreground">
-                                    No training certifications logged yet matching your filters.
+                                <TableCell colSpan={7} className="py-12">
+                                    <EmptyStateVisual
+                                        src="/images/illustrations/empty-training.png"
+                                        alt="Engineering certificate, graduation cap, and clipboard"
+                                        title="No training certifications logged"
+                                        description="No training certifications logged yet matching your filters."
+                                    />
                                 </TableCell>
                             </TableRow>
                         ) : (
@@ -329,8 +335,13 @@ export default function Index({ records, filters, stats, employees, institutions
                 ) : (
                     <div className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 xl:grid-cols-3">
                         {records.data.length === 0 ? (
-                            <div className="col-span-full py-12 text-center text-xs text-muted-foreground">
-                                No training certifications logged yet matching your filters.
+                            <div className="col-span-full py-12">
+                                <EmptyStateVisual
+                                    src="/images/illustrations/empty-training.png"
+                                    alt="Engineering certificate, graduation cap, and clipboard"
+                                    title="No training certifications logged"
+                                    description="No training certifications logged yet matching your filters."
+                                />
                             </div>
                         ) : (
                             records.data.map((record) => (

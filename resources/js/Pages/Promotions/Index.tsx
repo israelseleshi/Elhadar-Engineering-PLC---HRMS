@@ -7,6 +7,7 @@ import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
 import { Textarea } from '@/Components/ui/textarea';
 import ViewToggle, { useViewMode } from '@/Components/ViewToggle';
+import EmptyStateVisual from '@/Components/EmptyStateVisual';
 import { Input } from '@/Components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
 import { 
@@ -261,8 +262,13 @@ export default function Index({ promotions, filters, stats, activeEmployees, dep
                     <TableBody>
                         {promotions.data.length === 0 ? (
                             <TableRow>
-                                <TableCell colSpan={8} className="text-center py-12 text-muted-foreground">
-                                    No promotional records found matching your filter criteria.
+                                <TableCell colSpan={8} className="py-12">
+                                    <EmptyStateVisual
+                                        src="/images/illustrations/empty-promotions.png"
+                                        alt="Ascending steps with career promotion trophy"
+                                        title="No promotional records found"
+                                        description="No promotional records found matching your filter criteria."
+                                    />
                                 </TableCell>
                             </TableRow>
                         ) : (
@@ -323,8 +329,13 @@ export default function Index({ promotions, filters, stats, activeEmployees, dep
                 ) : (
                     <div className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 xl:grid-cols-3">
                         {promotions.data.length === 0 ? (
-                            <div className="col-span-full py-12 text-center text-xs text-muted-foreground">
-                                No promotional records found matching your filter criteria.
+                            <div className="col-span-full py-12">
+                                <EmptyStateVisual
+                                    src="/images/illustrations/empty-promotions.png"
+                                    alt="Ascending steps with career promotion trophy"
+                                    title="No promotional records found"
+                                    description="No promotional records found matching your filter criteria."
+                                />
                             </div>
                         ) : (
                             promotions.data.map((item) => {

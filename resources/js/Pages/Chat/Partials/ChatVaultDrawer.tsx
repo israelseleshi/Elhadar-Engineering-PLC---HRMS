@@ -17,6 +17,7 @@ import {
     X,
 } from 'lucide-react';
 import EmployeeAvatar from '@/Components/EmployeeAvatar';
+import EmptyStateVisual from '@/Components/EmptyStateVisual';
 
 interface MediaItem {
     id: number;
@@ -206,10 +207,14 @@ export default function ChatVaultDrawer({
                 {/* 1. Files Tab */}
                 {activeTab === 'files' && (
                     filteredFiles.length === 0 ? (
-                        <div className="py-12 text-center text-gray-400 dark:text-gray-500">
-                            <Paperclip className="w-8 h-8 mx-auto mb-2 text-gray-300 dark:text-neutral-700" />
-                            <p className="text-xs font-medium">No documents shared yet</p>
-                            <p className="text-[11px] text-gray-400 mt-0.5">PDFs, CAD drawings, and spreadsheets sent here will be vaulted.</p>
+                        <div className="py-10">
+                            <EmptyStateVisual
+                                src="/images/illustrations/empty-vault.png"
+                                alt="Translucent glass folder vault with CAD blueprint and PDF document"
+                                title="No documents shared yet"
+                                description="PDFs, CAD drawings, and spreadsheets sent here will be vaulted."
+                                size="sm"
+                            />
                         </div>
                     ) : (
                         <div className="space-y-2 pt-1">

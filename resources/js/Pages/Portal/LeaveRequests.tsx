@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Head, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { usePageTour } from '@/Components/TourProvider';
+import EmptyStateVisual from '@/Components/EmptyStateVisual';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/Components/ui/card';
 import { Badge } from '@/Components/ui/badge';
 import { Label } from '@/Components/ui/label';
@@ -483,16 +484,14 @@ export default function LeaveRequests({
                     <div data-tour="manager-leave-queue" className="space-y-4">
                         {pendingRequests.data.length === 0 ? (
                             <Card className="rounded-2xl border-dashed border-border/80">
-                                <CardContent className="py-16 text-center space-y-3">
-                                    <div className="w-14 h-14 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto shadow-xs">
-                                        <CheckCircle2 className="w-7 h-7" strokeWidth={2.2} />
-                                    </div>
-                                    <h3 className="text-lg font-bold text-foreground tracking-tight">
-                                        All Clear! No Pending Requests
-                                    </h3>
-                                    <p className="text-sm text-muted-foreground max-w-md mx-auto">
-                                        There are currently no leave requests awaiting managerial review in your designated operational scope.
-                                    </p>
+                                <CardContent className="py-14">
+                                    <EmptyStateVisual
+                                        src="/images/illustrations/empty-leave.png"
+                                        alt="Calendar tile with emerald approval checkmark"
+                                        title="All Clear! No Pending Requests"
+                                        description="There are currently no leave requests awaiting managerial review in your designated operational scope."
+                                        size="lg"
+                                    />
                                 </CardContent>
                             </Card>
                         ) : (

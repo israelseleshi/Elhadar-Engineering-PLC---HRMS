@@ -30,6 +30,7 @@ import {
 import { toast } from 'sonner';
 import getEchoInstance from '@/echo';
 import EmployeeAvatar from '@/Components/EmployeeAvatar';
+import EmptyStateVisual from '@/Components/EmptyStateVisual';
 import ChatVaultDrawer from './Partials/ChatVaultDrawer';
 import ReadReceiptsModal from './Partials/ReadReceiptsModal';
 
@@ -972,18 +973,18 @@ export default function DepartmentChat({
                                 </div>
                             </div>
                         ) : messages.length === 0 ? (
-                            <div className="h-full flex flex-col items-center justify-center text-center p-8 text-gray-400 dark:text-gray-500">
-                                <div className="w-12 h-12 rounded-2xl bg-blue-50 dark:bg-blue-950/40 text-[#0066cc] flex items-center justify-center mb-3">
-                                    <MessageSquare className="w-6 h-6" />
-                                </div>
-                                <h3 className="text-sm font-semibold text-gray-800 dark:text-gray-200">
-                                    Welcome to {currentActiveChannel.name}
-                                </h3>
-                                <p className="text-xs text-gray-500 dark:text-gray-400 max-w-sm mt-1">
-                                    {currentActiveChannel.type === 'direct'
-                                        ? 'This is the start of your direct messaging stream. Send messages and share engineering files.'
-                                        : 'This is the official departmental communication channel. Share site logs, CAD drawings, spreadsheets, or collaborate with colleagues.'}
-                                </p>
+                            <div className="h-full flex flex-col items-center justify-center p-8">
+                                <EmptyStateVisual
+                                    src="/images/illustrations/empty-chat.png"
+                                    alt="Speech bubbles and rolled engineering CAD blueprint tube"
+                                    title={`Welcome to ${currentActiveChannel.name}`}
+                                    description={
+                                        currentActiveChannel.type === 'direct'
+                                            ? 'This is the start of your direct messaging stream. Send messages and share engineering files.'
+                                            : 'This is the official departmental communication channel. Share site logs, CAD drawings, spreadsheets, or collaborate with colleagues.'
+                                    }
+                                    size="lg"
+                                />
                             </div>
                         ) : (
                             messages.map((message) => {

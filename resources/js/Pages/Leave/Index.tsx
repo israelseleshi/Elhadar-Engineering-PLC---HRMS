@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import InteractiveTour, { TourStep } from '@/Components/InteractiveTour';
+import EmptyStateVisual from '@/Components/EmptyStateVisual';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/Components/ui/card';
 import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
@@ -806,14 +807,13 @@ export default function Index({
 
                 <CardContent className="p-0">
                     {pendingRequests.data.length === 0 ? (
-                        <div className="py-16 flex flex-col items-center justify-center text-center px-4">
-                            <div className="w-12 h-12 rounded-full bg-emerald-500/10 flex items-center justify-center text-emerald-600 mb-3">
-                                <CheckCircle2 className="w-6 h-6" />
-                            </div>
-                            <h4 className="text-sm font-semibold text-foreground">All Caught Up!</h4>
-                            <p className="text-xs text-muted-foreground mt-1 max-w-sm">
-                                There are no pending employee leave requests waiting for administrative review.
-                            </p>
+                        <div className="py-14">
+                            <EmptyStateVisual
+                                src="/images/illustrations/empty-leave.png"
+                                alt="Calendar tile with emerald approval checkmark"
+                                title="All Caught Up!"
+                                description="There are no pending employee leave requests waiting for administrative review."
+                            />
                         </div>
                     ) : (
                         <div className="overflow-x-auto">
