@@ -1,8 +1,9 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Head, Link, useForm } from '@inertiajs/react';
+import { AnimatePresence, motion } from 'framer-motion';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { usePageTour } from '@/Components/TourProvider';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/Components/ui/card';
+import { Card } from '@/Components/ui/card';
 import { Button } from '@/Components/ui/button';
 import { Textarea } from '@/Components/ui/textarea';
 import { Input } from '@/Components/ui/input';
@@ -367,12 +368,74 @@ export default function Create({ departments, workplaces = [] }: Props) {
     };
 
     const steps = [
-        { num: 1, title: 'Personal & Contacts', subtitle: 'Identity & Address', icon: User },
-        { num: 2, title: 'Role & Assignment', subtitle: 'Unit, File & Workplace', icon: Briefcase },
-        { num: 3, title: 'Dates & Milestones', subtitle: 'Dual E.C. / G.C. Sync', icon: Calendar },
-        { num: 4, title: 'Compensation & Bank', subtitle: 'Wage, Allowances & Pension', icon: CreditCard },
-        { num: 5, title: 'Review Dossier', subtitle: 'Pre-Flight Verification', icon: FileCheck },
+        {
+            num: 1,
+            title: 'Personal & Contacts',
+            subtitle: 'Identity & Address',
+            icon: User,
+            heroTitle: 'Personal Profile & Residential Demographics',
+            heroDescription: 'Official identification credentials, national citizenship hierarchy, and emergency contacts.',
+            imageSrc: '/images/illustrations/onboard-step-1-identity.png',
+            imageAlt: 'Employee smart ID card and location pin',
+        },
+        {
+            num: 2,
+            title: 'Role & Assignment',
+            subtitle: 'Unit, File & Workplace',
+            icon: Briefcase,
+            heroTitle: 'Department, Position & Workplace Assignment',
+            heroDescription: 'Physical filing code index, organizational hierarchy, and statutory probation classification.',
+            imageSrc: '/images/illustrations/onboard-step-2-assignment.png',
+            imageAlt: 'Engineering briefcase and organizational hierarchy badge',
+        },
+        {
+            num: 3,
+            title: 'Dates & Milestones',
+            subtitle: 'Dual E.C. / G.C. Sync',
+            icon: Calendar,
+            heroTitle: 'Dual Calendar Dates & Milestone Engine',
+            heroDescription: 'Synchronized Ethiopian Calendar (E.C.) and Gregorian (G.C.) dates with retirement projection.',
+            imageSrc: '/images/illustrations/onboard-step-3-dates.png',
+            imageAlt: 'Dual Ethiopian and Gregorian calendar with chronometer dial',
+        },
+        {
+            num: 4,
+            title: 'Compensation & Bank',
+            subtitle: 'Wage, Allowances & Pension',
+            icon: CreditCard,
+            heroTitle: 'Statutory Wage, Itemized Allowances & Banking',
+            heroDescription: 'Base monthly salary, field & fringe allowances, and CBE payroll disbursement details.',
+            imageSrc: '/images/illustrations/onboard-step-4-compensation.png',
+            imageAlt: 'Payroll bank card and POESSA verification shield',
+        },
+        {
+            num: 5,
+            title: 'Review Dossier',
+            subtitle: 'Pre-Flight Verification',
+            icon: FileCheck,
+            heroTitle: 'Pre-Flight Personnel Dossier Verification',
+            heroDescription: 'Review all personnel parameters before finalizing registration into Elhadar HRMS records.',
+            imageSrc: '/images/illustrations/onboard-step-5-review.png',
+            imageAlt: 'Verified personnel dossier folder and emerald check seal',
+        },
     ];
+
+    const activeStep = steps[step - 1] ?? steps[0];
+
+    const onboardingBackdrop = (
+        <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+        >
+            <div
+                className="absolute inset-0 opacity-100"
+                style={{
+                    backgroundImage:
+                        'radial-gradient(85% 55% at 85% 6%, rgba(0, 102, 204, 0.10) 0%, rgba(27, 122, 230, 0.04) 42%, transparent 78%)',
+                }}
+            />
+        </div>
+    );
 
     const selectedDepartment = useMemo(() => {
         return departments.find((d) => String(d.id) === String(data.department_id));
@@ -390,6 +453,7 @@ export default function Create({ departments, workplaces = [] }: Props) {
         <AuthenticatedLayout
             title="Onboard Personnel"
             subtitle="Register new personnel compliant with Ethiopian Labour Proclamation 1156/2019 and POESSA pension framework."
+            backdrop={onboardingBackdrop}
         >
             <Head title="Onboard Personnel - Elhadar Engineering HRMS" />
 
@@ -411,10 +475,9 @@ export default function Create({ departments, workplaces = [] }: Props) {
             </div>
 
             {/* Apple Connected Pill Stepper Track */}
-            <div data-tour="create-stepper" className="mb-6 bg-card border border-border rounded-xl p-3.5 shadow-xs">
+            <div data-tour="create-stepper" className="mb-7 relative overflow-hidden bg-card/90 backdrop-blur-md border border-border/80 rounded-2xl p-3.5 shadow-xs">
                 <nav aria-label="Onboarding Progress" className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
                     {steps.map((st) => {
-                        const Icon = st.icon;
                         const isActive = step === st.num;
                         const isDone = step > st.num;
                         const hasError = stepErrors[st.num as keyof typeof stepErrors];
@@ -426,7 +489,7 @@ export default function Create({ departments, workplaces = [] }: Props) {
                                 onClick={() => handleStepJump(st.num)}
                                 className={`group flex items-center gap-3.5 p-3.5 rounded-xl text-left transition-all border ${
                                     isActive
-                                        ? 'bg-[#0066cc]/10 dark:bg-[#2997ff]/15 border-[#0066cc]/50 dark:border-[#2997ff]/50 shadow-xs ring-1 ring-[#0066cc]/20'
+                                        ? 'bg-gradient-to-br from-[#1b7ae6] via-[#0066cc] to-[#092c63] border-[#2b7de9]/60 shadow-[0_8px_20px_rgba(0,102,204,0.28)] text-white'
                                         : isDone
                                         ? 'bg-emerald-500/5 dark:bg-emerald-500/10 border-emerald-500/35 hover:bg-emerald-500/10'
                                         : 'bg-card border-border/70 hover:bg-muted/40'
@@ -436,7 +499,7 @@ export default function Create({ departments, workplaces = [] }: Props) {
                                     hasError
                                         ? 'bg-destructive text-destructive-foreground'
                                         : isActive
-                                        ? 'bg-[#0066cc] dark:bg-[#2997ff] text-white ring-4 ring-[#0066cc]/20 dark:ring-[#2997ff]/30'
+                                        ? 'bg-white/20 text-white ring-2 ring-white/40 backdrop-blur-xs'
                                         : isDone
                                         ? 'bg-[#34c759] text-white dark:bg-[#30d158]'
                                         : 'bg-muted text-muted-foreground border border-border/60'
@@ -453,7 +516,7 @@ export default function Create({ departments, workplaces = [] }: Props) {
                                     <div className="flex items-center gap-1.5">
                                         <p className={`text-sm sm:text-[15px] font-bold truncate leading-tight ${
                                             isActive
-                                                ? 'text-[#0066cc] dark:text-[#2997ff]'
+                                                ? 'text-white'
                                                 : isDone
                                                 ? 'text-foreground'
                                                 : 'text-foreground/90'
@@ -464,7 +527,9 @@ export default function Create({ departments, workplaces = [] }: Props) {
                                             <span className="w-2 h-2 rounded-full bg-destructive shrink-0" />
                                         )}
                                     </div>
-                                    <p className="text-xs sm:text-[13px] text-muted-foreground truncate leading-tight mt-1 block">
+                                    <p className={`text-xs sm:text-[13px] truncate leading-tight mt-1 block ${
+                                        isActive ? 'text-blue-100/85' : 'text-muted-foreground'
+                                    }`}>
                                         {st.subtitle}
                                     </p>
                                 </div>
@@ -472,24 +537,75 @@ export default function Create({ departments, workplaces = [] }: Props) {
                         );
                     })}
                 </nav>
+                <div className="mt-3 h-1 w-full rounded-full bg-muted/60 overflow-hidden">
+                    <motion.div
+                        className="h-full rounded-full bg-gradient-to-r from-[#38bdf8] via-[#0066cc] to-[#1d4ed8]"
+                        initial={false}
+                        animate={{ width: `${(step / steps.length) * 100}%` }}
+                        transition={{ duration: 0.35, ease: 'easeOut' }}
+                    />
+                </div>
             </div>
 
             {/* Multi-Step Form Container */}
-            <Card className="border-border bg-card shadow-xs overflow-hidden">
+            <Card className="relative overflow-visible rounded-2xl border border-border/80 bg-card shadow-[0_18px_45px_rgba(2,10,28,0.08)] dark:shadow-[0_22px_50px_rgba(0,0,0,0.45)]">
                 <form onSubmit={handleSubmit}>
+                    {/* Cobalt Textured Step Hero Banner with Pop-Out 3D Illustration */}
+                    <div
+                        className="relative overflow-visible rounded-t-2xl px-6 py-6 sm:px-8 sm:py-7 text-white"
+                        style={{
+                            backgroundImage:
+                                'radial-gradient(110% 100% at 88% 12%, #1b7ae6 0%, #0066cc 34%, #092c63 72%, #041026 100%)',
+                        }}
+                    >
+                        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded-t-2xl">
+                            <div
+                                className="absolute inset-0 opacity-[0.18] mix-blend-overlay"
+                                style={{
+                                    backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='obNoise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23obNoise)' opacity='0.75'/%3E%3C/svg%3E")`,
+                                }}
+                            />
+                            <div className="absolute -top-10 -right-10 w-64 h-64 rounded-full bg-[#4da3ff]/35 blur-2xl" />
+                            <div className="absolute inset-0 bg-gradient-to-tr from-[#030d20]/85 via-[#061c42]/35 to-transparent" />
+                            <div className="absolute inset-0 rounded-t-2xl ring-1 ring-inset ring-white/15" />
+                        </div>
+
+                        {/* Top-Right Pop-Out 3D Step Illustration */}
+                        <div className="pointer-events-none absolute -top-6 -right-3 sm:-top-8 sm:-right-4 z-10">
+                            <AnimatePresence mode="wait">
+                                <motion.img
+                                    key={activeStep.num}
+                                    src={activeStep.imageSrc}
+                                    alt={activeStep.imageAlt}
+                                    initial={{ opacity: 0, scale: 0.9, y: 8 }}
+                                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                                    exit={{ opacity: 0, scale: 0.92, y: -6 }}
+                                    transition={{ duration: 0.28, ease: 'easeOut' }}
+                                    className="h-28 sm:h-36 w-auto object-contain select-none drop-shadow-[0_18px_28px_rgba(2,10,28,0.65)]"
+                                />
+                            </AnimatePresence>
+                        </div>
+
+                        <div className="relative z-20 max-w-[70%] sm:max-w-[68%]">
+                            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-sky-200/90">
+                                Step {activeStep.num} of {steps.length} &middot; {activeStep.title}
+                            </span>
+                            <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white mt-1.5 leading-snug">
+                                {activeStep.heroTitle}
+                            </h2>
+                            <p className="text-xs sm:text-sm text-blue-100/85 mt-1 max-w-xl leading-relaxed">
+                                {activeStep.heroDescription}
+                            </p>
+                        </div>
+                    </div>
+
+                    {/* Smooth Vertical Transition Gradient Into Form Body */}
+                    <div className="bg-gradient-to-b from-[#0066cc]/[0.05] via-transparent to-transparent dark:from-[#2997ff]/[0.08]">
                     {/* ========================================================================= */}
                     {/* Step 1: Personal & Demographics */}
                     {/* ========================================================================= */}
                     {step === 1 && (
                         <div className="p-6 md:p-8 space-y-6">
-                            <CardHeader className="p-0 pb-5 border-b border-border/80">
-                                <CardTitle className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
-                                    Personal Profile &amp; Residential Demographics
-                                </CardTitle>
-                                <CardDescription className="text-sm text-muted-foreground mt-1">
-                                    Official identification credentials, national citizenship hierarchy, and emergency contacts.
-                                </CardDescription>
-                            </CardHeader>
 
                             {/* Tripartite Full Name, Gender, Marital Status */}
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
@@ -726,14 +842,6 @@ export default function Create({ departments, workplaces = [] }: Props) {
                     {/* ========================================================================= */}
                     {step === 2 && (
                         <div className="p-6 md:p-8 space-y-6">
-                            <CardHeader className="p-0 pb-5 border-b border-border/80">
-                                <CardTitle className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
-                                    Department, Position &amp; Workplace Assignment
-                                </CardTitle>
-                                <CardDescription className="text-sm text-muted-foreground mt-1">
-                                    Physical filing code index, organizational hierarchy, and statutory probation classification.
-                                </CardDescription>
-                            </CardHeader>
 
                             {/* Filing Index, Department, Position */}
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
@@ -918,14 +1026,6 @@ export default function Create({ departments, workplaces = [] }: Props) {
                     {/* ========================================================================= */}
                     {step === 3 && (
                         <div data-tour="create-dates-ec" className="p-6 md:p-8 space-y-6">
-                            <CardHeader className="p-0 pb-5 border-b border-border/80">
-                                <CardTitle className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
-                                    Dual Calendar Dates &amp; Milestone Engine
-                                </CardTitle>
-                                <CardDescription className="text-sm text-muted-foreground mt-1">
-                                    Synchronized Ethiopian Calendar (E.C.) and Gregorian (G.C.) dates with retirement projection.
-                                </CardDescription>
-                            </CardHeader>
 
                             {/* Employment Date Sync Block */}
                             <div className="p-5 rounded-xl bg-muted/40 border border-border space-y-4">
@@ -1059,14 +1159,6 @@ export default function Create({ departments, workplaces = [] }: Props) {
                     {/* ========================================================================= */}
                     {step === 4 && (
                         <div data-tour="create-salary-breakdown" className="p-6 md:p-8 space-y-6">
-                            <CardHeader className="p-0 pb-5 border-b border-border/80">
-                                <CardTitle className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
-                                    Statutory Wage, Itemized Allowances &amp; Banking
-                                </CardTitle>
-                                <CardDescription className="text-sm text-muted-foreground mt-1">
-                                    Base monthly salary, field &amp; fringe allowances, and CBE payroll disbursement details.
-                                </CardDescription>
-                            </CardHeader>
 
                             {/* Base Monthly Wage & Live Receipt Tile */}
                             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -1384,14 +1476,6 @@ export default function Create({ departments, workplaces = [] }: Props) {
                     {/* ========================================================================= */}
                     {step === 5 && (
                         <div className="p-6 md:p-8 space-y-6">
-                            <CardHeader className="p-0 pb-5 border-b border-border/80">
-                                <CardTitle className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
-                                    Pre-Flight Personnel Dossier Verification
-                                </CardTitle>
-                                <CardDescription className="text-sm text-muted-foreground mt-1">
-                                    Review all personnel parameters before finalizing registration into Elhadar HRMS records.
-                                </CardDescription>
-                            </CardHeader>
 
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                                 {/* Quadrant 1: Identity & Demographics */}
@@ -1607,7 +1691,7 @@ export default function Create({ departments, workplaces = [] }: Props) {
                     )}
 
                     {/* Navigation Buttons Footer */}
-                    <div className="p-4 sm:p-6 border-t border-border/80 bg-muted/20 flex justify-between items-center">
+                    <div className="p-4 sm:p-6 border-t border-border/80 bg-muted/20 rounded-b-2xl flex justify-between items-center">
                         {step > 1 ? (
                             <Button
                                 type="button"
@@ -1646,6 +1730,7 @@ export default function Create({ departments, workplaces = [] }: Props) {
                                 )}
                             </Button>
                         )}
+                    </div>
                     </div>
                 </form>
             </Card>

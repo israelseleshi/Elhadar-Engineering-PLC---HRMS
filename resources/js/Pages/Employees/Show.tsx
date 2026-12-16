@@ -7,6 +7,7 @@ import ReinstateEmployeeDialog, {
     type DepartmentOption,
     type WorkplaceOption,
 } from '@/Components/ReinstateEmployeeDialog';
+import AssignedVehicleCard from '@/Components/AssignedVehicleCard';
 import type { PageProps } from '@/types';
 import { formatEthPhone } from '@/lib/utils';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/Components/ui/card';
@@ -706,13 +707,19 @@ export default function Show({
                                                 </tr>
                                                 <tr className="hover:bg-muted/20 transition-colors">
                                                     <th scope="row" className="py-3 px-4 font-medium text-muted-foreground bg-muted/25 whitespace-nowrap">Official Workplace</th>
-                                                    <td className="py-3 px-4 font-semibold text-foreground">{employee.work_place}</td>
-                                                    <th scope="row" className="py-3 px-4 font-medium text-muted-foreground bg-muted/25 whitespace-nowrap border-l border-border/60">Assigned Vehicle</th>
-                                                    <td className="py-3 px-4 font-mono font-semibold text-primary">{employee.plate_number || 'None on file'}</td>
+                                                    <td colSpan={3} className="py-3 px-4 font-semibold text-foreground">{employee.work_place}</td>
                                                 </tr>
                                             </tbody>
                                         </table>
                                     </div>
+
+                                    <AssignedVehicleCard
+                                        plateNumber={employee.plate_number}
+                                        position={employee.position}
+                                        departmentName={employee.department?.name}
+                                        workPlace={employee.work_place}
+                                        contractType={employee.contract_type}
+                                    />
                                 </CardContent>
                             </Card>
 
