@@ -32,6 +32,7 @@ interface Props {
     subtitle?: string;
     fullHeight?: boolean;
     fullWidth?: boolean;
+    backdrop?: ReactNode;
 }
 
 export default function AuthenticatedLayout({
@@ -40,6 +41,7 @@ export default function AuthenticatedLayout({
     subtitle,
     fullHeight = false,
     fullWidth = false,
+    backdrop,
     children,
 }: PropsWithChildren<Props>) {
     const { auth, flash } = usePage<PageProps>().props;
@@ -238,7 +240,8 @@ export default function AuthenticatedLayout({
                 />
 
                 {/* Main Content Viewport */}
-                <div className={`flex-1 flex flex-col min-w-0 ${fullHeight ? 'h-full overflow-hidden' : ''}`}>
+                <div className={`relative flex-1 flex flex-col min-w-0 ${fullHeight ? 'h-full overflow-hidden' : ''}`}>
+                    {backdrop}
                     {/* Header */}
                     <header className="h-16 bg-background/80 backdrop-blur-xl border-b border-border/50 flex items-center justify-between gap-3 px-3 sm:px-4 lg:px-8 shrink-0 sticky top-0 z-20">
                         <div className="flex items-center gap-3 sm:gap-4 min-w-0 h-full">
@@ -411,10 +414,10 @@ export default function AuthenticatedLayout({
                     <main
                         className={
                             fullHeight
-                                ? 'flex-1 min-h-0 overflow-hidden flex flex-col w-full px-2 sm:px-4 py-2'
+                                ? 'relative z-10 flex-1 min-h-0 overflow-hidden flex flex-col w-full px-2 sm:px-4 py-2'
                                 : fullWidth
-                                    ? 'flex-1 px-2 sm:px-3 py-3 w-full min-w-0'
-                                    : 'flex-1 px-3 py-4 lg:px-6 lg:py-6 w-full max-w-7xl mx-auto'
+                                    ? 'relative z-10 flex-1 px-2 sm:px-3 py-3 w-full min-w-0'
+                                    : 'relative z-10 flex-1 px-3 py-4 lg:px-6 lg:py-6 w-full max-w-7xl mx-auto'
                         }
                     >
                         {!fullHeight && <WebPushBanner />}
@@ -423,7 +426,7 @@ export default function AuthenticatedLayout({
 
                     {/* Footer - omitted on fullHeight viewport apps like Chat */}
                     {!fullHeight && (
-                        <footer className="bg-background/50 border-t border-border py-4 px-4 sm:px-6 lg:px-8 text-xs text-muted-foreground flex flex-col sm:flex-row justify-between items-center gap-2 text-center sm:text-left">
+                        <footer className={`relative z-10 ${backdrop ? 'bg-background/70 backdrop-blur-md border-border/40' : 'bg-background/50 border-border'} border-t py-4 px-4 sm:px-6 lg:px-8 text-xs text-muted-foreground flex flex-col sm:flex-row justify-between items-center gap-2 text-center sm:text-left`}>
                             <div className="min-w-0">
                                 &copy; {new Date().getFullYear()} El-Hadar Engineering PLC. All rights
                                 reserved.
