@@ -226,15 +226,16 @@
 
 ### Commit 4 — `refactor(ui): migrate auth and profile screens to Board UI`
 
-- [ ] `Pages/Auth/Login.tsx` — Board UI Input/Checkbox/Button.
-- [ ] `Pages/Auth/ForgotPassword.tsx` — Board UI Input/Button.
-- [ ] `Pages/Auth/ResetPassword.tsx` — Board UI Input/Button.
-- [ ] `Pages/Auth/ConfirmPassword.tsx` — Board UI Input/Button.
-- [ ] `Pages/Auth/FirstPasswordChange.tsx` — Board UI Input/Button.
-- [ ] `Pages/Auth/VerifyEmail.tsx` — Board UI Button.
-- [ ] `Pages/Profile/Edit.tsx` + `Partials/UpdateProfileInformationForm.tsx`,
+- [x] `Pages/Auth/Login.tsx` — Board UI Input/Checkbox/Button (SegmentedControl phone/email).
+- [x] `Pages/Auth/ForgotPassword.tsx` — Board UI Input/Button.
+- [x] `Pages/Auth/ResetPassword.tsx` — Board UI Input/Button.
+- [x] `Pages/Auth/ConfirmPassword.tsx` — Board UI Input/Button.
+- [x] `Pages/Auth/FirstPasswordChange.tsx` — Board UI Input/Button (removed headlessui).
+- [x] `Pages/Auth/VerifyEmail.tsx` — Board UI Button.
+- [x] `Pages/Profile/Edit.tsx` + `Partials/UpdateProfileInformationForm.tsx`,
       `UpdatePasswordForm.tsx`, `DeleteUserForm.tsx` — Board UI Input/Modal/AlertDialog/Button.
-- [ ] Verify `npm run build` passes.
+- [x] Deleted `Components/InputError.tsx`, `InputLabel.tsx`, `PasswordInput.tsx`, `TextInput.tsx`, `Checkbox.tsx` (zero imports after auth/profile migration).
+- [x] Verify `npm run build` passes.
 
 ### Commit 5 — `refactor(ui): migrate management tables to Board UI`
 
@@ -349,7 +350,7 @@
 | 1 | ✅ Done | `a75c669` — Tailwind Board UI token bridge + react-aria-components verified. |
 | 2 | ✅ Done | `a39e6fb` — Board wrappers (`BoardCard`, `BoardDataTable`, `StatusChip`, `BoardChart`, `EthiopianDateField`, `toast`) + rebuilt `ViewToggle`/`ExcelColumnFilter`. |
 | 3 | ✅ Done | Shared components + layouts migrated to Board UI; legacy unused components removed. |
-| 4 | ⬜ Pending | |
+| 4 | ✅ Done | Auth pages + profile partials on Board UI; legacy InputError/InputLabel/compat wrappers removed. |
 | 5 | ⬜ Pending | |
 | 6 | ⬜ Pending | |
 | 7 | ⬜ Pending | |

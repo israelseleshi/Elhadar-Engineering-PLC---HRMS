@@ -1,48 +1,84 @@
-﻿import InputError from '@/Components/InputError';
-import InputLabel from '@/Components/InputLabel';
-import PasswordInput from '@/Components/PasswordInput';
-import { useForm } from '@inertiajs/react';
-import { FormEventHandler, useRef, useState } from 'react';
-import { Button } from '@/Components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
+﻿import { useForm } from '@inertiajs/react';
+import { FormEventHandler, useState } from 'react';
+import { Button } from '@/Components/boardui/components/base/buttons/button';
+import { Input } from '@/Components/boardui/components/base/input/input';
+import {
+    Modal,
+    ModalBody,
+    ModalFooter,
+    ModalHeader,
+} from '@/Components/boardui/components/base/modal/modal';
 
 export default function DeleteUserForm({ className = '' }: { className?: string }) {
     const [confirming, setConfirming] = useState(false);
-    const passwordInput = useRef<HTMLInputElement>(null);
     const { data, setData, delete: destroy, processing, reset, errors, clearErrors } = useForm({ password: '' });
 
-    const close = () => { setConfirming(false); clearErrors(); reset(); };
+    const close = () => {
+        setConfirming(false);
+        clearErrors();
+        reset();
+    };
+
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
-        destroy(route('profile.destroy'), { preserveScroll: true, onSuccess: close, onError: () => (passwordInput.current as any)?.focus?.(), onFinish: () => reset() });
+        destroy(route('profile.destroy'), {
+            preserveScroll: true,
+            onSuccess: close,
+            onError: () => document.getElementById('delete_password')?.focus(),
+            onFinish: () => reset(),
+        });
     };
 
     return (
         <section className={`space-y-5 ${className}`}>
             <header>
-                <h2 className="text-lg font-semibold tracking-tight text-[#1d1d1f]">Delete account</h2>
-                <p className="mt-1 text-sm text-[#6e6e73]">Once deleted, your account and data are permanently removed. Download anything you need first.</p>
+                <h2 className="text-title-3-semibold tracking-tight text-text-primary">Delete account</h2>
+                <p className="mt-1 text-sm text-text-secondary">
+                    Once deleted, your account and data are permanently removed. Download anything you need first.
+                </p>
             </header>
-            <Button variant="destructive" className="rounded-full" onClick={() => setConfirming(true)}>Delete account</Button>
-            <Dialog open={confirming} onOpenChange={(o) => !o && close()}>
-                <DialogContent className="bg-white border-[#d2d2d7] rounded-2xl sm:max-w-md">
-                    <DialogHeader>
-                        <DialogTitle className="text-[#1d1d1f]">Delete your account?</DialogTitle>
-                        <DialogDescription className="text-[#6e6e73]">This action is permanent. Enter your password to confirm.</DialogDescription>
-                    </DialogHeader>
-                    <form onSubmit={submit} className="space-y-4">
-                        <div>
-                            <InputLabel htmlFor="delete_password" value="Password" className="text-xs font-semibold text-[#1d1d1f]" />
-                            <div className="mt-1"><PasswordInput id="delete_password" name="password" ref={passwordInput as any} value={data.password} onChange={(e) => setData('password', e.target.value)} autoComplete="current-password" /></div>
-                            <InputError message={errors.password} className="mt-1.5 text-xs text-[#ff3b30]" />
-                        </div>
-                        <DialogFooter className="gap-2 sm:gap-2">
-                            <Button type="button" variant="outline" className="rounded-full" onClick={close}>Cancel</Button>
-                            <Button type="submit" variant="destructive" className="rounded-full" disabled={processing}>{processing ? 'Deleting...' : 'Delete account'}</Button>
-                        </DialogFooter>
-                    </form>
-                </DialogContent>
-            </Dialog>
+            <Button variant="danger" className="rounded-full" onClick={() => setConfirming(true)}>
+                Delete account
+            </Button>
+            <Modal
+                isOpen={confirming}
+                onOpenChange={(open) => {
+                    if (!open) {
+                        close();
+                    }
+                }}
+                size="sm"
+                aria-label="Delete your account?"
+            >
+                <form onSubmit={submit} className="flex flex-col gap-4">
+                    <ModalHeader
+                        title="Delete your account?"
+                        description="This action is permanent. Enter your password to confirm."
+                    />
+                    <ModalBody>
+                        <Input
+                            id="delete_password"
+                            label="Password"
+                            isRequired
+                            type="password"
+                            name="password"
+                            value={data.password}
+                            autoComplete="current-password"
+                            isInvalid={Boolean(errors.password)}
+                            errorMessage={errors.password}
+                            onChange={(value) => setData('password', value)}
+                        />
+                    </ModalBody>
+                    <ModalFooter>
+                        <Button type="button" variant="secondary" className="rounded-full" onClick={close}>
+                            Cancel
+                        </Button>
+                        <Button type="submit" variant="danger" className="rounded-full" disabled={processing}>
+                            {processing ? 'Deleting...' : 'Delete account'}
+                        </Button>
+                    </ModalFooter>
+                </form>
+            </Modal>
         </section>
     );
 }

@@ -1,10 +1,8 @@
 ﻿import { FormEventHandler } from 'react';
 import { Head, useForm } from '@inertiajs/react';
 import GuestLayout from '@/Layouts/GuestLayout';
-import InputError from '@/Components/InputError';
-import InputLabel from '@/Components/InputLabel';
-import PasswordInput from '@/Components/PasswordInput';
-import { Button } from '@/Components/ui/button';
+import { Input } from '@/Components/boardui/components/base/input/input';
+import { Button } from '@/Components/boardui/components/base/buttons/button';
 import { ShieldCheck } from 'lucide-react';
 
 export default function ConfirmPassword() {
@@ -20,18 +18,32 @@ export default function ConfirmPassword() {
             <Head title="Confirm Password" />
             <div className="mb-5">
                 <div className="flex items-center gap-2 mb-1.5">
-                    <ShieldCheck className="w-4 h-4 text-primary" />
-                    <h2 className="text-xl font-semibold tracking-tight text-foreground">Confirm password</h2>
+                    <ShieldCheck className="w-4 h-4 text-primary" aria-hidden />
+                    <h2 className="text-title-3-semibold tracking-tight text-text-primary">Confirm password</h2>
                 </div>
-                <p className="text-sm text-muted-foreground leading-relaxed">This is a secure area. Please confirm your password before continuing.</p>
+                <p className="text-sm text-text-secondary leading-relaxed">This is a secure area. Please confirm your password before continuing.</p>
             </div>
             <form onSubmit={submit} className="space-y-4" aria-busy={processing}>
-                <div>
-                    <InputLabel htmlFor="password" value="Password" className="text-xs font-semibold text-foreground" />
-                    <div className="mt-1"><PasswordInput id="password" name="password" value={data.password} isFocused onChange={(e) => setData('password', e.target.value)} autoComplete="current-password" /></div>
-                    <InputError message={errors.password} className="mt-1.5 text-xs" />
-                </div>
-                <Button type="submit" className="w-full rounded-full bg-primary text-primary-foreground hover:bg-primary/90 disabled:pointer-events-none disabled:opacity-50" disabled={processing}>{processing ? 'Confirming...' : 'Confirm'}</Button>
+                <Input
+                    id="password"
+                    label="Password"
+                    isRequired
+                    type="password"
+                    name="password"
+                    value={data.password}
+                    autoComplete="current-password"
+                    autoFocus
+                    isInvalid={Boolean(errors.password)}
+                    errorMessage={errors.password}
+                    onChange={(value) => setData('password', value)}
+                />
+                <Button
+                    type="submit"
+                    disabled={processing}
+                    className="w-full justify-center rounded-full"
+                >
+                    {processing ? 'Confirming...' : 'Confirm'}
+                </Button>
             </form>
         </GuestLayout>
     );
