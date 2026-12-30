@@ -259,13 +259,13 @@
 
 ### Commit 6 — `refactor(ui): migrate employee detail and portal profile tables to Board UI`
 
-- [ ] Extract shared Board UI detail-table components for `Employees/Show.tsx` (8 tables) and
+- [x] Extract shared Board UI detail-table components for `Employees/Show.tsx` (8 tables) and
       `Portal/Profile.tsx` (10 tables).
-- [ ] `Pages/Employees/Show.tsx` — all 8 tables + Tabs, AlertDialog, Input, Button, Chip, Card.
-- [ ] `Pages/Portal/Profile.tsx` — all 10 tables + Tabs, Dialogs, AlertDialog, Textarea, Input,
+- [x] `Pages/Employees/Show.tsx` — all 8 tables + Tabs, AlertDialog, Input, Button, Chip, Card.
+- [x] `Pages/Portal/Profile.tsx` — all 10 tables + Tabs, Dialogs, AlertDialog, Textarea, Input,
       Select, Button, Chip, Card.
-- [ ] `Pages/Portal/LeaveRequests.tsx` — Dialog + Card + Chip + Label.
-- [ ] Verify `npm run build` passes.
+- [x] `Pages/Portal/LeaveRequests.tsx` — Dialog + Card + Chip + Label.
+- [x] Verify `npm run build` passes.
 
 ### Commit 7 — `refactor(ui): migrate forms, dashboard, chat, organization, and settings controls to Board UI`
 
@@ -352,7 +352,7 @@
 | 3 | ✅ Done | Shared components + layouts migrated to Board UI; legacy unused components removed. |
 | 4 | ✅ Done | Auth pages + profile partials on Board UI; legacy InputError/InputLabel/compat wrappers removed. |
 | 5 | ✅ Done | All 12 management pages & 15+ tables migrated to Board UI (`BoardDataTable`, `Table`, `Modal`, `AlertDialog`, `Dropdown`, `Popover`, `Tabs`, `SegmentedControl`, `BoardChart`, `StatusChip`). |
-| 6 | ⬜ Pending | |
+| 6 | ✅ Done | Shared `BoardDetailTable` (`BoardSpecTable`/`BoardLedgerTable`) extracted; `Employees/Show.tsx` (8 tables), `Portal/Profile.tsx` (10 tables), and `Portal/LeaveRequests.tsx` migrated to Board UI. |
 | 7 | ⬜ Pending | |
 | 8 | ⬜ Pending | |
 | 9 | ⬜ Pending | |
