@@ -9,21 +9,21 @@ import { BoardCard, BoardCardContent } from '@/Components/board/BoardCard';
 import { toast } from '@/Components/board/toast';
 import axios from 'axios';
 import {
-    ArrowLeft,
-    Clock,
-    FileText,
-    Download,
-    CheckCircle2,
-    Shield,
-    ShieldCheck,
-    AlertTriangle,
-    Bell,
-    Pin,
-    User as UserIcon,
-    ThumbsUp,
-    Heart,
-    PartyPopper,
-} from 'lucide-react';
+    RiArrowLeftLine,
+    RiTimeLine,
+    RiFileTextLine,
+    RiDownloadLine,
+    RiCheckboxCircleLine,
+    RiShieldLine,
+    RiShieldCheckLine,
+    RiAlertLine,
+    RiNotification3Line,
+    RiPushpinLine,
+    RiUserLine,
+    RiThumbUpLine,
+    RiHeartLine,
+    RiSparklingLine,
+} from '@remixicon/react';
 import { AnnouncementItem } from '@/Components/AnnouncementReaderModal';
 
 interface Props {
@@ -104,7 +104,7 @@ export default function AnnouncementsShow({
                     type="button"
                     variant="ghost"
                     size="small"
-                    leadingIcon={ArrowLeft}
+                    leadingIcon={RiArrowLeftLine}
                     onClick={() => router.visit(route('announcements.index'))}
                     className="-ml-2 text-muted-foreground hover:text-foreground"
                 >
@@ -126,13 +126,13 @@ export default function AnnouncementsShow({
                             <div className="flex items-center gap-2 flex-wrap">
                                 {announcement.priority === 'critical' && (
                                     <Chip variant="subtle" color="rose" className="text-xs font-semibold">
-                                        <AlertTriangle className="w-3 h-3" />
+                                        <RiAlertLine className="w-3 h-3" />
                                         <span>Critical Notice</span>
                                     </Chip>
                                 )}
                                 {announcement.priority === 'important' && (
                                     <Chip variant="subtle" color="yellow" className="text-xs font-semibold">
-                                        <Bell className="w-3 h-3" />
+                                        <RiNotification3Line className="w-3 h-3" />
                                         <span>Important</span>
                                     </Chip>
                                 )}
@@ -141,7 +141,7 @@ export default function AnnouncementsShow({
                                 </Chip>
                                 {announcement.is_pinned && (
                                     <Chip variant="caption" color="blue" className="text-xs font-semibold">
-                                        <Pin className="w-3 h-3" />
+                                        <RiPushpinLine className="w-3 h-3" />
                                         <span>Pinned</span>
                                     </Chip>
                                 )}
@@ -168,7 +168,7 @@ export default function AnnouncementsShow({
 
                         <div className="flex items-center gap-4 text-xs text-muted-foreground mt-3 flex-wrap">
                             <span className="flex items-center gap-1.5">
-                                <Clock className="w-3.5 h-3.5" />
+                                <RiTimeLine className="w-3.5 h-3.5" />
                                 {new Date(announcement.published_at || announcement.created_at).toLocaleDateString('en-US', {
                                     month: 'long',
                                     day: 'numeric',
@@ -177,7 +177,7 @@ export default function AnnouncementsShow({
                             </span>
                             {announcement.creator && (
                                 <span className="flex items-center gap-1.5">
-                                    <UserIcon className="w-3.5 h-3.5" />
+                                    <RiUserLine className="w-3.5 h-3.5" />
                                     <span>Issued by <strong>{announcement.creator.name}</strong> ({announcement.creator.role})</span>
                                 </span>
                             )}
@@ -196,7 +196,7 @@ export default function AnnouncementsShow({
                             <div className="p-4 rounded-xl border border-border bg-accent/30 flex items-center justify-between gap-3">
                                 <div className="flex items-center gap-3 min-w-0">
                                     <div className="w-10 h-10 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
-                                        <FileText className="w-5 h-5" />
+                                        <RiFileTextLine className="w-5 h-5" />
                                     </div>
                                     <div className="min-w-0">
                                         <p className="text-xs font-semibold text-foreground truncate">
@@ -211,7 +211,7 @@ export default function AnnouncementsShow({
                                     rel="noopener noreferrer"
                                     variant="primary"
                                     size="small"
-                                    leadingIcon={Download}
+                                    leadingIcon={RiDownloadLine}
                                     className="shrink-0"
                                 >
                                     Download
@@ -231,9 +231,9 @@ export default function AnnouncementsShow({
                             }`}>
                                 <div className="flex items-start gap-3">
                                     {acknowledged ? (
-                                        <ShieldCheck className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+                                        <RiShieldCheckLine className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                                     ) : (
-                                        <Shield className="w-5 h-5 text-primary shrink-0 mt-0.5" />
+                                        <RiShieldLine className="w-5 h-5 text-primary shrink-0 mt-0.5" />
                                     )}
                                     <div className="flex-1">
                                         <h4 className="text-xs font-bold uppercase tracking-wider">
@@ -249,7 +249,7 @@ export default function AnnouncementsShow({
                                                 type="button"
                                                 variant="primary"
                                                 size="small"
-                                                leadingIcon={CheckCircle2}
+                                                leadingIcon={RiCheckboxCircleLine}
                                                 onClick={handleAcknowledge}
                                                 disabled={acknowledging}
                                                 className="mt-3"

@@ -21,16 +21,16 @@ import {
     TableRow,
 } from '@/Components/boardui/components/base/table/table';
 import ExcelColumnFilter from '@/Components/ExcelColumnFilter';
-import { 
-    Briefcase, 
-    AlertTriangle, 
-    CheckCircle2, 
-    Search, 
-    Eye, 
-    Calendar,
-    Repeat,
-    MapPin
-} from 'lucide-react';
+import {
+    RiBriefcaseLine,
+    RiAlertLine,
+    RiCheckboxCircleLine,
+    RiSearchLine,
+    RiEyeLine,
+    RiCalendarLine,
+    RiRepeatLine,
+    RiMapPinLine,
+} from '@remixicon/react';
 
 interface ContractStaff {
     id: number;
@@ -164,7 +164,7 @@ export default function Index({ contracts, filters, stats, departments = [], wor
                             </p>
                         </div>
                         <div className="w-10 h-11 rounded-xl bg-muted/40 text-primary flex items-center justify-center font-bold">
-                            <Briefcase className="w-5 h-5" />
+                            <RiBriefcaseLine className="w-5 h-5" />
                         </div>
                     </BoardCardContent>
                 </BoardCard>
@@ -180,7 +180,7 @@ export default function Index({ contracts, filters, stats, departments = [], wor
                             </p>
                         </div>
                         <div className="w-10 h-11 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 flex items-center justify-center font-bold">
-                            <AlertTriangle className="w-5 h-5" />
+                            <RiAlertLine className="w-5 h-5" />
                         </div>
                     </BoardCardContent>
                 </BoardCard>
@@ -196,7 +196,7 @@ export default function Index({ contracts, filters, stats, departments = [], wor
                             </p>
                         </div>
                         <div className="w-10 h-11 rounded-xl bg-destructive/10 text-destructive border border-destructive/25 flex items-center justify-center font-bold">
-                            <Repeat className="w-5 h-5" />
+                            <RiRepeatLine className="w-5 h-5" />
                         </div>
                     </BoardCardContent>
                 </BoardCard>
@@ -213,7 +213,7 @@ export default function Index({ contracts, filters, stats, departments = [], wor
                             onKeyDown={(e) => {
                                 if (e.key === 'Enter') handleFilter({ search });
                             }}
-                            leadingIcon={Search}
+                            leadingIcon={RiSearchLine}
                             aria-label="Search contracts"
                             className="w-full sm:w-80"
                             fieldClassName="h-11"
@@ -378,7 +378,7 @@ export default function Index({ contracts, filters, stats, departments = [], wor
                                     <span className={`inline-flex items-center gap-1 text-xs font-semibold ${
                                         emp.work_place === 'Project' ? 'text-primary' : 'text-foreground/90'
                                     }`}>
-                                        <MapPin className="w-3 h-3" />
+                                        <RiMapPinLine className="w-3 h-3" />
                                         {emp.work_place}
                                     </span>
                                 </TableCell>
@@ -415,7 +415,7 @@ export default function Index({ contracts, filters, stats, departments = [], wor
                                             data-tour={idx === 0 ? 'contracts-renew-btn' : undefined}
                                             onClick={() => openRenewalModal(emp)}
                                             size="small"
-                                            leadingIcon={Repeat}
+                                            leadingIcon={RiRepeatLine}
                                             className="h-9 px-3 rounded-full shadow-xs font-medium text-xs"
                                         >
                                             Renew
@@ -424,7 +424,7 @@ export default function Index({ contracts, filters, stats, departments = [], wor
                                             <Button 
                                                 variant="secondary" 
                                                 size="small"
-                                                leadingIcon={Eye}
+                                                leadingIcon={RiEyeLine}
                                                 className="h-9 px-3 rounded-full font-medium text-xs text-primary"
                                             >
                                                 Profile
@@ -477,7 +477,7 @@ export default function Index({ contracts, filters, stats, departments = [], wor
                     <ModalHeader
                         title={
                             <span className="flex items-center gap-2">
-                                <Repeat className="w-4 h-4 text-primary" />
+                                <RiRepeatLine className="w-4 h-4 text-primary" />
                                 Renew Project Contract
                             </span>
                         }

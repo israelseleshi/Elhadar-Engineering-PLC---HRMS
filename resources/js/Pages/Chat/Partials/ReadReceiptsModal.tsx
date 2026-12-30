@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import axios from 'axios';
-import { CheckCheck, Clock } from 'lucide-react';
+import { RiCheckDoubleLine, RiTimeLine } from '@remixicon/react';
 import { Button } from '@/Components/boardui/components/base/buttons/button';
 import { Chip } from '@/Components/boardui/components/base/badges/chip';
 import {
@@ -67,7 +67,7 @@ export default function ReadReceiptsModal({ messageId, isOpen, onClose }: Props)
             <ModalHeader
                 title="Message Read Receipts"
                 description={`${readers.length} ${readers.length === 1 ? 'colleague has' : 'colleagues have'} seen this message`}
-                icon={CheckCheck}
+                icon={RiCheckDoubleLine}
             />
             <ModalBody className="max-h-80 overflow-y-auto divide-y divide-border p-2">
                 {loading ? (
@@ -77,7 +77,7 @@ export default function ReadReceiptsModal({ messageId, isOpen, onClose }: Props)
                     </div>
                 ) : readers.length === 0 ? (
                     <div className="py-8 text-center text-muted-foreground">
-                        <Clock className="w-8 h-8 mx-auto mb-2 text-muted-foreground/50" />
+                        <RiTimeLine className="w-8 h-8 mx-auto mb-2 text-muted-foreground/50" />
                         <p className="text-xs font-medium">Not yet read by other colleagues</p>
                         <p className="text-[11px] text-muted-foreground mt-0.5">
                             Double checks ✓✓ will appear as soon as a colleague opens this chat.
@@ -104,7 +104,7 @@ export default function ReadReceiptsModal({ messageId, isOpen, onClose }: Props)
                             </div>
                             <div className="text-right shrink-0">
                                 <Chip variant="caption" color="lime" className="text-[11px]">
-                                    <CheckCheck className="w-3 h-3" />
+                                    <RiCheckDoubleLine className="w-3 h-3" />
                                     <span>{reader.read_at}</span>
                                 </Chip>
                             </div>

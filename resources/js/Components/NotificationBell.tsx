@@ -11,18 +11,18 @@ import {
 import { toast } from '@/Components/board/toast';
 import AnnouncementReaderModal, { AnnouncementItem } from './AnnouncementReaderModal';
 import {
-    Bell,
-    Check,
-    CheckCheck,
-    AlertTriangle,
-    Shield,
-    FileText,
-    Pin,
-    ExternalLink,
-    ChevronRight,
-    Megaphone,
-    Volume2,
-} from 'lucide-react';
+    RiNotification3Line,
+    RiCheckLine,
+    RiCheckDoubleLine,
+    RiAlertLine,
+    RiShieldLine,
+    RiFileTextLine,
+    RiPushpinLine,
+    RiExternalLinkLine,
+    RiArrowRightSLine,
+    RiMegaphoneLine,
+    RiVolumeUpLine,
+} from '@remixicon/react';
 
 // Helper to trigger native OS desktop notifications via Service Worker or Web Notification API
 const triggerDesktopNotification = async (title: string, body: string, url: string = '/announcements') => {
@@ -249,7 +249,7 @@ export default function NotificationBell() {
                         variant="ghost"
                         size="medium"
                         iconOnly
-                        leadingIcon={Bell}
+                        leadingIcon={RiNotification3Line}
                         aria-label="View notifications & announcements"
                         className="rounded-xl"
                     />
@@ -284,7 +284,7 @@ export default function NotificationBell() {
                                 type="button"
                                 variant="ghost"
                                 size="xs"
-                                leadingIcon={Volume2}
+                                leadingIcon={RiVolumeUpLine}
                                 onClick={handleTestNotification}
                                 title="Test browser alert sound & toast"
                             >
@@ -296,7 +296,7 @@ export default function NotificationBell() {
                                     type="button"
                                     variant="ghost"
                                     size="xs"
-                                    leadingIcon={CheckCheck}
+                                    leadingIcon={RiCheckDoubleLine}
                                     onClick={handleMarkAllRead}
                                     className="text-primary"
                                 >
@@ -330,7 +330,7 @@ export default function NotificationBell() {
                     <div className="max-h-[380px] overflow-y-auto divide-y divide-border/40 custom-scrollbar">
                         {filteredNotifications.length === 0 ? (
                             <div className="py-12 px-4 text-center">
-                                <Megaphone className="w-8 h-8 mx-auto text-muted-foreground/40 mb-2" />
+                                <RiMegaphoneLine className="w-8 h-8 mx-auto text-muted-foreground/40 mb-2" />
                                 <p className="text-xs font-medium text-foreground">No circulars to display</p>
                                 <p className="text-[11px] text-muted-foreground mt-0.5">
                                     {activeTab === 'unread'
@@ -354,19 +354,19 @@ export default function NotificationBell() {
                                         <div className="shrink-0 mt-0.5">
                                             {isCritical ? (
                                                 <div className="w-7 h-7 rounded-lg bg-red-500/10 text-red-600 flex items-center justify-center">
-                                                    <AlertTriangle className="w-4 h-4" />
+                                                    <RiAlertLine className="w-4 h-4" />
                                                 </div>
                                             ) : isImportant ? (
                                                 <div className="w-7 h-7 rounded-lg bg-amber-500/10 text-amber-600 flex items-center justify-center">
-                                                    <Bell className="w-4 h-4" />
+                                                    <RiNotification3Line className="w-4 h-4" />
                                                 </div>
                                             ) : item.is_pinned ? (
                                                 <div className="w-7 h-7 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
-                                                    <Pin className="w-4 h-4" />
+                                                    <RiPushpinLine className="w-4 h-4" />
                                                 </div>
                                             ) : (
                                                 <div className="w-7 h-7 rounded-lg bg-muted text-muted-foreground flex items-center justify-center">
-                                                    <FileText className="w-4 h-4" />
+                                                    <RiFileTextLine className="w-4 h-4" />
                                                 </div>
                                             )}
                                         </div>
@@ -394,14 +394,14 @@ export default function NotificationBell() {
                                                     <span className={`text-[10px] font-semibold flex items-center gap-0.5 ${
                                                         item.is_acknowledged ? 'text-emerald-600' : 'text-primary font-bold'
                                                     }`}>
-                                                        <Shield className="w-2.5 h-2.5" />
+                                                        <RiShieldLine className="w-2.5 h-2.5" />
                                                         {item.is_acknowledged ? 'Acknowledged' : 'Sign-off required'}
                                                     </span>
                                                 )}
 
                                                 {item.attachment_url && (
                                                     <span className="text-[10px] text-muted-foreground flex items-center gap-0.5">
-                                                        <FileText className="w-2.5 h-2.5" /> PDF
+                                                        <RiFileTextLine className="w-2.5 h-2.5" /> PDF
                                                     </span>
                                                 )}
 
@@ -422,7 +422,7 @@ export default function NotificationBell() {
                             type="button"
                             variant="ghost"
                             size="xs"
-                            trailingIcon={ChevronRight}
+                            trailingIcon={RiArrowRightSLine}
                             onClick={() => {
                                 setOpen(false);
                                 router.visit(route('announcements.index'));

@@ -1,21 +1,21 @@
 import React, { useState } from 'react';
 import {
-    Download,
-    FileCode,
-    FileSpreadsheet,
-    FileText,
-    FolderArchive,
-    Image as ImageIcon,
-    Mail,
-    MessageSquare,
-    Paperclip,
-    Phone,
-    Search,
-    Shield,
-    User as UserIcon,
-    Users,
-    X,
-} from 'lucide-react';
+    RiDownloadLine,
+    RiFileCodeLine,
+    RiFileExcelLine,
+    RiFileTextLine,
+    RiFolderZipLine,
+    RiImageLine,
+    RiMailLine,
+    RiMessage3Line,
+    RiAttachment2,
+    RiPhoneLine,
+    RiSearchLine,
+    RiShieldLine,
+    RiUserLine,
+    RiGroupLine,
+    RiCloseLine,
+} from '@remixicon/react';
 import EmployeeAvatar from '@/Components/EmployeeAvatar';
 import EmptyStateVisual from '@/Components/EmptyStateVisual';
 import { Button } from '@/Components/boardui/components/base/buttons/button';
@@ -105,15 +105,15 @@ export default function ChatVaultDrawer({
     const getFileIcon = (fileName: string) => {
         const ext = fileName.split('.').pop()?.toLowerCase();
         if (ext === 'xlsx' || ext === 'xls' || ext === 'csv') {
-            return <FileSpreadsheet className="w-5 h-5 text-emerald-600" />;
+            return <RiFileExcelLine className="w-5 h-5 text-emerald-600" />;
         }
         if (ext === 'dwg' || ext === 'dxf') {
-            return <FileCode className="w-5 h-5 text-indigo-600" />;
+            return <RiFileCodeLine className="w-5 h-5 text-indigo-600" />;
         }
         if (ext === 'zip' || ext === 'rar' || ext === '7z') {
-            return <FolderArchive className="w-5 h-5 text-amber-600" />;
+            return <RiFolderZipLine className="w-5 h-5 text-amber-600" />;
         }
-        return <FileText className="w-5 h-5 text-[#0066cc]" />;
+        return <RiFileTextLine className="w-5 h-5 text-[#0066cc]" />;
     };
 
     const filteredFiles = (vaultData?.files || []).filter((f) =>
@@ -165,19 +165,19 @@ export default function ChatVaultDrawer({
                 >
                     <SegmentedControlItem id="files">
                         <span className="inline-flex items-center gap-1.5">
-                            <Paperclip className="w-3.5 h-3.5" />
+                            <RiAttachment2 className="w-3.5 h-3.5" />
                             <span>Files ({vaultData?.files?.length || 0})</span>
                         </span>
                     </SegmentedControlItem>
                     <SegmentedControlItem id="media">
                         <span className="inline-flex items-center gap-1.5">
-                            <ImageIcon className="w-3.5 h-3.5" />
+                            <RiImageLine className="w-3.5 h-3.5" />
                             <span>Media ({vaultData?.media?.length || 0})</span>
                         </span>
                     </SegmentedControlItem>
                     <SegmentedControlItem id="members">
                         <span className="inline-flex items-center gap-1.5">
-                            <Users className="w-3.5 h-3.5" />
+                            <RiGroupLine className="w-3.5 h-3.5" />
                             <span>{isDirect ? 'Profile' : `Staff (${vaultData?.members?.length || 0})`}</span>
                         </span>
                     </SegmentedControlItem>
@@ -187,7 +187,7 @@ export default function ChatVaultDrawer({
                 {(!isDirect || activeTab !== 'members') && (
                     <div className="mt-2.5">
                         <Input
-                            leadingIcon={Search}
+                            leadingIcon={RiSearchLine}
                             size="small"
                             aria-label="Filter vault items"
                             placeholder={
@@ -249,7 +249,7 @@ export default function ChatVaultDrawer({
                                         className="p-1.5 rounded-lg text-gray-400 hover:text-[#0066cc] dark:hover:text-blue-400 hover:bg-white dark:hover:bg-neutral-700 transition shrink-0"
                                         title="Download document"
                                     >
-                                        <Download className="w-4 h-4" />
+                                        <RiDownloadLine className="w-4 h-4" />
                                     </a>
                                 </div>
                             ))}
@@ -261,7 +261,7 @@ export default function ChatVaultDrawer({
                 {activeTab === 'media' && (
                     (vaultData?.media || []).length === 0 ? (
                         <div className="py-12 text-center text-gray-400 dark:text-gray-500">
-                            <ImageIcon className="w-8 h-8 mx-auto mb-2 text-gray-300 dark:text-neutral-700" />
+                            <RiImageLine className="w-8 h-8 mx-auto mb-2 text-gray-300 dark:text-neutral-700" />
                             <p className="text-xs font-medium">No photos or media yet</p>
                             <p className="text-[11px] text-gray-400 mt-0.5">Photos uploaded in chat are saved here.</p>
                         </div>
@@ -279,7 +279,7 @@ export default function ChatVaultDrawer({
                                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
                                     />
                                     <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                                        <Download className="w-4 h-4 text-white" />
+                                        <RiDownloadLine className="w-4 h-4 text-white" />
                                     </div>
                                 </div>
                             ))}
@@ -307,7 +307,7 @@ export default function ChatVaultDrawer({
                                 <h4 className="text-sm font-semibold text-gray-900 dark:text-white flex items-center justify-center gap-1.5">
                                     <span>{colleague.name}</span>
                                     {['HRAdmin', 'SysAdmin', 'SuperAdmin'].includes(colleague.role) && (
-                                        <Shield className="w-3.5 h-3.5 text-[#0066cc]" />
+                                        <RiShieldLine className="w-3.5 h-3.5 text-[#0066cc]" />
                                     )}
                                 </h4>
                                 <p className="text-xs text-gray-600 dark:text-gray-300 mt-0.5">
@@ -320,7 +320,7 @@ export default function ChatVaultDrawer({
 
                             <div className="space-y-2 text-xs">
                                 <div className="p-2.5 rounded-xl border border-gray-100 dark:border-neutral-800 flex items-center gap-3">
-                                    <Phone className="w-4 h-4 text-gray-400 shrink-0" />
+                                    <RiPhoneLine className="w-4 h-4 text-gray-400 shrink-0" />
                                     <div className="min-w-0">
                                         <span className="text-[10px] text-gray-400 block">Phone</span>
                                         <span className="font-medium text-gray-800 dark:text-gray-200 truncate">
@@ -330,7 +330,7 @@ export default function ChatVaultDrawer({
                                 </div>
 
                                 <div className="p-2.5 rounded-xl border border-gray-100 dark:border-neutral-800 flex items-center gap-3">
-                                    <Shield className="w-4 h-4 text-gray-400 shrink-0" />
+                                    <RiShieldLine className="w-4 h-4 text-gray-400 shrink-0" />
                                     <div className="min-w-0">
                                         <span className="text-[10px] text-gray-400 block">Role Assignment</span>
                                         <span className="font-medium text-gray-800 dark:text-gray-200">
@@ -350,7 +350,7 @@ export default function ChatVaultDrawer({
                         /* Workspace Department Staff List with 1-to-1 Chat Buttons */
                         filteredMembers.length === 0 ? (
                             <div className="py-12 text-center text-gray-400 dark:text-gray-500">
-                                <Users className="w-8 h-8 mx-auto mb-2 text-gray-300 dark:text-neutral-700" />
+                                <RiGroupLine className="w-8 h-8 mx-auto mb-2 text-gray-300 dark:text-neutral-700" />
                                 <p className="text-xs font-medium">No staff members match search</p>
                             </div>
                         ) : (
@@ -384,7 +384,7 @@ export default function ChatVaultDrawer({
                                                             </span>
                                                         )}
                                                         {['HRAdmin', 'SysAdmin', 'SuperAdmin'].includes(member.role) && (
-                                                            <Shield className="w-3 h-3 text-[#0066cc] shrink-0" />
+                                                            <RiShieldLine className="w-3 h-3 text-[#0066cc] shrink-0" />
                                                         )}
                                                     </p>
                                                     <p className="text-[10px] text-gray-500 dark:text-gray-400 truncate">
@@ -400,7 +400,7 @@ export default function ChatVaultDrawer({
                                                     variant="ghost"
                                                     size="xs"
                                                     iconOnly
-                                                    leadingIcon={MessageSquare}
+                                                    leadingIcon={RiMessage3Line}
                                                     aria-label={`Start 1-to-1 chat with ${member.name}`}
                                                     onClick={() => onSelectColleague(member)}
                                                     className="shrink-0"

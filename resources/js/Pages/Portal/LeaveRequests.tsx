@@ -21,26 +21,26 @@ import {
     ModalHeader,
 } from '@/Components/boardui/components/base/modal/modal';
 import {
-    CheckCircle2,
-    XCircle,
-    Clock,
-    CalendarCheck,
-    Calendar,
-    Users,
-    Shield,
-    Phone,
-    FileText,
-    Paperclip,
-    AlertCircle,
-    UserCheck,
-    Building2,
-    Check,
-    X,
-    ExternalLink,
-    Copy,
-    ChevronRight,
-    Printer,
-} from 'lucide-react';
+    RiCheckboxCircleLine,
+    RiCloseCircleLine,
+    RiTimeLine,
+    RiCalendarCheckLine,
+    RiCalendarLine,
+    RiGroupLine,
+    RiShieldLine,
+    RiPhoneLine,
+    RiFileTextLine,
+    RiAttachment2,
+    RiErrorWarningLine,
+    RiUserFollowLine,
+    RiBuilding2Line,
+    RiCheckLine,
+    RiCloseLine,
+    RiExternalLinkLine,
+    RiFileCopyLine,
+    RiArrowRightSLine,
+    RiPrinterLine,
+} from '@remixicon/react';
 import { toast } from '@/Components/board/toast';
 import { formatEthPhone } from '@/lib/utils';
 
@@ -352,11 +352,11 @@ export default function LeaveRequests({
                         <div className="space-y-1">
                             <div className="flex items-center gap-2">
                                 <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#0066cc]/10 text-[#0066cc] dark:text-[#2997ff] border border-[#0066cc]/20">
-                                    <Shield className="w-3 h-3" />
+                                    <RiShieldLine className="w-3 h-3" />
                                     <span>Managerial Authority: {managerInfo.level}</span>
                                 </span>
                                 <span className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
-                                    <Building2 className="w-3 h-3" />
+                                    <RiBuilding2Line className="w-3 h-3" />
                                     <span>{managerInfo.department}</span>
                                 </span>
                             </div>
@@ -407,7 +407,7 @@ export default function LeaveRequests({
                             id="pending"
                             className="px-4 py-2 text-xs font-semibold flex items-center gap-2 rounded-lg cursor-pointer"
                         >
-                            <Clock className="w-3.5 h-3.5 text-primary" />
+                            <RiTimeLine className="w-3.5 h-3.5 text-primary" />
                             <span>Pending Review</span>
                             {pendingRequests.total > 0 && (
                                 <span className="ml-1 px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-[#0066cc] text-white">
@@ -419,7 +419,7 @@ export default function LeaveRequests({
                             id="history"
                             className="px-4 py-2 text-xs font-semibold flex items-center gap-2 rounded-lg cursor-pointer"
                         >
-                            <CalendarCheck className="w-3.5 h-3.5 text-primary" />
+                            <RiCalendarCheckLine className="w-3.5 h-3.5 text-primary" />
                             <span>Decision History</span>
                             <span className="ml-1 px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-primary/10 text-primary">
                                 {recentReviews.length}
@@ -428,7 +428,7 @@ export default function LeaveRequests({
                     </SegmentedControl>
 
                     <div className="text-xs text-muted-foreground flex items-center gap-1.5">
-                        <UserCheck className="w-3.5 h-3.5 text-primary" />
+                        <RiUserFollowLine className="w-3.5 h-3.5 text-primary" />
                         <span>
                             Reviewing as: <strong className="text-foreground">{managerInfo.name}</strong> ({managerInfo.position})
                         </span>
@@ -517,7 +517,7 @@ export default function LeaveRequests({
                                                 {/* Column 1: Dates & Duration */}
                                                 <div className="bg-muted/30 dark:bg-muted/10 p-3.5 rounded-xl border border-border/50 space-y-2">
                                                     <div className="font-semibold text-foreground flex items-center gap-1.5">
-                                                        <Calendar className="w-3.5 h-3.5 text-primary" />
+                                                        <RiCalendarLine className="w-3.5 h-3.5 text-primary" />
                                                         <span>Absence Schedule</span>
                                                     </div>
                                                     <div className="space-y-1">
@@ -553,7 +553,7 @@ export default function LeaveRequests({
                                                 {/* Column 2: Relief Coverage & Contact */}
                                                 <div className="bg-muted/30 dark:bg-muted/10 p-3.5 rounded-xl border border-border/50 space-y-2">
                                                     <div className="font-semibold text-foreground flex items-center gap-1.5">
-                                                        <Users className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                                                        <RiGroupLine className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                                                         <span>Relief Handover & Contact</span>
                                                     </div>
                                                     <div className="space-y-1">
@@ -571,7 +571,7 @@ export default function LeaveRequests({
                                                             </div>
                                                         )}
                                                         <div className="text-muted-foreground flex items-center gap-1 pt-0.5">
-                                                            <Phone className="w-3 h-3 text-muted-foreground shrink-0" />
+                                                            <RiPhoneLine className="w-3 h-3 text-muted-foreground shrink-0" />
                                                             <span>
                                                                 Emergency:{' '}
                                                                 <strong className="text-foreground">
@@ -585,7 +585,7 @@ export default function LeaveRequests({
                                                 {/* Column 3: Statutory Entitlement / Balance */}
                                                 <div className="bg-muted/30 dark:bg-muted/10 p-3.5 rounded-xl border border-border/50 space-y-2">
                                                     <div className="font-semibold text-foreground flex items-center gap-1.5">
-                                                        <Shield className="w-3.5 h-3.5 text-amber-500" />
+                                                        <RiShieldLine className="w-3.5 h-3.5 text-amber-500" />
                                                         <span>Annual Leave Balance</span>
                                                     </div>
                                                     <div className="space-y-1">
@@ -604,11 +604,11 @@ export default function LeaveRequests({
                                                         <div className="pt-1 text-[11px]">
                                                             {(req.employee.available_annual_days ?? 16) >= req.requested_days ? (
                                                                 <span className="text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1">
-                                                                    <Check className="w-3 h-3" /> Sufficient annual balance available
+                                                                    <RiCheckLine className="w-3 h-3" /> Sufficient annual balance available
                                                                 </span>
                                                             ) : (
                                                                 <span className="text-amber-600 dark:text-amber-400 font-semibold flex items-center gap-1">
-                                                                    <AlertCircle className="w-3 h-3" /> Exceeds current balance by{' '}
+                                                                    <RiErrorWarningLine className="w-3 h-3" /> Exceeds current balance by{' '}
                                                                     {round(req.requested_days - (req.employee.available_annual_days ?? 16), 1)} days
                                                                 </span>
                                                             )}
@@ -620,7 +620,7 @@ export default function LeaveRequests({
                                             {/* Reason & Handover Notes */}
                                             <div className="bg-card p-3 rounded-xl border border-border/70 space-y-1">
                                                 <div className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1">
-                                                    <FileText className="w-3 h-3" />
+                                                    <RiFileTextLine className="w-3 h-3" />
                                                     <span>Reason for Absence & Operational Handover Notes:</span>
                                                 </div>
                                                 <p className="text-xs text-foreground whitespace-pre-wrap leading-relaxed">
@@ -634,9 +634,9 @@ export default function LeaveRequests({
                                                             rel="noopener noreferrer"
                                                             className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline"
                                                         >
-                                                            <Paperclip className="w-3.5 h-3.5" />
+                                                            <RiAttachment2 className="w-3.5 h-3.5" />
                                                             <span>View Attached Supporting Document</span>
-                                                            <ExternalLink className="w-3 h-3" />
+                                                            <RiExternalLinkLine className="w-3 h-3" />
                                                         </a>
                                                     </div>
                                                 )}
@@ -653,7 +653,7 @@ export default function LeaveRequests({
                                                     onClick={() => openRejectModal(req)}
                                                     className="text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 border-red-200 dark:border-red-900/50"
                                                 >
-                                                    <X className="w-3.5 h-3.5 mr-1" />
+                                                    <RiCloseLine className="w-3.5 h-3.5 mr-1" />
                                                     <span>Reject Application</span>
                                                 </BoardUIButton>
 
@@ -663,7 +663,7 @@ export default function LeaveRequests({
                                                     onClick={() => openApproveModal(req)}
                                                     className="bg-[#0066cc] hover:bg-[#0071e3] text-white shadow-xs"
                                                 >
-                                                    <Check className="w-3.5 h-3.5 mr-1" />
+                                                    <RiCheckLine className="w-3.5 h-3.5 mr-1" />
                                                     <span>Approve Leave</span>
                                                 </BoardUIButton>
                                             </div>
@@ -682,7 +682,7 @@ export default function LeaveRequests({
                             <BoardCard className="rounded-2xl border-dashed border-border/80">
                                 <BoardCardContent className="py-16 text-center space-y-2">
                                     <div className="w-12 h-12 rounded-2xl bg-muted text-muted-foreground flex items-center justify-center mx-auto">
-                                        <CalendarCheck className="w-6 h-6" />
+                                        <RiCalendarCheckLine className="w-6 h-6" />
                                     </div>
                                     <h3 className="text-base font-bold text-foreground">No Decision History</h3>
                                     <p className="text-xs text-muted-foreground max-w-sm mx-auto">
@@ -769,7 +769,7 @@ export default function LeaveRequests({
 
                                             <div className="flex items-center gap-1 text-[11px] font-semibold text-primary group-hover:text-primary transition-colors pl-1">
                                                 <span>View Record</span>
-                                                <ChevronRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+                                                <RiArrowRightSLine className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
                                             </div>
                                         </div>
                                     </div>
@@ -793,7 +793,7 @@ export default function LeaveRequests({
                             under statutory regulations.
                         </>
                     }
-                    icon={CheckCircle2}
+                    icon={RiCheckboxCircleLine}
                 />
 
                 <ModalBody>
@@ -904,7 +904,7 @@ export default function LeaveRequests({
                             . This reason will be shared with the employee and recorded in the audit trail.
                         </>
                     }
-                    icon={XCircle}
+                    icon={RiCloseCircleLine}
                     tone="danger"
                 />
 
@@ -961,7 +961,7 @@ export default function LeaveRequests({
                 <ModalHeader
                     title="Leave Application & Review Record"
                     description="Official statutory audit record for managerial decision rendered under Ethiopian Labour Proclamation No. 1156/2019."
-                    icon={FileText}
+                    icon={RiFileTextLine}
                 >
                     <div className="mt-2 flex items-center gap-2 flex-wrap">
                         {selectedDetailRequest && getStatusBadge(selectedDetailRequest.status)}
@@ -1016,7 +1016,7 @@ export default function LeaveRequests({
                                 {/* Gregorian & Ethiopian Schedule */}
                                 <div className="p-3.5 rounded-xl border border-border/60 bg-card space-y-2">
                                     <div className="font-semibold text-foreground flex items-center gap-1.5 text-xs">
-                                        <Calendar className="w-3.5 h-3.5 text-[#0066cc] dark:text-[#2997ff]" />
+                                        <RiCalendarLine className="w-3.5 h-3.5 text-[#0066cc] dark:text-[#2997ff]" />
                                         <span>Absence Period</span>
                                     </div>
                                     <div className="space-y-1 text-xs">
@@ -1046,7 +1046,7 @@ export default function LeaveRequests({
                                 {/* Relief Handover & Emergency Contact */}
                                 <div className="p-3.5 rounded-xl border border-border/60 bg-card space-y-2">
                                     <div className="font-semibold text-foreground flex items-center gap-1.5 text-xs">
-                                        <Users className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                                        <RiGroupLine className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                                         <span>Relief Handover &amp; Contact</span>
                                     </div>
                                     <div className="space-y-1 text-xs">
@@ -1065,7 +1065,7 @@ export default function LeaveRequests({
                                                     href={`tel:${selectedDetailRequest.contact_phone}`}
                                                     className="font-mono font-semibold text-[#0066cc] dark:text-[#2997ff] hover:underline flex items-center gap-1"
                                                 >
-                                                    <Phone className="w-3 h-3" />
+                                                    <RiPhoneLine className="w-3 h-3" />
                                                     <span>
                                                         {formatEthPhone(selectedDetailRequest.contact_phone) || selectedDetailRequest.contact_phone}
                                                     </span>
@@ -1081,7 +1081,7 @@ export default function LeaveRequests({
                             {/* 3. Operational Reason & Handover Notes */}
                             <div className="p-3.5 rounded-xl border border-border/60 bg-card space-y-1.5">
                                 <div className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
-                                    <FileText className="w-3.5 h-3.5" />
+                                    <RiFileTextLine className="w-3.5 h-3.5" />
                                     <span>Absence Reason &amp; Operational Handover Notes</span>
                                 </div>
                                 <p className="text-xs text-foreground whitespace-pre-wrap leading-relaxed bg-muted/30 p-2.5 rounded-lg border border-border/40">
@@ -1096,9 +1096,9 @@ export default function LeaveRequests({
                                             rel="noopener noreferrer"
                                             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary/10 text-primary hover:bg-primary/20 text-xs font-semibold transition-colors"
                                         >
-                                            <Paperclip className="w-3.5 h-3.5" />
+                                            <RiAttachment2 className="w-3.5 h-3.5" />
                                             <span>View / Download Supporting Attachment</span>
-                                            <ExternalLink className="w-3 h-3 ml-1" />
+                                            <RiExternalLinkLine className="w-3 h-3 ml-1" />
                                         </a>
                                     </div>
                                 )}
@@ -1118,19 +1118,19 @@ export default function LeaveRequests({
                                     <div className="flex items-center gap-2 font-bold text-sm">
                                         {selectedDetailRequest.status === 'Approved' && (
                                             <>
-                                                <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                                                <RiCheckboxCircleLine className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                                                 <span>Decision: Approved</span>
                                             </>
                                         )}
                                         {selectedDetailRequest.status === 'Rejected' && (
                                             <>
-                                                <XCircle className="w-4 h-4 text-red-600 dark:text-red-400" />
+                                                <RiCloseCircleLine className="w-4 h-4 text-red-600 dark:text-red-400" />
                                                 <span>Decision: Rejected</span>
                                             </>
                                         )}
                                         {selectedDetailRequest.status === 'Cancelled' && (
                                             <>
-                                                <AlertCircle className="w-4 h-4 text-muted-foreground" />
+                                                <RiErrorWarningLine className="w-4 h-4 text-muted-foreground" />
                                                 <span>Application Cancelled by Staff</span>
                                             </>
                                         )}
@@ -1182,7 +1182,7 @@ export default function LeaveRequests({
                         <BoardUIButton
                             variant="secondary"
                             size="small"
-                            leadingIcon={Copy}
+                            leadingIcon={RiFileCopyLine}
                             onClick={handleCopySummary}
                             className="text-xs"
                         >
@@ -1192,7 +1192,7 @@ export default function LeaveRequests({
                         <BoardUIButton
                             variant="secondary"
                             size="small"
-                            leadingIcon={Printer}
+                            leadingIcon={RiPrinterLine}
                             onClick={() => window.print()}
                             className="text-xs"
                         >

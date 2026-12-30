@@ -21,25 +21,25 @@ import { SegmentedControl, SegmentedControlItem } from '@/Components/boardui/com
 import { DatePicker } from '@/Components/boardui/components/base/date-picker/date-picker';
 import { toast } from '@/Components/board/toast';
 import {
-    ArrowLeft,
-    CalendarClock,
-    Compass,
-    FileText,
-    Megaphone,
-    Pin,
-    Send,
-    Shield,
-    Upload,
-    X,
-    AlertTriangle,
-    Bell,
-    Users,
-    Building2,
-    MapPin,
-    Smartphone,
-    Smile,
-    Calendar,
-} from 'lucide-react';
+    RiArrowLeftLine,
+    RiCalendarScheduleLine,
+    RiCompass3Line,
+    RiFileTextLine,
+    RiMegaphoneLine,
+    RiPushpinLine,
+    RiSendPlaneLine,
+    RiShieldLine,
+    RiUpload2Line,
+    RiCloseLine,
+    RiAlertLine,
+    RiNotification3Line,
+    RiGroupLine,
+    RiBuilding2Line,
+    RiMapPinLine,
+    RiSmartphoneLine,
+    RiEmotionHappyLine,
+    RiCalendarLine,
+} from '@remixicon/react';
 
 interface Props {
     departments: { id: number; name: string }[];
@@ -305,7 +305,7 @@ export default function AnnouncementsCreate({
                     type="button"
                     variant="ghost"
                     size="small"
-                    leadingIcon={ArrowLeft}
+                    leadingIcon={RiArrowLeftLine}
                     onClick={() => router.visit(route('announcements.index'))}
                     data-tour="create-back-btn"
                     className="-ml-2 text-muted-foreground hover:text-foreground"
@@ -317,7 +317,7 @@ export default function AnnouncementsCreate({
                     type="button"
                     variant="secondary"
                     size="small"
-                    leadingIcon={Compass}
+                    leadingIcon={RiCompass3Line}
                     onClick={() => setIsTourOpen(true)}
                     data-tour="create-tour-btn"
                 >
@@ -427,7 +427,7 @@ export default function AnnouncementsCreate({
                                     {data.attachment ? (
                                         <div className="p-3 rounded-xl border border-primary/20 bg-primary/5 flex items-center justify-between gap-3">
                                             <div className="flex items-center gap-2 min-w-0">
-                                                <FileText className="w-4 h-4 text-primary shrink-0" />
+                                                <RiFileTextLine className="w-4 h-4 text-primary shrink-0" />
                                                 <span className="text-xs font-medium text-foreground truncate">
                                                     {data.attachment.name}
                                                 </span>
@@ -440,14 +440,14 @@ export default function AnnouncementsCreate({
                                                 variant="ghost"
                                                 size="xs"
                                                 iconOnly
-                                                leadingIcon={X}
+                                                leadingIcon={RiCloseLine}
                                                 aria-label="Remove attachment"
                                                 onClick={() => setData('attachment', null)}
                                             />
                                         </div>
                                     ) : (
                                         <label className="border-2 border-dashed border-border/80 hover:border-primary/50 rounded-xl p-5 flex flex-col items-center justify-center gap-2 cursor-pointer transition-colors bg-muted/10 hover:bg-muted/20">
-                                            <Upload className="w-6 h-6 text-muted-foreground" />
+                                            <RiUpload2Line className="w-6 h-6 text-muted-foreground" />
                                             <span className="text-xs font-medium text-foreground">
                                                 Click or drag official PDF circular here
                                             </span>
@@ -474,7 +474,7 @@ export default function AnnouncementsCreate({
                         <BoardCard data-tour="create-audience-selector" className="rounded-2xl border border-border/80 shadow-xs bg-card">
                             <BoardCardHeader className="p-6 pb-3">
                                 <BoardCardTitle className="text-base sm:text-lg font-bold text-foreground tracking-tight flex items-center gap-2">
-                                    <Users className="w-4 h-4 text-primary" />
+                                    <RiGroupLine className="w-4 h-4 text-primary" />
                                     <span>Target Audience Segmentation</span>
                                 </BoardCardTitle>
                                 <BoardCardDescription className="text-xs sm:text-sm text-muted-foreground mt-0.5">
@@ -484,12 +484,12 @@ export default function AnnouncementsCreate({
                             <BoardCardContent className="p-6 pt-2 space-y-4">
                                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                                     {[
-                                        { id: 'all', label: 'All Staff', icon: Users },
-                                        { id: 'departments', label: 'By Department', icon: Building2 },
-                                        { id: 'work_places', label: 'By Project Site', icon: MapPin },
-                                        { id: 'roles', label: 'By Level', icon: Shield },
-                                        { id: 'contract_types', label: 'By Contract', icon: FileText },
-                                        { id: 'custom', label: 'Specific Staff', icon: Users },
+                                        { id: 'all', label: 'All Staff', icon: RiGroupLine },
+                                        { id: 'departments', label: 'By Department', icon: RiBuilding2Line },
+                                        { id: 'work_places', label: 'By Project Site', icon: RiMapPinLine },
+                                        { id: 'roles', label: 'By Level', icon: RiShieldLine },
+                                        { id: 'contract_types', label: 'By Contract', icon: RiFileTextLine },
+                                        { id: 'custom', label: 'Specific Staff', icon: RiGroupLine },
                                     ].map((t) => {
                                         const isSelected = data.target_type === t.id;
                                         return (
@@ -680,7 +680,7 @@ export default function AnnouncementsCreate({
                                 <div data-tour="create-esign-switch" className="flex items-center justify-between gap-3">
                                     <div>
                                         <p className="font-semibold text-foreground flex items-center gap-1">
-                                            <Shield className="w-3.5 h-3.5 text-primary" /> Require Acknowledgment
+                                            <RiShieldLine className="w-3.5 h-3.5 text-primary" /> Require Acknowledgment
                                         </p>
                                         <p className="text-muted-foreground text-[11px]">
                                             Employee must click E-Sign receipt confirmation.
@@ -696,7 +696,7 @@ export default function AnnouncementsCreate({
                                 <div className="flex items-center justify-between gap-3 pt-2 border-t border-border/40">
                                     <div>
                                         <p className="font-semibold text-foreground flex items-center gap-1">
-                                            <Smile className="w-3.5 h-3.5 text-primary" /> Allow Reactions
+                                            <RiEmotionHappyLine className="w-3.5 h-3.5 text-primary" /> Allow Reactions
                                         </p>
                                         <p className="text-muted-foreground text-[11px]">
                                             Employees can react with 👏 🎉 ❤️ 👍.
@@ -712,7 +712,7 @@ export default function AnnouncementsCreate({
                                 <div className="flex items-center justify-between gap-3 pt-2 border-t border-border/40">
                                     <div>
                                         <p className="font-semibold text-foreground flex items-center gap-1">
-                                            <Pin className="w-3.5 h-3.5 text-primary" /> Pin to Notice Board
+                                            <RiPushpinLine className="w-3.5 h-3.5 text-primary" /> Pin to Notice Board
                                         </p>
                                         <p className="text-muted-foreground text-[11px]">
                                             Keeps this circular hero-pinned on dashboard.
@@ -728,7 +728,7 @@ export default function AnnouncementsCreate({
                                 <div className="flex items-center justify-between gap-3 pt-2 border-t border-border/40">
                                     <div>
                                         <p className="font-semibold text-foreground flex items-center gap-1">
-                                            <Smartphone className="w-3.5 h-3.5 text-amber-500" /> Dispatch Field SMS
+                                            <RiSmartphoneLine className="w-3.5 h-3.5 text-amber-500" /> Dispatch Field SMS
                                         </p>
                                         <p className="text-muted-foreground text-[11px]">
                                             Simulate SMS memo (Log/Sandbox mode).
@@ -791,7 +791,7 @@ export default function AnnouncementsCreate({
                             variant="primary"
                             size="medium"
                             disabled={processing}
-                            leadingIcon={Send}
+                            leadingIcon={RiSendPlaneLine}
                             data-tour="create-submit-btn"
                             className="w-full"
                         >

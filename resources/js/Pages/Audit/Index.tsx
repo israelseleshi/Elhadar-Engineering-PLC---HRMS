@@ -1,6 +1,21 @@
 import { useState } from 'react';
 import { parseDate } from '@internationalized/date';
-import { CalendarIcon } from 'lucide-react';
+import {
+    RiCalendarLine,
+    RiShieldCheckLine,
+    RiSearchLine,
+    RiFilter3Line,
+    RiEyeLine,
+    RiTimeLine,
+    RiPulseLine,
+    RiGroupLine,
+    RiTerminalBoxLine,
+    RiArrowRightLine,
+    RiArrowLeftSLine,
+    RiArrowRightSLine,
+    RiFileTransferLine,
+    RiCloseLine,
+} from '@remixicon/react';
 import { Head, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { usePageTour } from '@/Components/TourProvider';
@@ -25,21 +40,6 @@ import {
     TableRow,
 } from '@/Components/boardui/components/base/table/table';
 import ExcelColumnFilter from '@/Components/ExcelColumnFilter';
-import {
-    ShieldCheck,
-    Search,
-    Filter,
-    Eye,
-    Clock,
-    Activity,
-    Users,
-    Terminal,
-    ArrowRight,
-    ChevronLeft,
-    ChevronRight,
-    FileDiff,
-    X
-} from 'lucide-react';
 
 interface AuditItem {
     id: number;
@@ -199,7 +199,7 @@ export default function Index({ auditLogs, filters, stats, distinctActions }: Pr
                             <p className="text-2xl font-bold text-foreground mt-0.5">{stats.total_events}</p>
                         </div>
                         <div className="w-10 h-11 rounded-xl bg-muted/40 text-primary flex items-center justify-center font-bold">
-                            <Activity className="w-5 h-5" />
+                            <RiPulseLine className="w-5 h-5" />
                         </div>
                     </BoardCardContent>
                 </BoardCard>
@@ -211,7 +211,7 @@ export default function Index({ auditLogs, filters, stats, distinctActions }: Pr
                             <p className="text-2xl font-bold text-foreground mt-0.5">{stats.events_today}</p>
                         </div>
                         <div className="w-10 h-11 rounded-xl bg-muted/40 text-primary flex items-center justify-center font-bold">
-                            <Clock className="w-5 h-5" />
+                            <RiTimeLine className="w-5 h-5" />
                         </div>
                     </BoardCardContent>
                 </BoardCard>
@@ -223,7 +223,7 @@ export default function Index({ auditLogs, filters, stats, distinctActions }: Pr
                             <p className="text-2xl font-bold text-foreground mt-0.5">{stats.system_modifications}</p>
                         </div>
                         <div className="w-10 h-11 rounded-xl bg-[#eff8ff] text-[#1570ef] flex items-center justify-center font-bold">
-                            <FileDiff className="w-5 h-5" />
+                            <RiFileTransferLine className="w-5 h-5" />
                         </div>
                     </BoardCardContent>
                 </BoardCard>
@@ -235,7 +235,7 @@ export default function Index({ auditLogs, filters, stats, distinctActions }: Pr
                             <p className="text-2xl font-bold text-foreground mt-0.5">{stats.unique_operators}</p>
                         </div>
                         <div className="w-10 h-11 rounded-xl bg-[#e8f3ff] text-foreground flex items-center justify-center font-bold">
-                            <Users className="w-5 h-5" />
+                            <RiGroupLine className="w-5 h-5" />
                         </div>
                     </BoardCardContent>
                 </BoardCard>
@@ -254,7 +254,7 @@ export default function Index({ auditLogs, filters, stats, distinctActions }: Pr
                                 onKeyDown={(e) => {
                                     if (e.key === 'Enter') handleFilter({ search });
                                 }}
-                                leadingIcon={Search}
+                                leadingIcon={RiSearchLine}
                                 className="text-xs"
                                 fieldClassName="h-11 rounded-xl"
                             />
@@ -436,7 +436,7 @@ export default function Index({ auditLogs, filters, stats, distinctActions }: Pr
                                                 className="h-9 text-xs font-medium gap-1.5 border-border bg-card hover:bg-muted rounded-full px-3"
                                             >
                                                 <span className="inline-flex items-center gap-1.5">
-                                                    <Eye className="w-3.5 h-3.5 text-primary" />
+                                                    <RiEyeLine className="w-3.5 h-3.5 text-primary" />
                                                     <span>Inspect</span>
                                                 </span>
                                             </Button>
@@ -482,7 +482,7 @@ export default function Index({ auditLogs, filters, stats, distinctActions }: Pr
                 <ModalHeader
                     title={
                         <span className="flex items-center gap-2">
-                            <FileDiff className="w-4 h-4 text-primary" />
+                            <RiFileTransferLine className="w-4 h-4 text-primary" />
                             Audit Event #{selectedLog?.id} State Inspector
                         </span>
                     }
@@ -535,7 +535,7 @@ export default function Index({ auditLogs, filters, stats, distinctActions }: Pr
                                                     <span className={`font-mono text-[#ff3b30] bg-[#fff5f5] px-2 py-0.5 rounded-xl line-through text-[11px] max-w-xs ${isPhotoField(key) ? '' : 'truncate'}`}>
                                                         {renderAuditValue(key, oldV, selectedLog.action, 'old')}
                                                     </span>
-                                                    <ArrowRight className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+                                                    <RiArrowRightLine className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
                                                     <span className={`font-mono text-primary bg-muted/40 px-2 py-0.5 rounded-xl font-semibold text-[11px] max-w-xs ${isPhotoField(key) ? '' : 'truncate'}`}>
                                                         {renderAuditValue(key, newV, selectedLog.action, 'new')}
                                                     </span>

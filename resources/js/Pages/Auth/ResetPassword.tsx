@@ -1,9 +1,9 @@
-﻿import { FormEventHandler } from 'react';
+import { FormEventHandler } from 'react';
 import { Head, Link, useForm } from '@inertiajs/react';
 import GuestLayout from '@/Layouts/GuestLayout';
 import { Input } from '@/Components/boardui/components/base/input/input';
 import { Button } from '@/Components/boardui/components/base/buttons/button';
-import { KeyRound } from 'lucide-react';
+import { RiKey2Line } from '@remixicon/react';
 
 export default function ResetPassword({ token, email }: { token: string; email: string }) {
     const { data, setData, post, processing, errors, reset } = useForm({ token, email, password: '', password_confirmation: '' });
@@ -18,7 +18,7 @@ export default function ResetPassword({ token, email }: { token: string; email: 
             <Head title="Reset Password" />
             <div className="mb-5">
                 <div className="flex items-center gap-2 mb-1.5">
-                    <KeyRound className="w-4 h-4 text-primary" aria-hidden />
+                    <RiKey2Line className="w-4 h-4 text-primary" aria-hidden />
                     <h2 className="text-title-3-semibold tracking-tight text-text-primary">Reset password</h2>
                 </div>
                 <p className="text-sm text-text-secondary leading-relaxed">Choose a strong new password for your account.</p>

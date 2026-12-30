@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { motion, useSpring, type Variants } from 'framer-motion';
+import { motion, useSpring, type Variants } from 'motion/react';
 import { Head, Link, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import InteractiveTour, { TourStep } from '@/Components/InteractiveTour';
@@ -28,21 +28,21 @@ import {
 } from '@/Components/boardui/components/base/table/table';
 import { toast } from '@/Components/board/toast';
 import {
-    Building2,
-    AlertTriangle,
-    CalendarClock,
-    CreditCard,
-    ArrowUpRight,
-    Eye,
-    CheckCircle2,
-    FileEdit,
-    Check,
-    X,
-    Clock,
-    Briefcase,
-    Layers,
-    Map,
-} from 'lucide-react';
+    RiBuilding2Line,
+    RiAlertLine,
+    RiCalendarScheduleLine,
+    RiBankCardLine,
+    RiArrowRightUpLine,
+    RiEyeLine,
+    RiCheckboxCircleLine,
+    RiFileEditLine,
+    RiCheckLine,
+    RiCloseLine,
+    RiTimeLine,
+    RiBriefcaseLine,
+    RiStackLine,
+    RiMap2Line,
+} from '@remixicon/react';
 import {
     BarChart,
     Bar,
@@ -712,7 +712,7 @@ export default function Dashboard({
                     <BoardCardHeader className="pb-3 flex flex-row items-center justify-between">
                         <div className="flex items-center gap-2.5">
                             <div className="w-8 h-8 rounded-full bg-foreground text-background flex items-center justify-center shrink-0">
-                                <FileEdit className="w-4 h-4 text-background" />
+                                <RiFileEditLine className="w-4 h-4 text-background" />
                             </div>
                             <div>
                                 <div className="flex items-center gap-2">
@@ -772,7 +772,7 @@ export default function Dashboard({
                                                 <Button
                                                     variant="primary"
                                                     size="small"
-                                                    leadingIcon={Check}
+                                                    leadingIcon={RiCheckLine}
                                                     className="text-xs rounded-full px-3 font-medium"
                                                     onClick={() => handleDiscrepancyReview(item.id, 'Approved')}
                                                 >
@@ -781,7 +781,7 @@ export default function Dashboard({
                                                 <Button
                                                     variant="danger"
                                                     size="small"
-                                                    leadingIcon={X}
+                                                    leadingIcon={RiCloseLine}
                                                     className="text-xs rounded-full px-3"
                                                     onClick={() => handleDiscrepancyReview(item.id, 'Rejected')}
                                                 >
@@ -1009,7 +1009,7 @@ export default function Dashboard({
                 <BoardCardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-4 border-b border-border gap-3">
                     <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded-md bg-muted text-primary flex items-center justify-center shrink-0 border border-border">
-                            <Building2 className="w-5 h-5" />
+                            <RiBuilding2Line className="w-5 h-5" />
                         </div>
                         <div>
                             <BoardCardTitle className="text-base text-foreground font-bold">
@@ -1031,7 +1031,7 @@ export default function Dashboard({
                             </span>
                         </div>
                         <Link href={route('employees.index')}>
-                            <Button variant="secondary" size="small" trailingIcon={ArrowUpRight} className="gap-1.5 text-xs font-semibold text-primary border-border">
+                            <Button variant="secondary" size="small" trailingIcon={RiArrowRightUpLine} className="gap-1.5 text-xs font-semibold text-primary border-border">
                                 Directory
                             </Button>
                         </Link>
@@ -1119,9 +1119,9 @@ export default function Dashboard({
                 title={
                     <span className="text-base font-bold text-foreground flex items-center gap-2">
                         {reviewConfirm?.status === 'Approved' ? (
-                            <CheckCircle2 className="w-5 h-5 text-primary" />
+                            <RiCheckboxCircleLine className="w-5 h-5 text-primary" />
                         ) : (
-                            <AlertTriangle className="w-5 h-5 text-destructive" />
+                            <RiAlertLine className="w-5 h-5 text-destructive" />
                         )}
                         {reviewConfirm?.status} Profile Update Request?
                     </span>

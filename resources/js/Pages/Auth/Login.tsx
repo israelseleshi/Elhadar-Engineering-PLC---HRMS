@@ -8,7 +8,12 @@ import {
 } from '@/Components/boardui/components/base/segmented-control/segmented-control';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { FormEventHandler, useState } from 'react';
-import { Lock, ArrowRight, Phone, Mail } from 'lucide-react';
+import {
+    RiLockLine,
+    RiArrowRightLine,
+    RiPhoneLine,
+    RiMailLine,
+} from '@remixicon/react';
 
 export default function Login({
     status,
@@ -116,12 +121,12 @@ export default function Login({
                 className="mb-5 grid w-full grid-cols-2"
             >
                 <SegmentedControlItem id="phone" className="gap-1.5 py-2">
-                    <Phone className="w-3.5 h-3.5 shrink-0" aria-hidden />
+                    <RiPhoneLine className="w-3.5 h-3.5 shrink-0" aria-hidden />
                     <span className="truncate">Phone</span>
                     <span className="hidden sm:inline">number</span>
                 </SegmentedControlItem>
                 <SegmentedControlItem id="email" className="gap-1.5 py-2">
-                    <Mail className="w-3.5 h-3.5 shrink-0" aria-hidden />
+                    <RiMailLine className="w-3.5 h-3.5 shrink-0" aria-hidden />
                     <span className="truncate">Email</span>
                     <span className="hidden sm:inline">address</span>
                 </SegmentedControlItem>
@@ -202,8 +207,8 @@ export default function Login({
                 <div className="pt-2">
                     <Button
                         type="submit"
-                        leadingIcon={Lock}
-                        trailingIcon={processing ? undefined : ArrowRight}
+                        leadingIcon={RiLockLine}
+                        trailingIcon={processing ? undefined : RiArrowRightLine}
                         className="w-full justify-center rounded-xl"
                         disabled={processing}
                     >

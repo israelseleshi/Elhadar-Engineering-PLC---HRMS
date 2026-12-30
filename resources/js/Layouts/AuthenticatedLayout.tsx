@@ -1,17 +1,17 @@
 import { Link, router, usePage } from '@inertiajs/react';
 import { PropsWithChildren, ReactNode, useState, useEffect } from 'react';
 import {
-    Menu,
-    X,
-    UserPlus,
-    Megaphone,
-    UserCheck,
-    CalendarCheck,
-    MessageSquare,
-    Network,
-    LogOut,
-    Trash2,
-} from 'lucide-react';
+    RiMenuLine,
+    RiCloseLine,
+    RiUserAddLine,
+    RiMegaphoneLine,
+    RiUserFollowLine,
+    RiCalendarCheckLine,
+    RiMessage3Line,
+    RiOrganizationChart,
+    RiLogoutBoxRLine,
+    RiDeleteBinLine,
+} from '@remixicon/react';
 import { Button } from '@/Components/boardui/components/base/buttons/button';
 import { ThemeToggle } from '@/Components/ThemeToggle';
 import PageTourButton from '@/Components/PageTourButton';
@@ -65,7 +65,7 @@ export default function AuthenticatedLayout({
             if (isDeletion) {
                 toast(flash.success, {
                     status: 'error',
-                    icon: Trash2,
+                    icon: RiDeleteBinLine,
                 });
             } else {
                 toast.success(flash.success);
@@ -122,7 +122,7 @@ export default function AuthenticatedLayout({
             shortName: 'Self-Service',
             href: route('portal.profile'),
             routeName: 'portal.profile',
-            icon: UserCheck,
+            icon: RiUserFollowLine,
             category: 'personal',
             description: 'Personal leave balances, salary slips & profile',
             activeBg: 'bg-sky-600',
@@ -137,7 +137,7 @@ export default function AuthenticatedLayout({
             shortName: 'Leave Request',
             href: route('portal.leave.index'),
             routeName: 'portal.leave.*',
-            icon: CalendarCheck,
+            icon: RiCalendarCheckLine,
             category: 'personal',
             description: 'Apply for annual, sick or statutory leave and track status',
             activeBg: 'bg-emerald-600',
@@ -154,7 +154,7 @@ export default function AuthenticatedLayout({
                       shortName: 'Approvals',
                       href: route('portal.leave-requests.index'),
                       routeName: 'portal.leave-requests.*',
-                      icon: CalendarCheck,
+                      icon: RiCalendarCheckLine,
                       category: 'personal' as const,
                       description: 'Review and approve/reject staff leave applications',
                       activeBg: 'bg-[#0066cc]',
@@ -172,7 +172,7 @@ export default function AuthenticatedLayout({
             shortName: 'Notice Board',
             href: route('announcements.index'),
             routeName: 'announcements.*',
-            icon: Megaphone,
+            icon: RiMegaphoneLine,
             category: 'personal',
             description: 'Company notice board, circulars & directives',
             activeBg: 'bg-amber-500',
@@ -187,7 +187,7 @@ export default function AuthenticatedLayout({
             shortName: 'Team Chat',
             href: route('chat.index'),
             routeName: 'chat.*',
-            icon: MessageSquare,
+            icon: RiMessage3Line,
             category: 'personal',
             description: 'Intra-department workspace, secure file sharing & vault',
             activeBg: 'bg-[#0066cc]',
@@ -202,7 +202,7 @@ export default function AuthenticatedLayout({
             shortName: 'Org Structure',
             href: route('organization.structure'),
             routeName: 'organization.structure',
-            icon: Network,
+            icon: RiOrganizationChart,
             category: 'personal',
             description: 'Enterprise organogram & operational reporting hierarchy',
             activeBg: 'bg-[#0066cc]',
@@ -242,7 +242,7 @@ export default function AuthenticatedLayout({
                                 variant="ghost"
                                 size="medium"
                                 iconOnly
-                                leadingIcon={Menu}
+                                leadingIcon={RiMenuLine}
                                 onClick={toggleSidebar}
                                 aria-label="Toggle navigation menu"
                                 title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
@@ -266,7 +266,7 @@ export default function AuthenticatedLayout({
                             {!isEmployee ? (
                                 <Button
                                     size="small"
-                                    leadingIcon={UserPlus}
+                                    leadingIcon={RiUserAddLine}
                                     onClick={() => router.visit(route('employees.create'))}
                                     className="hidden rounded-full md:inline-flex"
                                 >
@@ -280,7 +280,7 @@ export default function AuthenticatedLayout({
                                     <Button
                                         variant="secondary"
                                         size="small"
-                                        leadingIcon={LogOut}
+                                        leadingIcon={RiLogoutBoxRLine}
                                         onClick={() => router.post(route('logout'))}
                                         className="rounded-full"
                                     >
@@ -320,7 +320,7 @@ export default function AuthenticatedLayout({
                                         variant="ghost"
                                         size="small"
                                         iconOnly
-                                        leadingIcon={X}
+                                        leadingIcon={RiCloseLine}
                                         onClick={() => setSidebarOpen(false)}
                                         aria-label="Close navigation menu"
                                         className="rounded-lg"
@@ -389,7 +389,7 @@ export default function AuthenticatedLayout({
                                     <Button
                                         variant="ghost"
                                         size="small"
-                                        leadingIcon={LogOut}
+                                        leadingIcon={RiLogoutBoxRLine}
                                         onClick={() => router.post(route('logout'))}
                                         className="w-full rounded-xl text-destructive"
                                     >

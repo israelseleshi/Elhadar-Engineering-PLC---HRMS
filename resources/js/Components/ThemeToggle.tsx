@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTheme } from 'next-themes';
-import { Moon, Sun } from 'lucide-react';
+import { RiMoonLine, RiSunLine } from '@remixicon/react';
 import { Button } from '@/Components/boardui/components/base/buttons/button';
 import { cx } from '@/Components/boardui/utils/cx';
 
@@ -51,7 +51,7 @@ export function ThemeToggle({ className, appearance = 'light' }: ThemeToggleProp
             variant="ghost"
             size="medium"
             iconOnly
-            leadingIcon={currentTheme === 'dark' ? Sun : Moon}
+            leadingIcon={currentTheme === 'dark' ? RiSunLine : RiMoonLine}
             onClick={() => setTheme(currentTheme === 'dark' ? 'light' : 'dark')}
             aria-label={nextLabel}
             title={nextLabel}

@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { ChevronRight, LogOut } from 'lucide-react';
+import { RiArrowRightSLine, RiLogoutBoxRLine } from '@remixicon/react';
 import ApplicationLogo from '@/Components/ApplicationLogo';
 import EmployeeAvatar from '@/Components/EmployeeAvatar';
 import { NavCategoryConfig, NavItemConfig } from './navConfig';
@@ -104,7 +104,7 @@ export default function SystemSettingsSidebar({
                                                         : item.squircleColor.bg
                                                 }`}
                                             >
-                                                <Icon className="w-4 h-4 text-white" strokeWidth={2.2} />
+                                                <Icon className="w-4 h-4 text-white" />
                                                 {sidebarCollapsed && typeof item.badge === 'number' && item.badge > 0 && (
                                                     <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-[#0066cc] ring-2 ring-background" />
                                                 )}
@@ -127,7 +127,7 @@ export default function SystemSettingsSidebar({
                                                                 {item.badge}
                                                             </span>
                                                         )}
-                                                        <ChevronRight
+                                                        <RiArrowRightSLine
                                                             className={`w-3.5 h-3.5 shrink-0 transition-transform group-hover:translate-x-0.5 ${
                                                                 active
                                                                     ? '!text-white'
@@ -165,7 +165,7 @@ export default function SystemSettingsSidebar({
                         title="Sign Out"
                         className="p-1.5 text-muted-foreground hover:text-destructive rounded-lg hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
                     >
-                        <LogOut className="w-4 h-4" />
+                        <RiLogoutBoxRLine className="w-4 h-4" />
                     </Link>
                 </div>
             </div>

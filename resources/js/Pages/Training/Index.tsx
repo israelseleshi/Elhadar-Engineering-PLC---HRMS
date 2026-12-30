@@ -19,11 +19,11 @@ import {
 } from '@/Components/boardui/components/base/table/table';
 import ExcelColumnFilter from '@/Components/ExcelColumnFilter';
 import {
-    Star,
-    Search,
-    Eye,
-    Plus,
-} from 'lucide-react';
+    RiStarLine,
+    RiSearchLine,
+    RiEyeLine,
+    RiAddLine,
+} from '@remixicon/react';
 
 interface TrainingItem {
     id: number;
@@ -152,7 +152,7 @@ export default function Index({ records, filters, stats, employees, institutions
                                     onKeyDown={(e) => {
                                         if (e.key === 'Enter') handleFilter({ search });
                                     }}
-                                    leadingIcon={Search}
+                                    leadingIcon={RiSearchLine}
                                     className="text-xs"
                                 />
                             </div>
@@ -183,7 +183,7 @@ export default function Index({ records, filters, stats, employees, institutions
                             <Button
                                 data-tour="training-log-btn"
                                 onClick={() => setShowModal(true)}
-                                leadingIcon={Plus}
+                                leadingIcon={RiAddLine}
                                 className="text-xs font-bold uppercase shrink-0"
                             >
                                 Log Training Record
@@ -311,7 +311,7 @@ export default function Index({ records, filters, stats, employees, institutions
                                 </TableCell>
                                 <TableCell className="text-center">
                                     <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-xl bg-primary/10 text-primary border border-primary/25 font-semibold text-xs">
-                                        <Star className="w-3 h-3 fill-primary" />
+                                        <RiStarLine className="w-3 h-3 fill-primary" />
                                         {record.performance_impact_score} / 5
                                     </span>
                                 </TableCell>
@@ -323,7 +323,7 @@ export default function Index({ records, filters, stats, employees, institutions
                                         href={route('employees.show', record.employee.id)}
                                         variant="secondary"
                                         size="small"
-                                        leadingIcon={Eye}
+                                        leadingIcon={RiEyeLine}
                                         className="text-xs"
                                     >
                                         Profile
@@ -361,7 +361,7 @@ export default function Index({ records, filters, stats, employees, institutions
                                             </p>
                                         </div>
                                         <span className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-input bg-background text-foreground px-2 py-0.5 text-[11px] font-bold text-primary">
-                                            <Star className="h-3 w-3 fill-primary" />
+                                            <RiStarLine className="h-3 w-3 fill-primary" />
                                             {record.performance_impact_score}/5
                                         </span>
                                     </div>
@@ -385,7 +385,7 @@ export default function Index({ records, filters, stats, employees, institutions
                                         href={route('employees.show', record.employee.id)}
                                         variant="secondary"
                                         size="small"
-                                        leadingIcon={Eye}
+                                        leadingIcon={RiEyeLine}
                                         className="mt-3 w-full text-xs"
                                     >
                                         View Profile
@@ -428,7 +428,7 @@ export default function Index({ records, filters, stats, employees, institutions
                 <ModalHeader
                     title={
                         <span className="flex items-center gap-2">
-                            <Plus className="w-4 h-4 text-primary" />
+                            <RiAddLine className="w-4 h-4 text-primary" />
                             Log Certified Training Record
                         </span>
                     }

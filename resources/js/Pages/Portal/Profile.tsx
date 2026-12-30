@@ -46,36 +46,36 @@ import {
     TableRow,
 } from '@/Components/boardui/components/base/table/table';
 import {
-    CreditCard,
-    Building2,
-    MapPin,
-    Phone,
-    ShieldCheck,
-    AlertCircle,
-    FileText,
-    HeartHandshake,
-    Landmark,
-    Award,
-    CheckCircle2,
-    Camera,
-    Trash2,
-    Send,
-    ShieldAlert,
-    Copy,
-    Check,
-    Briefcase,
-    GraduationCap,
-    TrendingUp,
-    Receipt,
-    Clock,
-    History,
-    Calendar,
-    CalendarCheck,
-    CalendarDays,
-    Paperclip,
-    XCircle,
-    Compass,
-} from 'lucide-react';
+    RiBankCardLine,
+    RiBuilding2Line,
+    RiMapPinLine,
+    RiPhoneLine,
+    RiShieldCheckLine,
+    RiErrorWarningLine,
+    RiFileTextLine,
+    RiHandHeartLine,
+    RiBankLine,
+    RiAwardLine,
+    RiCheckboxCircleLine,
+    RiCameraLine,
+    RiDeleteBinLine,
+    RiSendPlaneLine,
+    RiShieldFlashLine,
+    RiFileCopyLine,
+    RiCheckLine,
+    RiBriefcaseLine,
+    RiGraduationCapLine,
+    RiLineChartLine,
+    RiReceiptLine,
+    RiTimeLine,
+    RiHistoryLine,
+    RiCalendarLine,
+    RiCalendarCheckLine,
+    RiCalendar2Line,
+    RiAttachment2,
+    RiCloseCircleLine,
+    RiCompass3Line,
+} from '@remixicon/react';
 import { gcToEc } from '@/lib/ethiopianDate';
 
 interface Colleague {
@@ -569,7 +569,7 @@ export default function Profile({
                 <div className="max-w-2xl mx-auto py-12 px-4">
                     <BoardCard className="border-border bg-card shadow-xs p-8 text-center rounded-2xl">
                         <div className="w-14 h-14 rounded-full bg-muted flex items-center justify-center mx-auto mb-4 text-muted-foreground">
-                            <AlertCircle className="w-7 h-7" />
+                            <RiErrorWarningLine className="w-7 h-7" />
                         </div>
                         <h3 className="text-xl font-bold text-foreground">No Linked Employee Record Found</h3>
                         <p className="text-sm text-muted-foreground mt-2 max-w-md mx-auto">
@@ -664,7 +664,7 @@ export default function Profile({
                         type="button"
                         variant="ghost"
                         size="small"
-                        leadingIcon={Compass}
+                        leadingIcon={RiCompass3Line}
                         onClick={() => setIsTourOpen(true)}
                         title="Start the guided self-service tour"
                         className="rounded-full text-primary"
@@ -675,7 +675,7 @@ export default function Profile({
                         type="button"
                         variant="primary"
                         size="small"
-                        leadingIcon={CalendarCheck}
+                        leadingIcon={RiCalendarCheckLine}
                         onClick={() => router.visit(route('portal.leave.index'))}
                         className="rounded-full"
                     >
@@ -685,7 +685,7 @@ export default function Profile({
                         type="button"
                         variant="secondary"
                         size="small"
-                        leadingIcon={ShieldAlert}
+                        leadingIcon={RiShieldFlashLine}
                         onClick={() => setShowModal(true)}
                         className="rounded-full"
                     >
@@ -723,7 +723,7 @@ export default function Profile({
                                     title="Upload portrait photo"
                                     className="absolute inset-0 h-full w-full rounded-full bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center text-white hover:bg-black/65 no-print"
                                 >
-                                    <Camera className="w-5 h-5" />
+                                    <RiCameraLine className="w-5 h-5" />
                                     <span className="text-xs font-semibold mt-1">{isUploadingPhoto ? 'Uploading...' : 'Change'}</span>
                                 </BoardUIButton>
                                 {employee.profile_photo_url && (
@@ -732,7 +732,7 @@ export default function Profile({
                                         variant="secondary"
                                         size="xs"
                                         iconOnly
-                                        leadingIcon={Trash2}
+                                        leadingIcon={RiDeleteBinLine}
                                         onClick={handleDeletePhoto}
                                         aria-label="Remove portrait photo"
                                         title="Remove portrait photo"
@@ -757,7 +757,7 @@ export default function Profile({
                                     type="button"
                                     variant="secondary"
                                     size="xs"
-                                    trailingIcon={copiedKey === 'File No' ? Check : Copy}
+                                    trailingIcon={copiedKey === 'File No' ? RiCheckLine : RiFileCopyLine}
                                     onClick={() => copyToClipboard(employee.file_no, 'File No')}
                                     title="Click to copy File No"
                                     className="font-mono text-sm font-semibold text-primary bg-primary/10 border-primary/20"
@@ -777,7 +777,7 @@ export default function Profile({
                             <div className="w-full pt-4 border-t border-border/70 space-y-3 text-sm text-left">
                                 <div className="flex items-center justify-between">
                                     <span className="text-muted-foreground flex items-center gap-2">
-                                        <Building2 className="w-4 h-4 text-muted-foreground shrink-0" /> Department
+                                        <RiBuilding2Line className="w-4 h-4 text-muted-foreground shrink-0" /> Department
                                     </span>
                                     <span className="font-semibold text-foreground truncate max-w-[190px] text-right">
                                         {employee.department?.name || 'General Operations'}
@@ -786,7 +786,7 @@ export default function Profile({
 
                                 <div className="flex items-center justify-between">
                                     <span className="text-muted-foreground flex items-center gap-2">
-                                        <Briefcase className="w-4 h-4 text-muted-foreground shrink-0" /> Position
+                                        <RiBriefcaseLine className="w-4 h-4 text-muted-foreground shrink-0" /> Position
                                     </span>
                                     <span className="font-semibold text-foreground truncate max-w-[190px] text-right">
                                         {employee.position}
@@ -795,7 +795,7 @@ export default function Profile({
 
                                 <div className="flex items-center justify-between">
                                     <span className="text-muted-foreground flex items-center gap-2">
-                                        <MapPin className="w-4 h-4 text-muted-foreground shrink-0" /> Workplace
+                                        <RiMapPinLine className="w-4 h-4 text-muted-foreground shrink-0" /> Workplace
                                     </span>
                                     <span className="inline-flex items-center gap-1.5 font-semibold text-foreground">
                                         <span className={`w-2 h-2 rounded-full ${
@@ -823,7 +823,7 @@ export default function Profile({
                         {employee.phone ? (
                             <div className="flex items-center justify-between">
                                 <span className="text-muted-foreground flex items-center gap-2 text-sm">
-                                    <Phone className="w-4 h-4 text-muted-foreground" /> Phone
+                                    <RiPhoneLine className="w-4 h-4 text-muted-foreground" /> Phone
                                 </span>
                                 <div className="flex items-center gap-2">
                                     <a href={`tel:${employee.phone}`} className="font-mono text-primary font-semibold hover:underline text-sm">
@@ -831,7 +831,7 @@ export default function Profile({
                                     </a>
                                     <BoardUIIconButton
                                         size="small"
-                                        icon={copiedKey === 'Phone' ? Check : Copy}
+                                        icon={copiedKey === 'Phone' ? RiCheckLine : RiFileCopyLine}
                                         aria-label="Copy phone"
                                         onClick={() => copyToClipboard(employee.phone || '', 'Phone')}
                                         className="h-7 w-7 rounded-lg text-muted-foreground hover:text-foreground"
@@ -840,7 +840,7 @@ export default function Profile({
                             </div>
                         ) : (
                             <div className="flex items-center justify-between text-muted-foreground text-sm">
-                                <span className="flex items-center gap-2"><Phone className="w-4 h-4" /> Phone</span>
+                                <span className="flex items-center gap-2"><RiPhoneLine className="w-4 h-4" /> Phone</span>
                                 <span>No phone on file</span>
                             </div>
                         )}
@@ -848,7 +848,7 @@ export default function Profile({
                         {/* Bank Account */}
                         <div className="flex items-center justify-between">
                             <span className="text-muted-foreground flex items-center gap-2 text-sm">
-                                <Landmark className="w-4 h-4 text-muted-foreground" /> Bank (CBE)
+                                <RiBankLine className="w-4 h-4 text-muted-foreground" /> Bank (CBE)
                             </span>
                             <div className="flex items-center gap-2">
                                 <span className="font-mono font-semibold text-foreground text-sm">
@@ -857,7 +857,7 @@ export default function Profile({
                                 {employee.bank_account_no && (
                                     <BoardUIIconButton
                                         size="small"
-                                        icon={copiedKey === 'Bank Account' ? Check : Copy}
+                                        icon={copiedKey === 'Bank Account' ? RiCheckLine : RiFileCopyLine}
                                         aria-label="Copy bank account"
                                         onClick={() => copyToClipboard(employee.bank_account_no || '', 'Bank Account')}
                                         className="h-7 w-7 rounded-lg text-muted-foreground hover:text-foreground"
@@ -869,7 +869,7 @@ export default function Profile({
                         {/* Tax Identification (TIN) */}
                         <div className="flex items-center justify-between">
                             <span className="text-muted-foreground flex items-center gap-2 text-sm">
-                                <Receipt className="w-4 h-4 text-muted-foreground" /> TIN Number
+                                <RiReceiptLine className="w-4 h-4 text-muted-foreground" /> TIN Number
                             </span>
                             <div className="flex items-center gap-2">
                                 <span className="font-mono font-semibold text-foreground text-sm">
@@ -878,7 +878,7 @@ export default function Profile({
                                 {employee.tin_no && (
                                     <BoardUIIconButton
                                         size="small"
-                                        icon={copiedKey === 'TIN' ? Check : Copy}
+                                        icon={copiedKey === 'TIN' ? RiCheckLine : RiFileCopyLine}
                                         aria-label="Copy TIN"
                                         onClick={() => copyToClipboard(employee.tin_no || '', 'TIN')}
                                         className="h-7 w-7 rounded-lg text-muted-foreground hover:text-foreground"
@@ -890,7 +890,7 @@ export default function Profile({
                         {/* POESSA Pension No */}
                         <div className="flex items-center justify-between">
                             <span className="text-muted-foreground flex items-center gap-2 text-sm">
-                                <ShieldCheck className="w-4 h-4 text-muted-foreground" /> POESSA ID
+                                <RiShieldCheckLine className="w-4 h-4 text-muted-foreground" /> POESSA ID
                             </span>
                             <div className="flex items-center gap-2">
                                 <span className="font-mono font-semibold text-foreground text-sm">
@@ -899,7 +899,7 @@ export default function Profile({
                                 {(employee.poessa_no || employee.psssa_no) && (
                                     <BoardUIIconButton
                                         size="small"
-                                        icon={copiedKey === 'Pension ID' ? Check : Copy}
+                                        icon={copiedKey === 'Pension ID' ? RiCheckLine : RiFileCopyLine}
                                         aria-label="Copy Pension ID"
                                         onClick={() => copyToClipboard(employee.poessa_no || employee.psssa_no || '', 'Pension ID')}
                                         className="h-7 w-7 rounded-lg text-muted-foreground hover:text-foreground"
@@ -912,7 +912,7 @@ export default function Profile({
                     {/* Emergency Next-of-Kin Contact */}
                     <BoardCard data-tour="portal-emergency" className="border-border bg-card shadow-xs rounded-xl p-5 space-y-3.5 text-sm">
                         <div className="flex items-center gap-2 pb-2.5 border-b border-border/70">
-                            <HeartHandshake className="w-4.5 h-4.5 text-primary" />
+                            <RiHandHeartLine className="w-4.5 h-4.5 text-primary" />
                             <span className="text-xs sm:text-sm font-bold text-foreground uppercase tracking-wider">
                                 Emergency Contact
                             </span>
@@ -937,7 +937,7 @@ export default function Profile({
                     {/* Discrepancy Action Card */}
                     <BoardCard data-tour="portal-discrepancy-card" className="border-primary/20 bg-primary/5 shadow-xs rounded-xl p-5 space-y-3 text-sm">
                         <div className="flex items-center gap-2.5 text-primary">
-                            <AlertCircle className="w-5 h-5" />
+                            <RiErrorWarningLine className="w-5 h-5" />
                             <h4 className="font-bold text-sm">Notice Inaccurate Records?</h4>
                         </div>
                         <p className="text-xs text-muted-foreground leading-relaxed">
@@ -948,7 +948,7 @@ export default function Profile({
                             onClick={() => setShowModal(true)}
                             variant="secondary"
                             size="small"
-                            leadingIcon={Send}
+                            leadingIcon={RiSendPlaneLine}
                             className="w-full text-xs font-semibold border-primary/30 text-primary"
                         >
                             Report Data Discrepancy
@@ -966,12 +966,12 @@ export default function Profile({
                         className="w-full"
                     >
                         <TabList data-tour="portal-tabs" aria-label="Employee self-service workspaces" className="mb-4 overflow-x-auto">
-                            <Tab id="career" icon={Briefcase}>Career &amp; Assignment</Tab>
-                            <Tab id="payroll" icon={CreditCard}>Compensation &amp; Payroll</Tab>
-                            <Tab id="statutory" icon={Award}>Tenure &amp; Leave</Tab>
+                            <Tab id="career" icon={RiBriefcaseLine}>Career &amp; Assignment</Tab>
+                            <Tab id="payroll" icon={RiBankCardLine}>Compensation &amp; Payroll</Tab>
+                            <Tab id="statutory" icon={RiAwardLine}>Tenure &amp; Leave</Tab>
                             <Tab
                                 id="corrections"
-                                icon={History}
+                                icon={RiHistoryLine}
                                 count={discrepancyReports.length > 0 ? discrepancyReports.length : undefined}
                             >
                                 Correction History
@@ -1059,7 +1059,7 @@ export default function Profile({
                             <BoardCard className="border-border bg-card shadow-xs rounded-xl overflow-hidden">
                                 <BoardCardHeader className="py-4 px-6">
                                     <BoardCardTitle className="text-base sm:text-lg font-bold text-foreground flex items-center gap-2.5">
-                                        <GraduationCap className="w-5 h-5 text-primary" />
+                                        <RiGraduationCapLine className="w-5 h-5 text-primary" />
                                         <span>Education, Certification &amp; Licensing</span>
                                     </BoardCardTitle>
                                 </BoardCardHeader>
@@ -1103,7 +1103,7 @@ export default function Profile({
                             <BoardCard className="border-border bg-card shadow-xs rounded-xl overflow-hidden">
                                 <BoardCardHeader className="py-4 px-6">
                                     <BoardCardTitle className="text-base sm:text-lg font-bold text-foreground flex items-center gap-2.5">
-                                        <TrendingUp className="w-5 h-5 text-primary" />
+                                        <RiLineChartLine className="w-5 h-5 text-primary" />
                                         <span>Work Experience &amp; Performance Record</span>
                                     </BoardCardTitle>
                                 </BoardCardHeader>
@@ -1154,7 +1154,7 @@ export default function Profile({
                                     id="remarks"
                                     title="Personnel Notes & Remarks"
                                     description="Internal HR administrative notes and contractual remarks"
-                                    icon={FileText}
+                                    icon={RiFileTextLine}
                                 >
                                     <div className="text-sm text-foreground/90 whitespace-pre-wrap leading-relaxed py-1">
                                         {employee.remarks || (
@@ -1297,7 +1297,7 @@ export default function Profile({
                                 <BoardCardHeader className="py-4 px-6 flex flex-row items-center justify-between space-y-0">
                                     <div>
                                         <BoardCardTitle className="text-base sm:text-lg font-bold text-foreground flex items-center gap-2.5">
-                                            <Award className="w-5 h-5 text-primary" />
+                                            <RiAwardLine className="w-5 h-5 text-primary" />
                                             <span>Annual Leave Entitlement (Labour Proc. 1156/2019)</span>
                                         </BoardCardTitle>
                                         <BoardCardDescription className="text-xs sm:text-sm text-muted-foreground mt-0.5">
@@ -1376,7 +1376,7 @@ export default function Profile({
                                 <BoardCardHeader className="py-4 px-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 space-y-0">
                                     <div>
                                         <BoardCardTitle className="text-base sm:text-lg font-bold text-foreground flex items-center gap-2">
-                                            <CalendarDays className="w-5 h-5 text-primary" />
+                                            <RiCalendar2Line className="w-5 h-5 text-primary" />
                                             <span>Official Leave Applications &amp; History</span>
                                         </BoardCardTitle>
                                         <BoardCardDescription className="text-xs sm:text-sm text-muted-foreground mt-0.5">
@@ -1387,7 +1387,7 @@ export default function Profile({
                                         type="button"
                                         variant="primary"
                                         size="small"
-                                        leadingIcon={CalendarCheck}
+                                        leadingIcon={RiCalendarCheckLine}
                                         onClick={() => router.visit(route('portal.leave.index'))}
                                         className="rounded-full self-start sm:self-auto"
                                     >
@@ -1398,7 +1398,7 @@ export default function Profile({
                                     {leaveRequests.length === 0 ? (
                                         <div className="py-12 flex flex-col items-center justify-center text-center">
                                             <div className="w-12 h-12 rounded-full bg-muted/60 flex items-center justify-center text-muted-foreground mb-3">
-                                                <Calendar className="w-6 h-6 text-muted-foreground" />
+                                                <RiCalendarLine className="w-6 h-6 text-muted-foreground" />
                                             </div>
                                             <h4 className="text-sm font-semibold text-foreground">No Leave Applications on File</h4>
                                             <p className="text-xs text-muted-foreground mt-1 max-w-sm">
@@ -1439,7 +1439,7 @@ export default function Profile({
                                                                             className="text-primary hover:underline"
                                                                             title="View supporting attachment"
                                                                         >
-                                                                            <Paperclip className="w-3.5 h-3.5" />
+                                                                            <RiAttachment2 className="w-3.5 h-3.5" />
                                                                         </a>
                                                                     )}
                                                                 </div>
@@ -1497,7 +1497,7 @@ export default function Profile({
                                                                         type="button"
                                                                         variant="ghost"
                                                                         size="xs"
-                                                                        leadingIcon={XCircle}
+                                                                        leadingIcon={RiCloseCircleLine}
                                                                         onClick={() => {
                                                                             setRequestToCancel(req);
                                                                             setCancelDialogOpen(true);
@@ -1581,7 +1581,7 @@ export default function Profile({
                                     <BoardCardHeader className="py-4 px-6 border-b border-destructive/20">
                                         <div className="flex items-center justify-between">
                                             <BoardCardTitle className="text-base sm:text-lg font-bold text-destructive flex items-center gap-2">
-                                                <AlertCircle className="w-5 h-5" />
+                                                <RiErrorWarningLine className="w-5 h-5" />
                                                 <span>Official Termination &amp; Separation Record</span>
                                             </BoardCardTitle>
                                             <BoardUIChip variant="bold" color="rose">Archived</BoardUIChip>
@@ -1626,7 +1626,7 @@ export default function Profile({
                                 <BoardCardHeader className="py-4 px-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 space-y-0">
                                     <div>
                                         <BoardCardTitle className="text-base sm:text-lg font-bold text-foreground flex items-center gap-2">
-                                            <History className="w-5 h-5 text-primary" />
+                                            <RiHistoryLine className="w-5 h-5 text-primary" />
                                             <span>Data Correction Requests History</span>
                                         </BoardCardTitle>
                                         <BoardCardDescription className="text-xs sm:text-sm text-muted-foreground mt-0.5">
@@ -1637,7 +1637,7 @@ export default function Profile({
                                         type="button"
                                         variant="primary"
                                         size="small"
-                                        leadingIcon={Send}
+                                        leadingIcon={RiSendPlaneLine}
                                         onClick={() => setShowModal(true)}
                                         className="rounded-full self-start sm:self-auto"
                                     >
@@ -1648,7 +1648,7 @@ export default function Profile({
                                     {discrepancyReports.length === 0 ? (
                                         <div className="py-12 flex flex-col items-center justify-center text-center">
                                             <div className="w-12 h-12 rounded-full bg-muted/60 flex items-center justify-center text-muted-foreground mb-3">
-                                                <CheckCircle2 className="w-6 h-6 text-emerald-600 dark:text-emerald-400" />
+                                                <RiCheckboxCircleLine className="w-6 h-6 text-emerald-600 dark:text-emerald-400" />
                                             </div>
                                             <h4 className="text-sm font-semibold text-foreground">No Discrepancy Reports Submitted</h4>
                                             <p className="text-xs text-muted-foreground mt-1 max-w-sm">
@@ -1711,7 +1711,7 @@ export default function Profile({
                     <ModalHeader
                         title="Report Data Discrepancy"
                         description="Submit an official correction request to HR Administration. All adjustments will be reviewed and audited."
-                        icon={ShieldAlert}
+                        icon={RiShieldFlashLine}
                     />
 
                     <ModalBody className="space-y-4">
@@ -1818,7 +1818,7 @@ export default function Profile({
                     <ModalHeader
                         title="Submit Official Leave Request"
                         description="Formal leave request under Ethiopian Labour Proclamation 1156/2019 and company rest policy."
-                        icon={CalendarCheck}
+                        icon={RiCalendarCheckLine}
                     />
 
                     <ModalBody className="space-y-4">
@@ -1928,7 +1928,7 @@ export default function Profile({
                                 <Label>Contact Phone on Leave</Label>
                                 <div className="relative">
                                     <span className="absolute left-3 top-1/2 z-10 -translate-y-1/2 text-muted-foreground text-xs font-mono font-semibold pointer-events-none select-none flex items-center gap-1">
-                                        <Phone className="w-3.5 h-3.5 text-muted-foreground/80" />
+                                        <RiPhoneLine className="w-3.5 h-3.5 text-muted-foreground/80" />
                                         <span>+251</span>
                                     </span>
                                     <Input

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Button } from '@/Components/boardui/components/base/buttons/button';
-import { Bell, X, ShieldCheck } from 'lucide-react';
+import { RiNotification3Line, RiCloseLine, RiShieldCheckLine } from '@remixicon/react';
 import axios from 'axios';
 import { toast } from '@/Components/board/toast';
 
@@ -78,7 +78,7 @@ export default function WebPushBanner() {
         <div className="mb-4 p-3.5 sm:p-4 rounded-2xl bg-gradient-to-r from-primary/[0.08] via-primary/[0.04] to-background border border-primary/20 shadow-sm flex items-center justify-between gap-3 transition-all duration-200">
             <div className="flex items-center gap-3 min-w-0">
                 <div className="w-9 h-9 rounded-xl bg-primary text-primary-foreground flex items-center justify-center shrink-0 shadow-xs">
-                    <Bell className="w-4 h-4" />
+                    <RiNotification3Line className="w-4 h-4" />
                 </div>
                 <div className="min-w-0">
                     <h4 className="text-xs sm:text-sm font-semibold text-foreground tracking-tight">
@@ -96,7 +96,7 @@ export default function WebPushBanner() {
                     size="small"
                     onClick={handleEnable}
                     disabled={requesting}
-                    leadingIcon={ShieldCheck}
+                    leadingIcon={RiShieldCheckLine}
                     className="rounded-xl shadow-xs"
                 >
                     {requesting ? 'Enabling...' : 'Enable Alerts'}
@@ -106,7 +106,7 @@ export default function WebPushBanner() {
                     variant="ghost"
                     size="xs"
                     iconOnly
-                    leadingIcon={X}
+                    leadingIcon={RiCloseLine}
                     onClick={handleDismiss}
                     aria-label="Dismiss banner"
                     className="rounded-lg"

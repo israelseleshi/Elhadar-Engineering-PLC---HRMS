@@ -35,20 +35,20 @@ import {
 } from '@/Components/boardui/components/base/table/table';
 import ExcelColumnFilter, { FilterOption } from '@/Components/ExcelColumnFilter';
 import {
-    MapPin,
-    Search,
-    CheckCircle2,
-    Calendar,
-    Download,
-    FileSpreadsheet,
-    UploadCloud,
-    X,
-    ChevronDown,
-    Loader2,
-    Copy,
-    Check,
-    ArrowUpRight,
-} from 'lucide-react';
+    RiMapPinLine,
+    RiSearchLine,
+    RiCheckboxCircleLine,
+    RiCalendarLine,
+    RiDownloadLine,
+    RiFileExcelLine,
+    RiUploadCloud2Line,
+    RiCloseLine,
+    RiArrowDownSLine,
+    RiLoader4Line,
+    RiFileCopyLine,
+    RiCheckLine,
+    RiArrowRightUpLine,
+} from '@remixicon/react';
 
 interface EmployeeItem {
     id: number;
@@ -373,7 +373,7 @@ export default function Index({ employees, filters, stats, departments, workplac
             case 'Permanent':
                 return (
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
-                        <CheckCircle2 className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
+                        <RiCheckboxCircleLine className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
                         Permanent
                     </span>
                 );
@@ -457,7 +457,7 @@ export default function Index({ employees, filters, stats, departments, workplac
                                 size="xs"
                                 onClick={(e) => copyFileNo(emp.file_no, e)}
                                 title="Click to copy file number"
-                                trailingIcon={copiedFileNo === emp.file_no ? Check : Copy}
+                                trailingIcon={copiedFileNo === emp.file_no ? RiCheckLine : RiFileCopyLine}
                                 className="font-mono text-xs font-semibold text-primary px-1.5"
                             >
                                 {emp.file_no}
@@ -614,7 +614,7 @@ export default function Index({ employees, filters, stats, departments, workplac
                                 type="button"
                                 variant="ghost"
                                 size="xs"
-                                trailingIcon={ArrowUpRight}
+                                trailingIcon={RiArrowRightUpLine}
                                 {...(row.index === 0 ? { 'data-tour': 'first-dossier-btn' } : {})}
                                 title="Open full employee profile"
                                 onClick={() => router.visit(route('employees.show', emp.id))}
@@ -653,7 +653,7 @@ export default function Index({ employees, filters, stats, departments, workplac
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3.5 mb-5">
                 <div className="flex items-center gap-2.5">
                     <Chip variant="subtle" color="lime" className="gap-1.5 rounded-full px-3 py-1 text-xs font-semibold">
-                        <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden />
+                        <RiCheckboxCircleLine className="w-3.5 h-3.5 shrink-0" aria-hidden />
                         <span>Permanent Staff Directory</span>
                     </Chip>
                     <span className="text-xs text-muted-foreground font-mono">
@@ -666,9 +666,9 @@ export default function Index({ employees, filters, stats, departments, workplac
                     {/* Excel Export Menu */}
                     <Dropdown isOpen={exportMenuOpen} onOpenChange={setExportMenuOpen}>
                         <DropdownTrigger className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border-button-default bg-background-primary-default px-3 text-xs font-medium text-text-primary shadow-xs transition-colors hover:bg-background-primary-hover">
-                            <Download className="w-3.5 h-3.5 text-text-secondary" aria-hidden />
+                            <RiDownloadLine className="w-3.5 h-3.5 text-text-secondary" aria-hidden />
                             <span>Export</span>
-                            <ChevronDown className="w-3 h-3 text-text-secondary" aria-hidden />
+                            <RiArrowDownSLine className="w-3 h-3 text-text-secondary" aria-hidden />
                         </DropdownTrigger>
                         <DropdownPopover aria-label="Export employee records" placement="bottom end" className="w-60">
                             <DropdownItem
@@ -682,7 +682,7 @@ export default function Index({ employees, filters, stats, departments, workplac
                                     });
                                 }}
                             >
-                                <Download className="w-3.5 h-3.5 text-primary" aria-hidden />
+                                <RiDownloadLine className="w-3.5 h-3.5 text-primary" aria-hidden />
                                 <span>Export Filtered View (Excel)</span>
                             </DropdownItem>
                             <DropdownItem
@@ -691,7 +691,7 @@ export default function Index({ employees, filters, stats, departments, workplac
                                     window.location.href = route('export.employees');
                                 }}
                             >
-                                <CheckCircle2 className="w-3.5 h-3.5 text-primary" aria-hidden />
+                                <RiCheckboxCircleLine className="w-3.5 h-3.5 text-primary" aria-hidden />
                                 <span>Export Active Roster (Excel)</span>
                             </DropdownItem>
                             <DropdownDivider />
@@ -701,7 +701,7 @@ export default function Index({ employees, filters, stats, departments, workplac
                                     window.location.href = route('import.template');
                                 }}
                             >
-                                <FileSpreadsheet className="w-3.5 h-3.5 text-primary" aria-hidden />
+                                <RiFileExcelLine className="w-3.5 h-3.5 text-primary" aria-hidden />
                                 <span>Blank Excel Template</span>
                             </DropdownItem>
                         </DropdownPopover>
@@ -713,7 +713,7 @@ export default function Index({ employees, filters, stats, departments, workplac
                         onClick={() => setShowImportModal(true)}
                         variant="secondary"
                         size="small"
-                        leadingIcon={FileSpreadsheet}
+                        leadingIcon={RiFileExcelLine}
                     >
                         Excel Sync
                     </Button>
@@ -736,7 +736,7 @@ export default function Index({ employees, filters, stats, departments, workplac
                                 setSearch(val);
                                 debouncedFilter({ search: val });
                             }}
-                            leadingIcon={Search}
+                            leadingIcon={RiSearchLine}
                             className="flex-1"
                             fieldClassName="h-9 rounded-lg"
                         />
@@ -746,7 +746,7 @@ export default function Index({ employees, filters, stats, departments, workplac
                                 variant="ghost"
                                 size="xs"
                                 iconOnly
-                                leadingIcon={X}
+                                leadingIcon={RiCloseLine}
                                 aria-label="Clear search"
                                 title="Clear search"
                                 onClick={() => {
@@ -839,7 +839,7 @@ export default function Index({ employees, filters, stats, departments, workplac
                                     variant="ghost"
                                     size="xs"
                                     iconOnly
-                                    leadingIcon={X}
+                                    leadingIcon={RiCloseLine}
                                     aria-label="Clear department filter"
                                     onClick={() => handleFilterUpdate({ department_id: [] })}
                                     className="size-4 p-0"
@@ -854,7 +854,7 @@ export default function Index({ employees, filters, stats, departments, workplac
                                     variant="ghost"
                                     size="xs"
                                     iconOnly
-                                    leadingIcon={X}
+                                    leadingIcon={RiCloseLine}
                                     aria-label="Clear workplace filter"
                                     onClick={() => handleFilterUpdate({ work_place: [] })}
                                     className="size-4 p-0"
@@ -869,7 +869,7 @@ export default function Index({ employees, filters, stats, departments, workplac
                                     variant="ghost"
                                     size="xs"
                                     iconOnly
-                                    leadingIcon={X}
+                                    leadingIcon={RiCloseLine}
                                     aria-label="Clear position filter"
                                     onClick={() => handleFilterUpdate({ position: [] })}
                                     className="size-4 p-0"
@@ -902,7 +902,7 @@ export default function Index({ employees, filters, stats, departments, workplac
                         emptyMessage={
                             <div className="flex flex-col items-center gap-3 py-10">
                                 <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center text-muted-foreground">
-                                    <Search className="w-6 h-6" />
+                                    <RiSearchLine className="w-6 h-6" />
                                 </div>
                                 <h4 className="text-sm font-semibold text-foreground">No personnel records match filters</h4>
                                 <p className="text-xs text-muted-foreground max-w-xs text-center">
@@ -924,7 +924,7 @@ export default function Index({ employees, filters, stats, departments, workplac
                         {employees.data.length === 0 ? (
                             <div className="col-span-full py-16 flex flex-col items-center gap-3">
                                 <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center text-muted-foreground">
-                                    <Search className="w-6 h-6" />
+                                    <RiSearchLine className="w-6 h-6" />
                                 </div>
                                 <h4 className="text-sm font-semibold text-foreground">No personnel records match filters</h4>
                                 <p className="text-xs text-muted-foreground max-w-xs text-center">
@@ -962,11 +962,11 @@ export default function Index({ employees, filters, stats, departments, workplac
                                             <p className="truncate text-[11px]">{emp.department?.name || 'General Operations'}</p>
                                             <div className="flex items-center gap-3 pt-2 text-[11px]">
                                                 <span className="inline-flex items-center gap-1">
-                                                    <MapPin className="w-3 h-3" />
+                                                    <RiMapPinLine className="w-3 h-3" />
                                                     {emp.work_place}
                                                 </span>
                                                 <span className="inline-flex items-center gap-1 font-mono">
-                                                    <Calendar className="w-3 h-3" />
+                                                    <RiCalendarLine className="w-3 h-3" />
                                                     {emp.employment_date_ec} E.C.
                                                 </span>
                                             </div>
@@ -983,7 +983,7 @@ export default function Index({ employees, filters, stats, departments, workplac
                                             className="text-xs font-medium text-primary inline-flex items-center gap-1 hover:underline cursor-pointer"
                                         >
                                             <span>View Profile</span>
-                                            <ArrowUpRight className="w-3.5 h-3.5" />
+                                            <RiArrowRightUpLine className="w-3.5 h-3.5" />
                                         </Link>
                                     </div>
                                 </div>
@@ -1047,14 +1047,14 @@ export default function Index({ employees, filters, stats, departments, workplac
                 <ModalHeader
                     title="Excel Master List Sync & Ingestion"
                     description="Ingest or update staff records directly from official master spreadsheet with automated column mapping."
-                    icon={FileSpreadsheet}
+                    icon={RiFileExcelLine}
                 />
 
                 <ModalBody className="space-y-4">
                     {!previewData ? (
                         <div className="space-y-4">
                             <div className="border-2 border-dashed border-input bg-muted/20 rounded-xl p-6 text-center hover:border-primary transition-colors">
-                                <UploadCloud className="w-10 h-10 text-primary mx-auto mb-2" />
+                                <RiUploadCloud2Line className="w-10 h-10 text-primary mx-auto mb-2" />
                                 <p className="text-xs font-semibold text-foreground mb-1">
                                     Select an Excel (.xlsx, .xls) or CSV spreadsheet file
                                 </p>
@@ -1072,7 +1072,7 @@ export default function Index({ employees, filters, stats, departments, workplac
                                     type="button"
                                     variant="secondary"
                                     size="small"
-                                    leadingIcon={UploadCloud}
+                                    leadingIcon={RiUploadCloud2Line}
                                     onClick={() => importFileInputRef.current?.click()}
                                 >
                                     {importFile ? 'Change Spreadsheet' : 'Choose Spreadsheet'}
@@ -1148,7 +1148,7 @@ export default function Index({ employees, filters, stats, departments, workplac
                                 href={route('import.template')}
                                 className="text-xs font-medium text-primary hover:underline flex items-center gap-1"
                             >
-                                <Download className="w-3.5 h-3.5" />
+                                <RiDownloadLine className="w-3.5 h-3.5" />
                                 Download Sample Template
                             </a>
                             <div className="flex gap-2">
@@ -1165,7 +1165,7 @@ export default function Index({ employees, filters, stats, departments, workplac
                                     size="small"
                                     disabled={!importFile || isUploading}
                                     onClick={handleUploadPreview}
-                                    leadingIcon={isUploading ? Loader2 : CheckCircle2}
+                                    leadingIcon={isUploading ? RiLoader4Line : RiCheckboxCircleLine}
                                 >
                                     {isUploading ? 'Validating...' : 'Upload & Preview'}
                                 </Button>
@@ -1185,7 +1185,7 @@ export default function Index({ employees, filters, stats, departments, workplac
                                 type="button"
                                 size="small"
                                 onClick={handleExecuteImport}
-                                leadingIcon={CheckCircle2}
+                                leadingIcon={RiCheckboxCircleLine}
                             >
                                 Confirm &amp; Sync {previewData.all_valid_payload.length} Records
                             </Button>
@@ -1210,7 +1210,7 @@ export default function Index({ employees, filters, stats, departments, workplac
                         }}
                         className="text-xs font-medium text-zinc-300 hover:text-white flex items-center gap-1.5 transition-colors cursor-pointer"
                     >
-                        <Download className="w-3.5 h-3.5" />
+                        <RiDownloadLine className="w-3.5 h-3.5" />
                         <span>Export Excel</span>
                     </a>
                     <Button

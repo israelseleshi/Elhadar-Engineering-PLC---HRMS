@@ -3,31 +3,31 @@ import { Head } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { usePageTour } from '@/Components/TourProvider';
 import {
-    User,
-    Crown,
-    Building2,
-    Compass,
-    ShieldCheck,
-    AlertTriangle,
-    Scale,
-    Megaphone,
-    ShieldAlert,
-    HardHat,
-    Briefcase,
-    Banknote,
-    Wrench,
-    Users,
-    Rocket,
-    MoreVertical,
-    Search,
-    ZoomIn,
-    ZoomOut,
-    RotateCcw,
-    Maximize2,
-    Minimize2,
-    X,
-    FileText,
-} from 'lucide-react';
+    RiUserLine,
+    RiVipCrownLine,
+    RiBuilding2Line,
+    RiCompass3Line,
+    RiShieldCheckLine,
+    RiAlertLine,
+    RiScales3Line,
+    RiMegaphoneLine,
+    RiShieldFlashLine,
+    RiHammerLine,
+    RiBriefcaseLine,
+    RiMoneyDollarBoxLine,
+    RiToolsLine,
+    RiGroupLine,
+    RiRocketLine,
+    RiMore2Line,
+    RiSearchLine,
+    RiZoomInLine,
+    RiZoomOutLine,
+    RiRestartLine,
+    RiFullscreenLine,
+    RiFullscreenExitLine,
+    RiCloseLine,
+    RiFileTextLine,
+} from '@remixicon/react';
 import {
     ORGANOGRAM_APEX,
     STRATEGIC_SUPPORT_WINGS,
@@ -429,7 +429,7 @@ export default function OrganizationStructure({ metrics, employees = [] }: Props
                     <div className="flex items-center gap-2 flex-1 min-w-[240px] max-w-sm">
                         <div className="relative w-full">
                             <Input
-                                leadingIcon={Search}
+                                leadingIcon={RiSearchLine}
                                 size="small"
                                 aria-label="Search employees, positions, departments"
                                 value={searchQuery}
@@ -443,7 +443,7 @@ export default function OrganizationStructure({ metrics, employees = [] }: Props
                                     variant="ghost"
                                     size="xs"
                                     iconOnly
-                                    leadingIcon={X}
+                                    leadingIcon={RiCloseLine}
                                     aria-label="Clear search"
                                     onClick={() => setSearchQuery('')}
                                     className="absolute right-1.5 top-1/2 -translate-y-1/2"
@@ -532,7 +532,7 @@ export default function OrganizationStructure({ metrics, employees = [] }: Props
                                 variant="ghost"
                                 size="xs"
                                 iconOnly
-                                leadingIcon={ZoomOut}
+                                leadingIcon={RiZoomOutLine}
                                 aria-label="Zoom Out"
                                 onClick={handleZoomOut}
                                 disabled={zoomLevel <= 25}
@@ -554,7 +554,7 @@ export default function OrganizationStructure({ metrics, employees = [] }: Props
                                 variant="ghost"
                                 size="xs"
                                 iconOnly
-                                leadingIcon={ZoomIn}
+                                leadingIcon={RiZoomInLine}
                                 aria-label="Zoom In"
                                 onClick={handleZoomIn}
                                 disabled={zoomLevel >= 130}
@@ -566,7 +566,7 @@ export default function OrganizationStructure({ metrics, employees = [] }: Props
                                 variant="ghost"
                                 size="xs"
                                 iconOnly
-                                leadingIcon={RotateCcw}
+                                leadingIcon={RiRestartLine}
                                 aria-label="Reset Zoom"
                                 onClick={handleResetZoom}
                                 title="Reset Zoom (100%)"
@@ -577,7 +577,7 @@ export default function OrganizationStructure({ metrics, employees = [] }: Props
                                 variant="ghost"
                                 size="xs"
                                 iconOnly
-                                leadingIcon={isFullscreen ? Minimize2 : Maximize2}
+                                leadingIcon={isFullscreen ? RiFullscreenExitLine : RiFullscreenLine}
                                 aria-label={isFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}
                                 onClick={toggleFullscreen}
                                 title={isFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}
@@ -609,7 +609,7 @@ export default function OrganizationStructure({ metrics, employees = [] }: Props
                             <TesseraOrgCard
                                 title="CHIEF EXECUTIVE OFFICER (CEO)"
                                 subtitle="Office of the CEO • Executive Committee Chair"
-                                icon={Crown}
+                                icon={RiVipCrownLine}
                                 isApex
                                 avatarBg="#0066cc"
                                 leader={ceoLeader}
@@ -718,7 +718,7 @@ interface TesseraOrgCardProps {
 function TesseraOrgCard({
     title,
     subtitle,
-    icon: IconComponent = User,
+    icon: IconComponent = RiUserLine,
     isApex = false,
     isSubordinate = false,
     badge,
@@ -824,7 +824,7 @@ function TesseraOrgCard({
 
             {/* Three Dots Menu Icon */}
             <div className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 p-1 rounded transition-colors shrink-0">
-                <MoreVertical className="w-4 h-4" />
+                <RiMore2Line className="w-4 h-4" />
             </div>
         </div>
     );
@@ -868,33 +868,33 @@ function HorizontalOrgTree({
     const getWingIcon = (iconName: string) => {
         switch (iconName) {
             case 'Crown':
-                return Crown;
+                return RiVipCrownLine;
             case 'Compass':
-                return Compass;
+                return RiCompass3Line;
             case 'ShieldCheck':
-                return ShieldCheck;
+                return RiShieldCheckLine;
             case 'AlertTriangle':
-                return AlertTriangle;
+                return RiAlertLine;
             case 'Scale':
-                return Scale;
+                return RiScales3Line;
             case 'Megaphone':
-                return Megaphone;
+                return RiMegaphoneLine;
             case 'ShieldAlert':
-                return ShieldAlert;
+                return RiShieldFlashLine;
             case 'HardHat':
-                return HardHat;
+                return RiHammerLine;
             case 'Briefcase':
-                return Briefcase;
+                return RiBriefcaseLine;
             case 'Banknote':
-                return Banknote;
+                return RiMoneyDollarBoxLine;
             case 'Wrench':
-                return Wrench;
+                return RiToolsLine;
             case 'Users':
-                return Users;
+                return RiGroupLine;
             case 'Rocket':
-                return Rocket;
+                return RiRocketLine;
             default:
-                return User;
+                return RiUserLine;
         }
     };
 
@@ -1148,7 +1148,7 @@ function HorizontalOrgTree({
                                                                     ? `${dir.divisions.length} Divisions • Directorate`
                                                                     : 'Direct Functional Unit'
                                                             }
-                                                            icon={Building2}
+                                                            icon={RiBuilding2Line}
                                                             isSubordinate
                                                             badge={dir.badge}
                                                             isMatch={!!isDirMatch}
@@ -1302,7 +1302,7 @@ function HorizontalOrgTree({
                                                                                 >
                                                                                     <div className="flex items-center gap-2 min-w-0 flex-1">
                                                                                         <div className="w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-900/60 text-blue-700 dark:text-blue-300 flex items-center justify-center shrink-0">
-                                                                                            <FileText className="w-3.5 h-3.5" />
+                                                                                            <RiFileTextLine className="w-3.5 h-3.5" />
                                                                                         </div>
                                                                                         <span className="text-xs sm:text-sm font-semibold text-gray-800 dark:text-gray-200 break-words leading-snug">
                                                                                             {div.name}

@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Head, router, useForm } from '@inertiajs/react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'motion/react';
 import { parseDate } from '@internationalized/date';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { usePageTour } from '@/Components/TourProvider';
@@ -13,28 +13,28 @@ import { Label } from '@/Components/boardui/components/base/input/label';
 import { NumberField } from '@/Components/boardui/components/base/number-field/number-field';
 import { Divider } from '@/Components/boardui/components/base/divider/divider';
 import { Select, SelectItem } from '@/Components/boardui/components/base/select/select';
-import { 
-    ArrowLeft, 
-    ArrowRight, 
-    User, 
-    Briefcase, 
-    Calendar, 
-    CreditCard, 
-    CheckCircle2, 
-    Building2,
-    ShieldCheck,
-    FileCheck,
-    AlertCircle,
-    Landmark,
-    MapPin,
-    Phone,
-    Mail,
-    Receipt,
-    Clock,
-    Sparkles,
-    Check,
-    Edit3
-} from 'lucide-react';
+import {
+    RiArrowLeftLine,
+    RiArrowRightLine,
+    RiUserLine,
+    RiBriefcaseLine,
+    RiCalendarLine,
+    RiBankCardLine,
+    RiCheckboxCircleLine,
+    RiBuilding2Line,
+    RiShieldCheckLine,
+    RiFileCheckLine,
+    RiErrorWarningLine,
+    RiBankLine,
+    RiMapPinLine,
+    RiPhoneLine,
+    RiMailLine,
+    RiReceiptLine,
+    RiTimeLine,
+    RiSparkling2Line,
+    RiCheckLine,
+    RiEdit2Line,
+} from '@remixicon/react';
 import { gcToEc, ecToGc, formatEthiopianDisplay } from '@/lib/ethiopianDate';
 import { 
     ETHIOPIAN_REGIONS, 
@@ -378,7 +378,7 @@ export default function Create({ departments, workplaces = [] }: Props) {
             num: 1,
             title: 'Personal & Contacts',
             subtitle: 'Identity & Address',
-            icon: User,
+            icon: RiUserLine,
             heroTitle: 'Personal Profile & Residential Demographics',
             heroDescription: 'Official identification credentials, national citizenship hierarchy, and emergency contacts.',
             imageSrc: '/images/illustrations/onboard-step-1-identity.png',
@@ -388,7 +388,7 @@ export default function Create({ departments, workplaces = [] }: Props) {
             num: 2,
             title: 'Role & Assignment',
             subtitle: 'Unit, File & Workplace',
-            icon: Briefcase,
+            icon: RiBriefcaseLine,
             heroTitle: 'Department, Position & Workplace Assignment',
             heroDescription: 'Physical filing code index, organizational hierarchy, and statutory probation classification.',
             imageSrc: '/images/illustrations/onboard-step-2-assignment.png',
@@ -398,7 +398,7 @@ export default function Create({ departments, workplaces = [] }: Props) {
             num: 3,
             title: 'Dates & Milestones',
             subtitle: 'Dual E.C. / G.C. Sync',
-            icon: Calendar,
+            icon: RiCalendarLine,
             heroTitle: 'Dual Calendar Dates & Milestone Engine',
             heroDescription: 'Synchronized Ethiopian Calendar (E.C.) and Gregorian (G.C.) dates with retirement projection.',
             imageSrc: '/images/illustrations/onboard-step-3-dates.png',
@@ -408,7 +408,7 @@ export default function Create({ departments, workplaces = [] }: Props) {
             num: 4,
             title: 'Compensation & Bank',
             subtitle: 'Wage, Allowances & Pension',
-            icon: CreditCard,
+            icon: RiBankCardLine,
             heroTitle: 'Statutory Wage, Itemized Allowances & Banking',
             heroDescription: 'Base monthly salary, field & fringe allowances, and CBE payroll disbursement details.',
             imageSrc: '/images/illustrations/onboard-step-4-compensation.png',
@@ -418,7 +418,7 @@ export default function Create({ departments, workplaces = [] }: Props) {
             num: 5,
             title: 'Review Dossier',
             subtitle: 'Pre-Flight Verification',
-            icon: FileCheck,
+            icon: RiFileCheckLine,
             heroTitle: 'Pre-Flight Personnel Dossier Verification',
             heroDescription: 'Review all personnel parameters before finalizing registration into Elhadar HRMS records.',
             imageSrc: '/images/illustrations/onboard-step-5-review.png',
@@ -469,7 +469,7 @@ export default function Create({ departments, workplaces = [] }: Props) {
                     type="button"
                     variant="ghost"
                     size="small"
-                    leadingIcon={ArrowLeft}
+                    leadingIcon={RiArrowLeftLine}
                     onClick={() => router.visit(route('employees.index'))}
                     className="text-sm font-medium text-muted-foreground hover:text-foreground"
                 >
@@ -517,9 +517,9 @@ export default function Create({ departments, workplaces = [] }: Props) {
                                         : 'bg-muted text-muted-foreground border border-border/60'
                                 }`}>
                                     {isDone && !hasError ? (
-                                        <Check className="w-5 h-5 stroke-[2.8]" />
+                                        <RiCheckLine className="w-5 h-5 stroke-[2.8]" />
                                     ) : hasError ? (
-                                        <AlertCircle className="w-5 h-5" />
+                                        <RiErrorWarningLine className="w-5 h-5" />
                                     ) : (
                                         st.num
                                     )}
@@ -687,7 +687,7 @@ export default function Create({ departments, workplaces = [] }: Props) {
                                         <span className="text-xs font-normal text-muted-foreground">ET (+251)</span>
                                     </div>
                                     <Input
-                                        leadingIcon={Phone}
+                                        leadingIcon={RiPhoneLine}
                                         value={data.phone}
                                         onChange={(val) => setData('phone', val)}
                                         placeholder="0911 234 567"
@@ -701,7 +701,7 @@ export default function Create({ departments, workplaces = [] }: Props) {
                                     <Input
                                         label="Official Email Address"
                                         type="email"
-                                        leadingIcon={Mail}
+                                        leadingIcon={RiMailLine}
                                         value={data.email}
                                         onChange={(val) => setData('email', val)}
                                         placeholder="name@elhadar.com"
@@ -997,7 +997,7 @@ export default function Create({ departments, workplaces = [] }: Props) {
                             <div className="p-5 rounded-xl bg-muted/40 border border-border space-y-4">
                                 <div className="flex items-center justify-between">
                                     <div className="flex items-center gap-2.5">
-                                        <Calendar className="w-4 h-4 text-[#0066cc] dark:text-[#2997ff]" />
+                                        <RiCalendarLine className="w-4 h-4 text-[#0066cc] dark:text-[#2997ff]" />
                                         <h3 className="text-sm font-bold uppercase tracking-wider text-foreground">
                                             Date of Employment (Hiring Milestone) <span className="text-destructive">*</span>
                                         </h3>
@@ -1050,7 +1050,7 @@ export default function Create({ departments, workplaces = [] }: Props) {
                             <div className="p-5 rounded-xl bg-muted/40 border border-border space-y-4">
                                 <div className="flex items-center justify-between">
                                     <div className="flex items-center gap-2.5">
-                                        <Clock className="w-4 h-4 text-muted-foreground" />
+                                        <RiTimeLine className="w-4 h-4 text-muted-foreground" />
                                         <h3 className="text-sm font-bold uppercase tracking-wider text-foreground">
                                             Date of Birth &amp; Statutory 60-Year Retirement Projection
                                         </h3>
@@ -1277,7 +1277,7 @@ export default function Create({ departments, workplaces = [] }: Props) {
                                 <div className="p-5 rounded-xl bg-muted/30 border border-border flex flex-col justify-between space-y-5">
                                     <div>
                                         <div className="flex items-center gap-2 pb-3 border-b border-border/60">
-                                            <Receipt className="w-4 h-4 text-[#0066cc] dark:text-[#2997ff]" />
+                                            <RiReceiptLine className="w-4 h-4 text-[#0066cc] dark:text-[#2997ff]" />
                                             <h3 className="text-sm font-bold uppercase tracking-wider text-foreground">
                                                 Live Statutory Receipt
                                             </h3>
@@ -1438,7 +1438,7 @@ export default function Create({ departments, workplaces = [] }: Props) {
                                 <div className="p-5 rounded-xl bg-muted/40 border border-border space-y-3.5">
                                     <div className="flex items-center justify-between pb-2.5 border-b border-border/60">
                                         <div className="flex items-center gap-2">
-                                            <User className="w-4 h-4 text-[#0066cc] dark:text-[#2997ff]" />
+                                            <RiUserLine className="w-4 h-4 text-[#0066cc] dark:text-[#2997ff]" />
                                             <span className="text-sm font-bold uppercase tracking-wider text-foreground">
                                                 Identity &amp; Residence
                                             </span>
@@ -1447,7 +1447,7 @@ export default function Create({ departments, workplaces = [] }: Props) {
                                             type="button"
                                             variant="ghost"
                                             size="xs"
-                                            leadingIcon={Edit3}
+                                            leadingIcon={RiEdit2Line}
                                             onClick={() => setStep(1)}
                                         >
                                             Edit
@@ -1493,7 +1493,7 @@ export default function Create({ departments, workplaces = [] }: Props) {
                                 <div className="p-5 rounded-xl bg-muted/40 border border-border space-y-3.5">
                                     <div className="flex items-center justify-between pb-2.5 border-b border-border/60">
                                         <div className="flex items-center gap-2">
-                                            <Briefcase className="w-4 h-4 text-[#0066cc] dark:text-[#2997ff]" />
+                                            <RiBriefcaseLine className="w-4 h-4 text-[#0066cc] dark:text-[#2997ff]" />
                                             <span className="text-sm font-bold uppercase tracking-wider text-foreground">
                                                 Role &amp; Deployment
                                             </span>
@@ -1502,7 +1502,7 @@ export default function Create({ departments, workplaces = [] }: Props) {
                                             type="button"
                                             variant="ghost"
                                             size="xs"
-                                            leadingIcon={Edit3}
+                                            leadingIcon={RiEdit2Line}
                                             onClick={() => setStep(2)}
                                         >
                                             Edit
@@ -1542,7 +1542,7 @@ export default function Create({ departments, workplaces = [] }: Props) {
                                 <div className="p-5 rounded-xl bg-muted/40 border border-border space-y-3.5">
                                     <div className="flex items-center justify-between pb-2.5 border-b border-border/60">
                                         <div className="flex items-center gap-2">
-                                            <Calendar className="w-4 h-4 text-[#0066cc] dark:text-[#2997ff]" />
+                                            <RiCalendarLine className="w-4 h-4 text-[#0066cc] dark:text-[#2997ff]" />
                                             <span className="text-sm font-bold uppercase tracking-wider text-foreground">
                                                 Statutory Milestones
                                             </span>
@@ -1551,7 +1551,7 @@ export default function Create({ departments, workplaces = [] }: Props) {
                                             type="button"
                                             variant="ghost"
                                             size="xs"
-                                            leadingIcon={Edit3}
+                                            leadingIcon={RiEdit2Line}
                                             onClick={() => setStep(3)}
                                         >
                                             Edit
@@ -1594,7 +1594,7 @@ export default function Create({ departments, workplaces = [] }: Props) {
                                 <div className="p-5 rounded-xl bg-muted/40 border border-border space-y-3.5">
                                     <div className="flex items-center justify-between pb-2.5 border-b border-border/60">
                                         <div className="flex items-center gap-2">
-                                            <CreditCard className="w-4 h-4 text-[#0066cc] dark:text-[#2997ff]" />
+                                            <RiBankCardLine className="w-4 h-4 text-[#0066cc] dark:text-[#2997ff]" />
                                             <span className="text-sm font-bold uppercase tracking-wider text-foreground">
                                                 Gross Pay &amp; Banking
                                             </span>
@@ -1603,7 +1603,7 @@ export default function Create({ departments, workplaces = [] }: Props) {
                                             type="button"
                                             variant="ghost"
                                             size="xs"
-                                            leadingIcon={Edit3}
+                                            leadingIcon={RiEdit2Line}
                                             onClick={() => setStep(4)}
                                         >
                                             Edit
@@ -1653,7 +1653,7 @@ export default function Create({ departments, workplaces = [] }: Props) {
                                 type="button"
                                 variant="secondary"
                                 size="medium"
-                                leadingIcon={ArrowLeft}
+                                leadingIcon={RiArrowLeftLine}
                                 onClick={prevStep}
                             >
                                 Previous
@@ -1667,7 +1667,7 @@ export default function Create({ departments, workplaces = [] }: Props) {
                                 type="button"
                                 variant="primary"
                                 size="medium"
-                                trailingIcon={ArrowRight}
+                                trailingIcon={RiArrowRightLine}
                                 onClick={nextStep}
                             >
                                 Continue
@@ -1679,7 +1679,7 @@ export default function Create({ departments, workplaces = [] }: Props) {
                                 variant="primary"
                                 size="medium"
                                 disabled={processing}
-                                leadingIcon={CheckCircle2}
+                                leadingIcon={RiCheckboxCircleLine}
                             >
                                 {processing ? 'Enlisting Personnel...' : 'Complete Onboarding & Save Employee'}
                             </Button>

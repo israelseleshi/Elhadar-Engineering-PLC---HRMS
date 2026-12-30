@@ -1,8 +1,8 @@
-﻿import { FormEventHandler } from 'react';
+import { FormEventHandler } from 'react';
 import { Head, router, useForm } from '@inertiajs/react';
 import GuestLayout from '@/Layouts/GuestLayout';
 import { Button } from '@/Components/boardui/components/base/buttons/button';
-import { MailCheck } from 'lucide-react';
+import { RiMailCheckLine } from '@remixicon/react';
 
 export default function VerifyEmail({ status }: { status?: string }) {
     const { post, processing } = useForm({});
@@ -17,7 +17,7 @@ export default function VerifyEmail({ status }: { status?: string }) {
             <Head title="Email Verification" />
             <div className="mb-5">
                 <div className="flex items-center gap-2 mb-1.5">
-                    <MailCheck className="w-4 h-4 text-primary" aria-hidden />
+                    <RiMailCheckLine className="w-4 h-4 text-primary" aria-hidden />
                     <h2 className="text-title-3-semibold tracking-tight text-text-primary">Verify your email</h2>
                 </div>
                 <p className="text-sm text-text-secondary leading-relaxed">

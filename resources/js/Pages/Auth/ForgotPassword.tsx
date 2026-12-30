@@ -1,9 +1,9 @@
-﻿import GuestLayout from '@/Layouts/GuestLayout';
+import GuestLayout from '@/Layouts/GuestLayout';
 import { Button, ButtonLink } from '@/Components/boardui/components/base/buttons/button';
 import { Input } from '@/Components/boardui/components/base/input/input';
 import { Head, useForm } from '@inertiajs/react';
 import { FormEventHandler } from 'react';
-import { ArrowLeft } from 'lucide-react';
+import { RiArrowLeftLine } from '@remixicon/react';
 
 export default function ForgotPassword({ status }: { status?: string }) {
     const { data, setData, post, processing, errors } = useForm({
@@ -52,7 +52,7 @@ export default function ForgotPassword({ status }: { status?: string }) {
                         href={route('login')}
                         variant="ghost"
                         size="small"
-                        leadingIcon={ArrowLeft}
+                        leadingIcon={RiArrowLeftLine}
                         className="justify-center sm:justify-start"
                     >
                         Back to Sign In

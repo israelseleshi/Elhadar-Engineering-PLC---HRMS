@@ -9,17 +9,17 @@ import {
 import { toast } from '@/Components/board/toast';
 import axios from 'axios';
 import {
-    AlertTriangle,
-    Bell,
-    CheckCircle2,
-    Download,
-    FileText,
-    Pin,
-    Shield,
-    ShieldCheck,
-    Clock,
-    User as UserIcon,
-} from 'lucide-react';
+    RiAlertLine,
+    RiNotification3Line,
+    RiCheckboxCircleLine,
+    RiDownloadLine,
+    RiFileTextLine,
+    RiPushpinLine,
+    RiShieldLine,
+    RiShieldCheckLine,
+    RiTimeLine,
+    RiUserLine,
+} from '@remixicon/react';
 
 export interface AnnouncementItem {
     id: number;
@@ -131,13 +131,13 @@ export default function AnnouncementReaderModal({
             case 'critical':
                 return (
                     <Chip variant="caption" color="rose">
-                        <AlertTriangle className="mr-1 h-3 w-3" aria-hidden /> Critical Notice
+                        <RiAlertLine className="mr-1 h-3 w-3" aria-hidden /> Critical Notice
                     </Chip>
                 );
             case 'important':
                 return (
                     <Chip variant="caption" color="yellow">
-                        <Bell className="mr-1 h-3 w-3" aria-hidden /> Important
+                        <RiNotification3Line className="mr-1 h-3 w-3" aria-hidden /> Important
                     </Chip>
                 );
             default:
@@ -193,7 +193,7 @@ export default function AnnouncementReaderModal({
                         {getCategoryBadge(announcement.category)}
                         {announcement.is_pinned && (
                             <Chip variant="caption" color="blue">
-                                <Pin className="mr-1 h-2.5 w-2.5" aria-hidden /> Pinned
+                                <RiPushpinLine className="mr-1 h-2.5 w-2.5" aria-hidden /> Pinned
                             </Chip>
                         )}
                     </div>
@@ -221,12 +221,12 @@ export default function AnnouncementReaderModal({
 
                 <div className="flex items-center gap-4 text-xs text-muted-foreground mt-2.5 flex-wrap">
                     <div className="flex items-center gap-1.5">
-                        <Clock className="w-3.5 h-3.5" />
+                        <RiTimeLine className="w-3.5 h-3.5" />
                         <span>{formatGregorianDate(announcement.published_at || announcement.created_at)}</span>
                     </div>
                     {announcement.creator && (
                         <div className="flex items-center gap-1.5">
-                            <UserIcon className="w-3.5 h-3.5" />
+                            <RiUserLine className="w-3.5 h-3.5" />
                             <span>
                                 Issued by:{' '}
                                 <strong className="text-text-primary font-medium">{announcement.creator.name}</strong> (
@@ -248,7 +248,7 @@ export default function AnnouncementReaderModal({
                     <div className="mt-4 p-4 rounded-xl border border-border/80 bg-accent/40 flex items-center justify-between gap-3 transition-colors hover:bg-accent/70">
                         <div className="flex items-center gap-3 min-w-0">
                             <div className="w-10 h-10 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
-                                <FileText className="w-5 h-5" />
+                                <RiFileTextLine className="w-5 h-5" />
                             </div>
                             <div className="min-w-0">
                                 <p className="text-xs font-semibold text-text-primary truncate">
@@ -265,7 +265,7 @@ export default function AnnouncementReaderModal({
                             rel="noopener noreferrer"
                             download
                             size="small"
-                            leadingIcon={Download}
+                            leadingIcon={RiDownloadLine}
                             className="shrink-0 rounded-lg"
                         >
                             Download
@@ -284,9 +284,9 @@ export default function AnnouncementReaderModal({
                     >
                         <div className="flex items-start gap-3">
                             {isAcknowledged ? (
-                                <ShieldCheck className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+                                <RiShieldCheckLine className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                             ) : (
-                                <Shield className="w-5 h-5 text-primary shrink-0 mt-0.5" />
+                                <RiShieldLine className="w-5 h-5 text-primary shrink-0 mt-0.5" />
                             )}
                             <div className="flex-1 min-w-0">
                                 <h4 className="text-xs font-semibold uppercase tracking-wider">
@@ -304,7 +304,7 @@ export default function AnnouncementReaderModal({
                                             size="small"
                                             onClick={handleAcknowledge}
                                             disabled={acknowledging}
-                                            leadingIcon={CheckCircle2}
+                                            leadingIcon={RiCheckboxCircleLine}
                                             className="rounded-lg"
                                         >
                                             {acknowledging ? 'Recording...' : 'I Acknowledge & Confirm Receipt'}

@@ -16,16 +16,16 @@ import {
     TableRow,
 } from '@/Components/boardui/components/base/table/table';
 import ExcelColumnFilter from '@/Components/ExcelColumnFilter';
-import { 
-    CalendarClock, 
-    CheckCircle2, 
-    AlertTriangle, 
-    Search, 
-    Users, 
-    Eye, 
-    Building2,
-    Clock
-} from 'lucide-react';
+import {
+    RiCalendarScheduleLine,
+    RiCheckboxCircleLine,
+    RiAlertLine,
+    RiSearchLine,
+    RiGroupLine,
+    RiEyeLine,
+    RiBuilding2Line,
+    RiTimeLine,
+} from '@remixicon/react';
 
 interface Candidate {
     id: number;
@@ -141,7 +141,7 @@ export default function Index({ candidates, filters, stats, departments = [] }: 
                             </p>
                         </div>
                         <div className="w-10 h-10 rounded-xs bg-muted/40 text-primary flex items-center justify-center font-bold">
-                            <Clock className="w-5 h-5" />
+                            <RiTimeLine className="w-5 h-5" />
                         </div>
                     </BoardCardContent>
                 </BoardCard>
@@ -157,7 +157,7 @@ export default function Index({ candidates, filters, stats, departments = [] }: 
                             </p>
                         </div>
                         <div className="w-10 h-10 rounded-xs bg-destructive/10 text-destructive border border-destructive/25 flex items-center justify-center font-bold">
-                            <AlertTriangle className="w-5 h-5" />
+                            <RiAlertLine className="w-5 h-5" />
                         </div>
                     </BoardCardContent>
                 </BoardCard>
@@ -173,7 +173,7 @@ export default function Index({ candidates, filters, stats, departments = [] }: 
                             </p>
                         </div>
                         <div className="w-10 h-10 rounded-xs bg-muted/40 text-primary flex items-center justify-center font-bold">
-                            <CheckCircle2 className="w-5 h-5" />
+                            <RiCheckboxCircleLine className="w-5 h-5" />
                         </div>
                     </BoardCardContent>
                 </BoardCard>
@@ -192,7 +192,7 @@ export default function Index({ candidates, filters, stats, departments = [] }: 
                                 onKeyDown={(e) => {
                                     if (e.key === 'Enter') handleFilter({ search });
                                 }}
-                                leadingIcon={Search}
+                                leadingIcon={RiSearchLine}
                                 fieldClassName="h-10 bg-background border-input text-foreground"
                                 inputClassName="text-xs"
                             />
@@ -369,7 +369,7 @@ export default function Index({ candidates, filters, stats, departments = [] }: 
                                                 data-tour={candidate.id === firstConfirmableId ? 'probation-confirm-btn' : undefined}
                                                 onClick={() => handleConfirm(candidate)}
                                                 size="small"
-                                                leadingIcon={CheckCircle2}
+                                                leadingIcon={RiCheckboxCircleLine}
                                                 className="font-bold text-xs"
                                             >
                                                 Confirm
@@ -379,7 +379,7 @@ export default function Index({ candidates, filters, stats, departments = [] }: 
                                             <Button
                                                 variant="secondary"
                                                 size="small"
-                                                leadingIcon={Eye}
+                                                leadingIcon={RiEyeLine}
                                                 className="font-semibold text-xs"
                                             >
                                                 Profile
@@ -425,7 +425,7 @@ export default function Index({ candidates, filters, stats, departments = [] }: 
                 onOpenChange={(open) => !open && setCandidateToConfirm(null)}
                 title={
                     <span className="flex items-center gap-2">
-                        <CheckCircle2 className="w-5 h-5 text-primary" />
+                        <RiCheckboxCircleLine className="w-5 h-5 text-primary" />
                         Confirm Permanent Appointment
                     </span>
                 }

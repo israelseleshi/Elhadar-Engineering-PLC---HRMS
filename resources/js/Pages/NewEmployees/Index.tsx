@@ -18,15 +18,15 @@ import {
     TableRow
 } from '@/Components/boardui/components/base/table/table';
 import {
-    Users,
-    MapPin,
-    Eye,
-    Search,
-    CheckCircle2,
-    Briefcase,
-    Calendar,
-    X
-} from 'lucide-react';
+    RiGroupLine,
+    RiMapPinLine,
+    RiEyeLine,
+    RiSearchLine,
+    RiCheckboxCircleLine,
+    RiBriefcaseLine,
+    RiCalendarLine,
+    RiCloseLine,
+} from '@remixicon/react';
 
 interface NewHireItem {
     id: number;
@@ -160,7 +160,7 @@ export default function Index({ newHires, filters, stats, departments, workplace
                         color="lime"
                         variant="subtle"
                         showDot={false}
-                        label={<span className="inline-flex items-center gap-1"><CheckCircle2 className="w-3 h-3" /> Permanent</span>}
+                        label={<span className="inline-flex items-center gap-1"><RiCheckboxCircleLine className="w-3 h-3" /> Permanent</span>}
                     />
                 );
             case 'Contract':
@@ -195,7 +195,7 @@ export default function Index({ newHires, filters, stats, departments, workplace
                             onClick={clearFilters}
                             variant="secondary"
                             size="small"
-                            leadingIcon={X}
+                            leadingIcon={RiCloseLine}
                             className="gap-1.5 rounded-md text-xs font-medium"
                         >
                             Clear Filters
@@ -205,7 +205,7 @@ export default function Index({ newHires, filters, stats, departments, workplace
                         <Button
                             size="small"
                             variant="secondary"
-                            leadingIcon={Users}
+                            leadingIcon={RiGroupLine}
                             className="gap-1.5 rounded-md text-xs font-medium"
                         >
                             Full Staff Directory
@@ -263,7 +263,7 @@ export default function Index({ newHires, filters, stats, departments, workplace
                             onKeyDown={(e) => {
                                 if (e.key === 'Enter') handleFilter({ search });
                             }}
-                            leadingIcon={Search}
+                            leadingIcon={RiSearchLine}
                             className="md:col-span-1"
                             fieldClassName="h-10 bg-background border-input text-foreground"
                         />
@@ -495,7 +495,7 @@ export default function Index({ newHires, filters, stats, departments, workplace
                                     <span className={`inline-flex items-center gap-1 text-xs font-semibold ${
                                         emp.work_place === 'Project' ? 'text-primary' : 'text-foreground/90'
                                     }`}>
-                                        <MapPin className="w-3 h-3" />
+                                        <RiMapPinLine className="w-3 h-3" />
                                         {emp.work_place}
                                     </span>
                                 </TableCell>
@@ -521,7 +521,7 @@ export default function Index({ newHires, filters, stats, departments, workplace
                                         <Button
                                             variant="secondary"
                                             size="small"
-                                            leadingIcon={Eye}
+                                            leadingIcon={RiEyeLine}
                                             className="gap-1.5 rounded-xl text-xs font-semibold"
                                         >
                                             View Profile
@@ -560,15 +560,15 @@ export default function Index({ newHires, filters, stats, departments, workplace
 
                                     <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
                                         <span className="inline-flex items-center gap-1">
-                                            <MapPin className="h-3 w-3" />
+                                            <RiMapPinLine className="h-3 w-3" />
                                             {emp.work_place}
                                         </span>
                                         <span className="inline-flex items-center gap-1">
-                                            <Calendar className="h-3 w-3" />
+                                            <RiCalendarLine className="h-3 w-3" />
                                             {formatDate(emp.employment_date)}
                                         </span>
                                         <span className="inline-flex items-center gap-1">
-                                            <Briefcase className="h-3 w-3" />
+                                            <RiBriefcaseLine className="h-3 w-3" />
                                             {formatTenure(emp.days_since_joining)}
                                         </span>
                                     </div>
@@ -584,7 +584,7 @@ export default function Index({ newHires, filters, stats, departments, workplace
                                         <Button
                                             variant="secondary"
                                             size="small"
-                                            leadingIcon={Eye}
+                                            leadingIcon={RiEyeLine}
                                             className="w-full gap-1.5 rounded-xl text-xs font-semibold"
                                         >
                                             View Profile
@@ -625,7 +625,7 @@ export default function Index({ newHires, filters, stats, departments, workplace
 
             {/* Cutoff Notice */}
             <div className="mt-4 flex items-start gap-2 text-[11px] text-muted-foreground">
-                <Briefcase className="w-3.5 h-3.5 text-primary mt-0.5 shrink-0" />
+                <RiBriefcaseLine className="w-3.5 h-3.5 text-primary mt-0.5 shrink-0" />
                 <p>
                     This roster is scoped to employees whose employment date is on or after{' '}
                     <strong className="text-foreground/90">{formatDate(cutoff)}</strong> (Hamle 1, 2018 E.C.).

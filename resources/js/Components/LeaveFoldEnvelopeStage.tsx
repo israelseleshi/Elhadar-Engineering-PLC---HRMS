@@ -1,5 +1,10 @@
-import { motion } from 'framer-motion';
-import { CheckCircle2, Plane, ShieldCheck, Sparkles } from 'lucide-react';
+import { motion } from 'motion/react';
+import {
+    RiCheckboxCircleLine,
+    RiPlaneLine,
+    RiShieldCheckLine,
+    RiSparkling2Line,
+} from '@remixicon/react';
 
 export type EnvelopeDispatchPhase = 'idle' | 'folding' | 'sealing' | 'flying';
 
@@ -254,9 +259,9 @@ export default function LeaveFoldEnvelopeStage({ phase, snapshot }: LeaveFoldEnv
                     >
                         <div className="w-12 h-12 rounded-full bg-gradient-to-br from-[#38bdf8] via-[#0066cc] to-[#082459] ring-[3px] ring-white shadow-[0_10px_25px_rgba(0,102,204,0.55)] flex items-center justify-center text-white">
                             {isFlying ? (
-                                <Plane className="w-5 h-5 -rotate-12" />
+                                <RiPlaneLine className="w-5 h-5 -rotate-12" />
                             ) : (
-                                <ShieldCheck className="w-5 h-5" />
+                                <RiShieldCheckLine className="w-5 h-5" />
                             )}
                         </div>
                     </motion.div>
@@ -273,9 +278,9 @@ export default function LeaveFoldEnvelopeStage({ phase, snapshot }: LeaveFoldEnv
             >
                 <div className="inline-flex items-center gap-2 rounded-full bg-[#0066cc]/10 dark:bg-sky-500/15 border border-[#0066cc]/25 px-3.5 py-1 text-xs font-semibold text-[#0066cc] dark:text-sky-300">
                     {isFlying ? (
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
+                        <RiCheckboxCircleLine className="w-3.5 h-3.5 text-emerald-500" />
                     ) : (
-                        <Sparkles className="w-3.5 h-3.5 animate-pulse" />
+                        <RiSparkling2Line className="w-3.5 h-3.5 animate-pulse" />
                     )}
                     <span>{statusCopy}</span>
                 </div>

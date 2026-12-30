@@ -19,24 +19,24 @@ import { Select, SelectItem } from '@/Components/boardui/components/base/select/
 import { SegmentedControl, SegmentedControlItem } from '@/Components/boardui/components/base/segmented-control/segmented-control';
 import { toast } from '@/Components/board/toast';
 import {
-    ArrowLeft,
-    Compass,
-    FileText,
-    Megaphone,
-    Pin,
-    Save,
-    Shield,
-    Upload,
-    X,
-    AlertTriangle,
-    Bell,
-    Users,
-    Building2,
-    MapPin,
-    Smartphone,
-    Smile,
-    Trash2,
-} from 'lucide-react';
+    RiArrowLeftLine,
+    RiCompass3Line,
+    RiFileTextLine,
+    RiMegaphoneLine,
+    RiPushpinLine,
+    RiSaveLine,
+    RiShieldLine,
+    RiUpload2Line,
+    RiCloseLine,
+    RiAlertLine,
+    RiNotification3Line,
+    RiGroupLine,
+    RiBuilding2Line,
+    RiMapPinLine,
+    RiSmartphoneLine,
+    RiEmotionHappyLine,
+    RiDeleteBinLine,
+} from '@remixicon/react';
 
 interface AnnouncementRecord {
     id: number;
@@ -296,7 +296,7 @@ export default function AnnouncementsEdit({
                     type="button"
                     variant="ghost"
                     size="small"
-                    leadingIcon={ArrowLeft}
+                    leadingIcon={RiArrowLeftLine}
                     onClick={() => router.visit(route('announcements.index'))}
                     data-tour="edit-back-btn"
                     className="-ml-2 text-muted-foreground hover:text-foreground"
@@ -308,7 +308,7 @@ export default function AnnouncementsEdit({
                     type="button"
                     variant="secondary"
                     size="small"
-                    leadingIcon={Compass}
+                    leadingIcon={RiCompass3Line}
                     onClick={() => setIsTourOpen(true)}
                     data-tour="edit-tour-btn"
                 >
@@ -414,7 +414,7 @@ export default function AnnouncementsEdit({
                                     {announcement.attachment_url && !data.remove_attachment && !data.attachment && (
                                         <div className="p-3 mb-3 rounded-xl border border-primary/20 bg-primary/5 flex items-center justify-between gap-3">
                                             <div className="flex items-center gap-2 min-w-0">
-                                                <FileText className="w-4 h-4 text-primary shrink-0" />
+                                                <RiFileTextLine className="w-4 h-4 text-primary shrink-0" />
                                                 <span className="text-xs font-medium text-foreground truncate">
                                                     {announcement.attachment_name || 'Existing Attachment'}
                                                 </span>
@@ -423,7 +423,7 @@ export default function AnnouncementsEdit({
                                                 type="button"
                                                 variant="ghost"
                                                 size="xs"
-                                                leadingIcon={X}
+                                                leadingIcon={RiCloseLine}
                                                 onClick={() => setData('remove_attachment', true)}
                                                 className="text-destructive"
                                             >
@@ -435,7 +435,7 @@ export default function AnnouncementsEdit({
                                     {data.attachment ? (
                                         <div className="p-3 rounded-xl border border-primary/20 bg-primary/5 flex items-center justify-between gap-3">
                                             <div className="flex items-center gap-2 min-w-0">
-                                                <FileText className="w-4 h-4 text-primary shrink-0" />
+                                                <RiFileTextLine className="w-4 h-4 text-primary shrink-0" />
                                                 <span className="text-xs font-medium text-foreground truncate">
                                                     New: {data.attachment.name}
                                                 </span>
@@ -445,14 +445,14 @@ export default function AnnouncementsEdit({
                                                 variant="ghost"
                                                 size="xs"
                                                 iconOnly
-                                                leadingIcon={X}
+                                                leadingIcon={RiCloseLine}
                                                 aria-label="Remove replacement attachment"
                                                 onClick={() => setData('attachment', null)}
                                             />
                                         </div>
                                     ) : (
                                         <label className="border-2 border-dashed border-border/80 hover:border-primary/50 rounded-xl p-5 flex flex-col items-center justify-center gap-2 cursor-pointer transition-colors bg-muted/10 hover:bg-muted/20">
-                                            <Upload className="w-6 h-6 text-muted-foreground" />
+                                            <RiUpload2Line className="w-6 h-6 text-muted-foreground" />
                                             <span className="text-xs font-medium text-foreground">
                                                 {announcement.attachment_url && !data.remove_attachment ? 'Upload replacement circular' : 'Click to upload circular file'}
                                             </span>
@@ -477,19 +477,19 @@ export default function AnnouncementsEdit({
                         <BoardCard data-tour="edit-audience-selector" className="rounded-2xl border border-border/80 shadow-xs bg-card">
                             <BoardCardHeader className="p-6 pb-3">
                                 <BoardCardTitle className="text-base sm:text-lg font-bold text-foreground tracking-tight flex items-center gap-2">
-                                    <Users className="w-4 h-4 text-primary" />
+                                    <RiGroupLine className="w-4 h-4 text-primary" />
                                     <span>Target Audience Segmentation</span>
                                 </BoardCardTitle>
                             </BoardCardHeader>
                             <BoardCardContent className="p-6 pt-2 space-y-4">
                                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                                     {[
-                                        { id: 'all', label: 'All Staff', icon: Users },
-                                        { id: 'departments', label: 'By Department', icon: Building2 },
-                                        { id: 'work_places', label: 'By Project Site', icon: MapPin },
-                                        { id: 'roles', label: 'By Level', icon: Shield },
-                                        { id: 'contract_types', label: 'By Contract', icon: FileText },
-                                        { id: 'custom', label: 'Specific Staff', icon: Users },
+                                        { id: 'all', label: 'All Staff', icon: RiGroupLine },
+                                        { id: 'departments', label: 'By Department', icon: RiBuilding2Line },
+                                        { id: 'work_places', label: 'By Project Site', icon: RiMapPinLine },
+                                        { id: 'roles', label: 'By Level', icon: RiShieldLine },
+                                        { id: 'contract_types', label: 'By Contract', icon: RiFileTextLine },
+                                        { id: 'custom', label: 'Specific Staff', icon: RiGroupLine },
                                     ].map((t) => {
                                         const isSelected = data.target_type === t.id;
                                         return (
@@ -649,7 +649,7 @@ export default function AnnouncementsEdit({
                             variant="primary"
                             size="medium"
                             disabled={processing}
-                            leadingIcon={Save}
+                            leadingIcon={RiSaveLine}
                             data-tour="edit-save-btn"
                             className="w-full"
                         >

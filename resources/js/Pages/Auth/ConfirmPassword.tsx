@@ -1,9 +1,9 @@
-﻿import { FormEventHandler } from 'react';
+import { FormEventHandler } from 'react';
 import { Head, useForm } from '@inertiajs/react';
 import GuestLayout from '@/Layouts/GuestLayout';
 import { Input } from '@/Components/boardui/components/base/input/input';
 import { Button } from '@/Components/boardui/components/base/buttons/button';
-import { ShieldCheck } from 'lucide-react';
+import { RiShieldCheckLine } from '@remixicon/react';
 
 export default function ConfirmPassword() {
     const { data, setData, post, processing, errors, reset } = useForm({ password: '' });
@@ -18,7 +18,7 @@ export default function ConfirmPassword() {
             <Head title="Confirm Password" />
             <div className="mb-5">
                 <div className="flex items-center gap-2 mb-1.5">
-                    <ShieldCheck className="w-4 h-4 text-primary" aria-hidden />
+                    <RiShieldCheckLine className="w-4 h-4 text-primary" aria-hidden />
                     <h2 className="text-title-3-semibold tracking-tight text-text-primary">Confirm password</h2>
                 </div>
                 <p className="text-sm text-text-secondary leading-relaxed">This is a secure area. Please confirm your password before continuing.</p>

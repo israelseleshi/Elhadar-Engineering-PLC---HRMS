@@ -2,23 +2,23 @@ import { useEffect, useRef, useState } from 'react';
 import { router, usePage } from '@inertiajs/react';
 import { useTheme } from 'next-themes';
 import axios from 'axios';
-import { motion } from 'framer-motion';
+import { motion } from 'motion/react';
 import { PageProps } from '@/types';
 import AnnouncementReaderModal, { AnnouncementItem } from './AnnouncementReaderModal';
 import {
-    Pin,
-    AlertTriangle,
-    Bell,
-    Shield,
-    FileText,
-    ChevronRight,
-    RotateCcw,
-    Plus,
-    LayoutGrid,
-    List,
-    CheckCircle2,
-    Paperclip,
-} from 'lucide-react';
+    RiPushpinLine,
+    RiAlertLine,
+    RiNotification3Line,
+    RiShieldLine,
+    RiFileTextLine,
+    RiArrowRightSLine,
+    RiRestartLine,
+    RiAddLine,
+    RiLayoutGridLine,
+    RiListUnordered,
+    RiCheckboxCircleLine,
+    RiAttachment2,
+} from '@remixicon/react';
 import { Chip } from '@/Components/boardui/components/base/badges/chip';
 import { Button } from '@/Components/boardui/components/base/buttons/button';
 import {
@@ -189,7 +189,7 @@ export default function NoticeBoardWidget() {
                 >
                     <div className="max-w-md mx-auto py-6 flex flex-col items-center relative z-10">
                         <div className="w-12 h-12 rounded-full bg-red-600 text-white flex items-center justify-center mb-3 shadow-[0_4px_10px_rgba(0,0,0,0.3)] ring-2 ring-white/60">
-                            <Pin className="w-6 h-6 rotate-45" />
+                            <RiPushpinLine className="w-6 h-6 rotate-45" />
                         </div>
                         <h3 className="text-base font-bold text-amber-950 dark:text-zinc-100 tracking-tight drop-shadow-xs">
                             Notice Board is Clean
@@ -201,7 +201,7 @@ export default function NoticeBoardWidget() {
                             <Button
                                 type="button"
                                 size="small"
-                                leadingIcon={Plus}
+                                leadingIcon={RiAddLine}
                                 onClick={() => router.visit(route('announcements.create'))}
                                 className="mt-4 rounded-full shadow-md"
                             >
@@ -247,7 +247,7 @@ export default function NoticeBoardWidget() {
                         <div className="p-3.5 sm:p-4 border-b border-black/[0.08] dark:border-white/[0.1] bg-white/92 dark:bg-[#18181b]/95 backdrop-blur-xl flex flex-col md:flex-row md:items-center justify-between gap-3 relative z-10 shadow-xs">
                             <div className="flex items-center gap-3">
                                 <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-300 via-amber-400 to-amber-600 text-amber-950 flex items-center justify-center shrink-0 shadow-sm ring-1 ring-white/80 dark:ring-white/10">
-                                    <Pin className="w-5 h-5 -rotate-12 fill-amber-950/25" />
+                                    <RiPushpinLine className="w-5 h-5 -rotate-12 fill-amber-950/25" />
                                 </div>
                                 <div>
                                     <div className="flex items-center gap-2">
@@ -307,13 +307,13 @@ export default function NoticeBoardWidget() {
                                         id="pinboard"
                                         aria-label="Interactive Corkboard View"
                                     >
-                                        <LayoutGrid className="w-3.5 h-3.5" aria-hidden />
+                                        <RiLayoutGridLine className="w-3.5 h-3.5" aria-hidden />
                                     </SegmentedControlItem>
                                     <SegmentedControlItem
                                         id="list"
                                         aria-label="Compact List View"
                                     >
-                                        <List className="w-3.5 h-3.5" aria-hidden />
+                                        <RiListUnordered className="w-3.5 h-3.5" aria-hidden />
                                     </SegmentedControlItem>
                                 </SegmentedControl>
 
@@ -324,7 +324,7 @@ export default function NoticeBoardWidget() {
                                         variant="ghost"
                                         size="xs"
                                         iconOnly
-                                        leadingIcon={RotateCcw}
+                                        leadingIcon={RiRestartLine}
                                         onClick={resetBoardPositions}
                                         aria-label="Reset dragged sticky note positions"
                                         title="Reset dragged sticky note positions"
@@ -336,7 +336,7 @@ export default function NoticeBoardWidget() {
                                     <Button
                                         type="button"
                                         size="xs"
-                                        leadingIcon={Plus}
+                                        leadingIcon={RiAddLine}
                                         onClick={() => router.visit(route('announcements.create'))}
                                         className="rounded-full"
                                     >
@@ -349,7 +349,7 @@ export default function NoticeBoardWidget() {
                                     type="button"
                                     variant="ghost"
                                     size="xs"
-                                    trailingIcon={ChevronRight}
+                                    trailingIcon={RiArrowRightSLine}
                                     onClick={() => router.visit(route('announcements.index'))}
                                     className="shrink-0 text-primary"
                                 >
@@ -454,17 +454,17 @@ export default function NoticeBoardWidget() {
                                                             <div className="flex items-center gap-1.5 flex-wrap">
                                                                 {isCritical ? (
                                                                     <span className="text-[10px] uppercase tracking-wider font-extrabold px-2 py-0.5 rounded-sm bg-red-600 text-white shadow-xs flex items-center gap-1">
-                                                                        <AlertTriangle className="w-2.5 h-2.5" />
+                                                                        <RiAlertLine className="w-2.5 h-2.5" />
                                                                         CRITICAL
                                                                     </span>
                                                                 ) : isImportant ? (
                                                                     <span className="text-[10px] uppercase tracking-wider font-bold px-2 py-0.5 rounded-sm bg-amber-500 text-white shadow-xs flex items-center gap-1">
-                                                                        <Bell className="w-2.5 h-2.5" />
+                                                                        <RiNotification3Line className="w-2.5 h-2.5" />
                                                                         IMPORTANT
                                                                     </span>
                                                                 ) : item.is_pinned ? (
                                                                     <span className="text-[10px] uppercase tracking-wider font-bold px-2 py-0.5 rounded-sm bg-yellow-600 text-white shadow-xs flex items-center gap-1">
-                                                                        <Pin className="w-2.5 h-2.5" />
+                                                                        <RiPushpinLine className="w-2.5 h-2.5" />
                                                                         PINNED
                                                                     </span>
                                                                 ) : (
@@ -518,12 +518,12 @@ export default function NoticeBoardWidget() {
                                                                 >
                                                                     {item.is_acknowledged ? (
                                                                         <>
-                                                                            <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+                                                                            <RiCheckboxCircleLine className="w-3 h-3 text-emerald-600" />
                                                                             <span>Signed</span>
                                                                         </>
                                                                     ) : (
                                                                         <>
-                                                                            <Shield className="w-3 h-3 text-amber-800" />
+                                                                            <RiShieldLine className="w-3 h-3 text-amber-800" />
                                                                             <span>Sign-off</span>
                                                                         </>
                                                                     )}
@@ -532,7 +532,7 @@ export default function NoticeBoardWidget() {
 
                                                             {item.attachment_url && (
                                                                 <span className={`text-[10px] font-bold flex items-center gap-0.5 ${palette.muted}`}>
-                                                                    <Paperclip className="w-3 h-3" />
+                                                                    <RiAttachment2 className="w-3 h-3" />
                                                                     <span>PDF</span>
                                                                 </span>
                                                             )}
@@ -572,13 +572,13 @@ export default function NoticeBoardWidget() {
                                         >
                                             <div className="shrink-0 mt-0.5">
                                                 {isCritical ? (
-                                                    <AlertTriangle className="w-4 h-4 text-red-600 dark:text-red-400" />
+                                                    <RiAlertLine className="w-4 h-4 text-red-600 dark:text-red-400" />
                                                 ) : isImportant ? (
-                                                    <Bell className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+                                                    <RiNotification3Line className="w-4 h-4 text-amber-600 dark:text-amber-400" />
                                                 ) : item.is_pinned ? (
-                                                    <Pin className="w-4 h-4 text-amber-800 dark:text-amber-400" />
+                                                    <RiPushpinLine className="w-4 h-4 text-amber-800 dark:text-amber-400" />
                                                 ) : (
-                                                    <FileText className="w-4 h-4 text-amber-900 dark:text-zinc-400" />
+                                                    <RiFileTextLine className="w-4 h-4 text-amber-900 dark:text-zinc-400" />
                                                 )}
                                             </div>
 
@@ -617,7 +617,7 @@ export default function NoticeBoardWidget() {
                                                                 item.is_acknowledged ? 'text-emerald-800 dark:text-emerald-400' : 'text-amber-950 dark:text-amber-300 font-bold'
                                                             }`}
                                                         >
-                                                            <Shield className="w-2.5 h-2.5" />
+                                                            <RiShieldLine className="w-2.5 h-2.5" />
                                                             {item.is_acknowledged ? 'Signed' : 'Sign-off Required'}
                                                         </span>
                                                     )}

@@ -28,33 +28,33 @@ import {
 } from '@/Components/boardui/components/base/modal/modal';
 import { gcToEc, ecToGc, formatEthiopianDisplay } from '@/lib/ethiopianDate';
 import { formatEthPhoneInput, formatEthPhone } from '@/lib/utils';
-import { 
-    User, 
-    Briefcase, 
-    Calendar, 
-    CreditCard, 
-    Save, 
-    ArrowLeft, 
-    TrendingUp, 
-    Plus,
-    X,
-    Building2,
-    ShieldCheck,
-    Camera,
-    Trash2,
-    FileText,
-    GraduationCap,
-    Award,
-    MapPin,
-    AlertCircle,
-    CheckCircle2,
-    RotateCcw,
-    Sparkles,
-    Check,
-    UploadCloud,
-    Phone,
-    Eye
-} from 'lucide-react';
+import {
+    RiUserLine,
+    RiBriefcaseLine,
+    RiCalendarLine,
+    RiBankCardLine,
+    RiSaveLine,
+    RiArrowLeftLine,
+    RiLineChartLine,
+    RiAddLine,
+    RiCloseLine,
+    RiBuilding2Line,
+    RiShieldCheckLine,
+    RiCameraLine,
+    RiDeleteBinLine,
+    RiFileTextLine,
+    RiGraduationCapLine,
+    RiAwardLine,
+    RiMapPinLine,
+    RiErrorWarningLine,
+    RiCheckboxCircleLine,
+    RiRestartLine,
+    RiSparkling2Line,
+    RiCheckLine,
+    RiUploadCloud2Line,
+    RiPhoneLine,
+    RiEyeLine,
+} from '@remixicon/react';
 
 interface SalaryRecord {
     id: number;
@@ -174,13 +174,13 @@ const ETHIOPIAN_BANKS = [
 ];
 
 const SECTIONS = [
-    { id: 'identity', label: '1. Identity & Personal', icon: User, color: 'text-primary' },
-    { id: 'employment', label: '2. Job Assignment', icon: Briefcase, color: 'text-blue-600 dark:text-blue-400' },
-    { id: 'dates', label: '3. Statutory Dates', icon: Calendar, color: 'text-teal-600 dark:text-teal-400' },
-    { id: 'academic', label: '4. Education & Licenses', icon: GraduationCap, color: 'text-purple-600 dark:text-purple-400' },
-    { id: 'experience', label: '5. Tenure & Performance', icon: Award, color: 'text-sky-600 dark:text-sky-400' },
-    { id: 'financial', label: '6. Banking & Identifiers', icon: CreditCard, color: 'text-amber-600 dark:text-amber-400' },
-    { id: 'compensation', label: '7. Wage & Remarks', icon: TrendingUp, color: 'text-emerald-600 dark:text-emerald-400' },
+    { id: 'identity', label: '1. Identity & Personal', icon: RiUserLine, color: 'text-primary' },
+    { id: 'employment', label: '2. Job Assignment', icon: RiBriefcaseLine, color: 'text-blue-600 dark:text-blue-400' },
+    { id: 'dates', label: '3. Statutory Dates', icon: RiCalendarLine, color: 'text-teal-600 dark:text-teal-400' },
+    { id: 'academic', label: '4. Education & Licenses', icon: RiGraduationCapLine, color: 'text-purple-600 dark:text-purple-400' },
+    { id: 'experience', label: '5. Tenure & Performance', icon: RiAwardLine, color: 'text-sky-600 dark:text-sky-400' },
+    { id: 'financial', label: '6. Banking & Identifiers', icon: RiBankCardLine, color: 'text-amber-600 dark:text-amber-400' },
+    { id: 'compensation', label: '7. Wage & Remarks', icon: RiLineChartLine, color: 'text-emerald-600 dark:text-emerald-400' },
 ];
 
 export default function Edit({ employee, departments, workplaces = [] }: Props) {
@@ -444,7 +444,7 @@ export default function Edit({ employee, departments, workplaces = [] }: Props) 
                             type="button"
                             variant="secondary"
                             size="small"
-                            leadingIcon={ArrowLeft}
+                            leadingIcon={RiArrowLeftLine}
                             onClick={() => router.visit(route('employees.show', employee.id))}
                         >
                             <span className="hidden sm:inline">Profile</span>
@@ -484,7 +484,7 @@ export default function Edit({ employee, departments, workplaces = [] }: Props) 
                                     type="button"
                                     variant="ghost"
                                     size="xs"
-                                    leadingIcon={RotateCcw}
+                                    leadingIcon={RiRestartLine}
                                     onClick={() => setResetConfirmOpen(true)}
                                     title="Discard unsaved changes"
                                 >
@@ -493,7 +493,7 @@ export default function Edit({ employee, departments, workplaces = [] }: Props) 
                             </div>
                         ) : (
                             <Chip variant="caption" color="neutral" className="text-xs gap-1 py-1 hidden sm:inline-flex">
-                                <Check className="w-3 h-3 text-primary" />
+                                <RiCheckLine className="w-3 h-3 text-primary" />
                                 <span>All changes saved</span>
                             </Chip>
                         )}
@@ -502,7 +502,7 @@ export default function Edit({ employee, departments, workplaces = [] }: Props) 
                             type="button"
                             variant="secondary"
                             size="small"
-                            leadingIcon={Eye}
+                            leadingIcon={RiEyeLine}
                             onClick={() => router.visit(route('employees.show', employee.id))}
                             className="hidden lg:inline-flex"
                         >
@@ -513,7 +513,7 @@ export default function Edit({ employee, departments, workplaces = [] }: Props) 
                             type="button"
                             variant="primary"
                             size="small"
-                            leadingIcon={Save}
+                            leadingIcon={RiSaveLine}
                             onClick={handleProfileSubmit}
                             disabled={processing}
                         >
@@ -554,7 +554,7 @@ export default function Edit({ employee, departments, workplaces = [] }: Props) 
             {Object.keys(errors).length > 0 && (
                 <div className="mb-6 p-4 rounded-xl border border-destructive/30 bg-destructive/10 text-destructive text-xs">
                     <div className="flex items-center gap-2 font-bold mb-1">
-                        <AlertCircle className="w-4 h-4 text-destructive" />
+                        <RiErrorWarningLine className="w-4 h-4 text-destructive" />
                         <span>Validation errors found in submitted form:</span>
                     </div>
                     <ul className="list-disc list-inside space-y-0.5 text-destructive/90 pl-2">
@@ -572,7 +572,7 @@ export default function Edit({ employee, departments, workplaces = [] }: Props) 
                         <div>
                             <BoardCardTitle className="text-sm font-bold text-foreground flex items-center gap-2">
                                 <span className="w-7 h-7 rounded-xl bg-primary/10 text-primary flex items-center justify-center font-bold">
-                                    <User className="w-4 h-4" />
+                                    <RiUserLine className="w-4 h-4" />
                                 </span>
                                 <span>1. Personal &amp; Identity Credentials</span>
                             </BoardCardTitle>
@@ -614,7 +614,7 @@ export default function Edit({ employee, departments, workplaces = [] }: Props) 
                                         title="Click or drag new image here"
                                         className="absolute inset-0 h-auto w-auto flex-col rounded-full bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity text-white hover:text-white hover:bg-black/60"
                                     >
-                                        <Camera className="w-6 h-6 mb-1" />
+                                        <RiCameraLine className="w-6 h-6 mb-1" />
                                         <span className="text-[10px] font-bold">{isUploadingPhoto ? 'Uploading...' : 'Change'}</span>
                                     </Button>
                                     {(previewPhotoUrl || employee.profile_photo_url) && (
@@ -623,7 +623,7 @@ export default function Edit({ employee, departments, workplaces = [] }: Props) 
                                             variant="secondary"
                                             size="xs"
                                             iconOnly
-                                            leadingIcon={Trash2}
+                                            leadingIcon={RiDeleteBinLine}
                                             aria-label="Remove profile image"
                                             onClick={handleDeletePhoto}
                                             className="absolute bottom-0 right-0 rounded-full text-destructive"
@@ -646,7 +646,7 @@ export default function Edit({ employee, departments, workplaces = [] }: Props) 
                                             type="button"
                                             variant="secondary"
                                             size="small"
-                                            leadingIcon={UploadCloud}
+                                            leadingIcon={RiUploadCloud2Line}
                                             onClick={() => fileInputRef.current?.click()}
                                             disabled={isUploadingPhoto}
                                         >
@@ -657,7 +657,7 @@ export default function Edit({ employee, departments, workplaces = [] }: Props) 
                                                 type="button"
                                                 variant="ghost"
                                                 size="small"
-                                                leadingIcon={Trash2}
+                                                leadingIcon={RiDeleteBinLine}
                                                 onClick={handleDeletePhoto}
                                                 className="text-destructive"
                                             >
@@ -901,7 +901,7 @@ export default function Edit({ employee, departments, workplaces = [] }: Props) 
                         <div>
                             <BoardCardTitle className="text-sm font-bold text-foreground flex items-center gap-2">
                                 <span className="w-7 h-7 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold">
-                                    <Briefcase className="w-4 h-4" />
+                                    <RiBriefcaseLine className="w-4 h-4" />
                                 </span>
                                 <span>2. Department &amp; Employment Assignment</span>
                             </BoardCardTitle>
@@ -1036,7 +1036,7 @@ export default function Edit({ employee, departments, workplaces = [] }: Props) 
                         <div>
                             <BoardCardTitle className="text-sm font-bold text-foreground flex items-center gap-2">
                                 <span className="w-7 h-7 rounded-xl bg-teal-500/10 text-teal-600 dark:text-teal-400 flex items-center justify-center font-bold">
-                                    <Calendar className="w-4 h-4" />
+                                    <RiCalendarLine className="w-4 h-4" />
                                 </span>
                                 <span>3. Statutory Dates &amp; Milestone Calendars</span>
                             </BoardCardTitle>
@@ -1211,7 +1211,7 @@ export default function Edit({ employee, departments, workplaces = [] }: Props) 
                         <div>
                             <BoardCardTitle className="text-sm font-bold text-foreground flex items-center gap-2">
                                 <span className="w-7 h-7 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center font-bold">
-                                    <GraduationCap className="w-4 h-4" />
+                                    <RiGraduationCapLine className="w-4 h-4" />
                                 </span>
                                 <span>4. Academic Credentials &amp; Accreditation (Section 4)</span>
                             </BoardCardTitle>
@@ -1290,7 +1290,7 @@ export default function Edit({ employee, departments, workplaces = [] }: Props) 
                         <div>
                             <BoardCardTitle className="text-sm font-bold text-foreground flex items-center gap-2">
                                 <span className="w-7 h-7 rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center font-bold">
-                                    <Award className="w-4 h-4" />
+                                    <RiAwardLine className="w-4 h-4" />
                                 </span>
                                 <span>5. Experience &amp; Performance Records (Section 5)</span>
                             </BoardCardTitle>
@@ -1381,7 +1381,7 @@ export default function Edit({ employee, departments, workplaces = [] }: Props) 
                         <div>
                             <BoardCardTitle className="text-sm font-bold text-foreground flex items-center gap-2">
                                 <span className="w-7 h-7 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold">
-                                    <CreditCard className="w-4 h-4" />
+                                    <RiBankCardLine className="w-4 h-4" />
                                 </span>
                                 <span>6. Banking, Tax &amp; Statutory Identifiers (Section 6)</span>
                             </BoardCardTitle>
@@ -1486,7 +1486,7 @@ export default function Edit({ employee, departments, workplaces = [] }: Props) 
                     <BoardCardHeader className="border-b border-border/60 py-4 px-6 bg-muted/20 dark:bg-muted/10">
                         <BoardCardTitle className="text-sm font-bold text-foreground flex items-center gap-2">
                             <span className="w-7 h-7 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold">
-                                <FileText className="w-4 h-4" />
+                                <RiFileTextLine className="w-4 h-4" />
                             </span>
                             <span>7. Remarks &amp; Personnel Notes (Section 8)</span>
                         </BoardCardTitle>
@@ -1517,7 +1517,7 @@ export default function Edit({ employee, departments, workplaces = [] }: Props) 
                             </span>
                         ) : (
                             <span className="text-primary font-semibold flex items-center gap-1.5">
-                                <CheckCircle2 className="w-3.5 h-3.5" />
+                                <RiCheckboxCircleLine className="w-3.5 h-3.5" />
                                 Profile is up-to-date.
                             </span>
                         )}
@@ -1535,7 +1535,7 @@ export default function Edit({ employee, departments, workplaces = [] }: Props) 
                             type="submit"
                             variant="primary"
                             size="medium"
-                            leadingIcon={Save}
+                            leadingIcon={RiSaveLine}
                             disabled={processing}
                         >
                             {processing ? 'Saving Changes...' : 'Save & Update Employee Profile'}
@@ -1549,7 +1549,7 @@ export default function Edit({ employee, departments, workplaces = [] }: Props) 
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
                     <div>
                         <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
-                            <TrendingUp className="w-5 h-5 text-primary" />
+                            <RiLineChartLine className="w-5 h-5 text-primary" />
                             Compensation Package &amp; Salary Increment Ledger
                         </h3>
                         <p className="text-xs text-muted-foreground mt-0.5">
@@ -1561,7 +1561,7 @@ export default function Edit({ employee, departments, workplaces = [] }: Props) 
                         type="button"
                         variant="primary"
                         size="medium"
-                        leadingIcon={Plus}
+                        leadingIcon={RiAddLine}
                         onClick={() => setSalaryModalOpen(true)}
                     >
                         Record Salary Increment
@@ -1651,7 +1651,7 @@ export default function Edit({ employee, departments, workplaces = [] }: Props) 
                 <ModalHeader
                     title={`Record Salary Increment for ${employee.full_name}`}
                     description="Update basic compensation and statutory operational allowances. This creates a timestamped wage record."
-                    icon={TrendingUp}
+                    icon={RiLineChartLine}
                 />
                 <ModalBody>
                     <form id="salary-increment-form" onSubmit={handleSalarySubmit} className="space-y-4">

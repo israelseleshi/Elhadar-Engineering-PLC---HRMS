@@ -1,6 +1,6 @@
 import { useState, useMemo, useRef, useEffect } from 'react';
 import { Head, useForm, router } from '@inertiajs/react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'motion/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { usePageTour } from '@/Components/TourProvider';
 import LeaveFoldEnvelopeStage, {
@@ -21,7 +21,25 @@ import { DatePicker as BoardUIDatePicker } from '@/Components/boardui/components
 import { NumberField as BoardUINumberField } from '@/Components/boardui/components/base/number-field/number-field';
 import { Textarea as BoardUITextarea } from '@/Components/boardui/components/base/textarea/textarea';
 import { parseDate, type CalendarDate } from '@internationalized/date';
-import { RiPhoneLine, RiFileTextLine, RiSendPlaneFill, RiUploadCloud2Line } from '@remixicon/react';
+import {
+    RiPhoneLine,
+    RiFileTextLine,
+    RiSendPlaneFill,
+    RiUploadCloud2Line,
+    RiCalendarCheckLine,
+    RiCalendarLine,
+    RiTimeLine,
+    RiCheckboxCircleLine,
+    RiAttachment2,
+    RiShieldLine,
+    RiGroupLine,
+    RiSearchLine,
+    RiArrowDownSLine,
+    RiCheckLine,
+    RiFileCheckLine,
+    RiArrowRightLine,
+    RiCloseLine,
+} from '@remixicon/react';
 import {
     Table,
     TableBody,
@@ -31,21 +49,6 @@ import {
     TableRow,
 } from '@/Components/boardui/components/base/table/table';
 import { AlertDialog } from '@/Components/boardui/components/base/modal/modal';
-import {
-    CalendarCheck,
-    Calendar,
-    Clock,
-    CheckCircle2,
-    Paperclip,
-    Shield,
-    Users,
-    Search,
-    ChevronDown,
-    Check,
-    FileCheck2,
-    ArrowRight,
-    X,
-} from 'lucide-react';
 import { toast } from '@/Components/board/toast';
 import { gcToEc } from '@/lib/ethiopianDate';
 
@@ -427,7 +430,7 @@ export default function Leave({
                                                 className="absolute inset-0 rounded-full bg-white shadow-xs"
                                             />
                                         )}
-                                        <CalendarCheck className="relative z-10 w-3.5 h-3.5" />
+                                        <RiCalendarCheckLine className="relative z-10 w-3.5 h-3.5" />
                                         <span className="relative z-10">Request Leave</span>
                                     </Button>
 
@@ -449,7 +452,7 @@ export default function Leave({
                                                 className="absolute inset-0 rounded-full bg-white shadow-xs"
                                             />
                                         )}
-                                        <Clock className="relative z-10 w-3.5 h-3.5" />
+                                        <RiTimeLine className="relative z-10 w-3.5 h-3.5" />
                                         <span className="relative z-10">Leave Ledger</span>
                                         <span
                                             className={`relative z-10 px-1.5 py-0.5 text-[10px] font-bold rounded-full ${
@@ -589,7 +592,7 @@ export default function Leave({
                                                         className="text-xs font-semibold text-[#1d1d1f] dark:text-foreground flex flex-col"
                                                     >
                                                         <span className="flex items-center gap-1.5">
-                                                            <Shield className="w-3.5 h-3.5 text-[#0066cc]" />
+                                                            <RiShieldLine className="w-3.5 h-3.5 text-[#0066cc]" />
                                                             <span>Direct Request To (Approver)</span>
                                                         </span>
                                                         <span className="text-[11px] font-normal text-[#7a7a7a] dark:text-muted-foreground mt-0.5">
@@ -602,7 +605,7 @@ export default function Leave({
                                                             type="button"
                                                             variant="secondary"
                                                             id="assigned_to_user_id"
-                                                            trailingIcon={ChevronDown}
+                                                            trailingIcon={RiArrowDownSLine}
                                                             className="w-full h-11 px-3.5 rounded-xl justify-between text-left text-xs font-normal"
                                                         >
                                                             {selectedApprover ? (
@@ -641,7 +644,7 @@ export default function Leave({
                                                                     value={approverSearch}
                                                                     onChange={setApproverSearch}
                                                                     placeholder="Search approver by name, position, or department..."
-                                                                    leadingIcon={Search}
+                                                                    leadingIcon={RiSearchLine}
                                                                     className="flex-1"
                                                                     fieldClassName="h-8"
                                                                     autoFocus
@@ -652,7 +655,7 @@ export default function Leave({
                                                                         variant="ghost"
                                                                         size="xs"
                                                                         iconOnly
-                                                                        leadingIcon={X}
+                                                                        leadingIcon={RiCloseLine}
                                                                         aria-label="Clear approver search"
                                                                         onClick={() => setApproverSearch('')}
                                                                     />
@@ -684,7 +687,7 @@ export default function Leave({
                                                                                 </div>
                                                                             </div>
                                                                             {!leaveData.assigned_to_user_id && (
-                                                                                <Check className="w-4 h-4 text-[#0066cc] shrink-0" />
+                                                                                <RiCheckLine className="w-4 h-4 text-[#0066cc] shrink-0" />
                                                                             )}
                                                                         </Button>
                                                                     </div>
@@ -736,7 +739,7 @@ export default function Leave({
                                                                                         </div>
                                                                                     </div>
                                                                                     {isSelected && (
-                                                                                        <Check className="w-4 h-4 text-[#0066cc] shrink-0" />
+                                                                                        <RiCheckLine className="w-4 h-4 text-[#0066cc] shrink-0" />
                                                                                     )}
                                                                                 </Button>
                                                                             );
@@ -760,7 +763,7 @@ export default function Leave({
                                                         className="text-xs font-semibold text-[#1d1d1f] dark:text-foreground flex flex-col"
                                                     >
                                                         <span className="flex items-center gap-1.5">
-                                                            <Users className="w-3.5 h-3.5 text-[#0066cc]" />
+                                                            <RiGroupLine className="w-3.5 h-3.5 text-[#0066cc]" />
                                                             <span>Designated Relief / Handover Colleague</span>
                                                         </span>
                                                         <span className="text-[11px] font-normal text-[#7a7a7a] dark:text-muted-foreground mt-0.5">
@@ -826,7 +829,7 @@ export default function Leave({
                                                 <div className="p-4 rounded-xl border border-[#e0e0e0] dark:border-border/80 bg-[#fafafc] dark:bg-muted/20 space-y-3">
                                                     <div className="flex items-center justify-between">
                                                         <span className="text-xs font-semibold text-[#1d1d1f] dark:text-foreground flex items-center gap-1.5">
-                                                            <Calendar className="w-3.5 h-3.5 text-[#0066cc]" />
+                                                            <RiCalendarLine className="w-3.5 h-3.5 text-[#0066cc]" />
                                                             <span>Commencement Date</span>
                                                             <span className="text-destructive">*</span>
                                                         </span>
@@ -888,7 +891,7 @@ export default function Leave({
                                                 <div className="p-4 rounded-xl border border-[#e0e0e0] dark:border-border/80 bg-[#fafafc] dark:bg-muted/20 space-y-3">
                                                     <div className="flex items-center justify-between">
                                                         <span className="text-xs font-semibold text-[#1d1d1f] dark:text-foreground flex items-center gap-1.5">
-                                                            <Calendar className="w-3.5 h-3.5 text-[#0066cc]" />
+                                                            <RiCalendarLine className="w-3.5 h-3.5 text-[#0066cc]" />
                                                             <span>Conclusion Date</span>
                                                             <span className="text-destructive">*</span>
                                                         </span>
@@ -1140,7 +1143,7 @@ export default function Leave({
                                                     <div className="flex items-center justify-between p-3.5 rounded-xl border border-[#0066cc]/30 bg-[#0066cc]/[0.04] dark:bg-[#0066cc]/10">
                                                         <div className="flex items-center gap-3">
                                                             <div className="w-10 h-10 rounded-lg bg-[#0066cc] text-white flex items-center justify-center shrink-0 shadow-xs">
-                                                                <FileCheck2 className="w-5 h-5" />
+                                                                <RiFileCheckLine className="w-5 h-5" />
                                                             </div>
                                                             <div>
                                                                 <p className="text-xs font-semibold text-foreground tracking-tight">
@@ -1174,7 +1177,7 @@ export default function Leave({
                                         {/* Action Submit Bar */}
                                         <div data-tour="leave-submit-bar" className="px-6 py-5 sm:px-8 border-t border-[#f0f0f0] dark:border-border/70 rounded-b-2xl bg-[#fafafc] dark:bg-muted/20 flex flex-col sm:flex-row items-center justify-between gap-4">
                                             <div className="flex items-center gap-2.5 text-xs text-[#7a7a7a] dark:text-muted-foreground">
-                                                <CheckCircle2 className="w-4 h-4 text-[#0066cc] shrink-0" />
+                                                <RiCheckboxCircleLine className="w-4 h-4 text-[#0066cc] shrink-0" />
                                                 <span>
                                                     Routing{' '}
                                                     <strong className="font-semibold text-[#1d1d1f] dark:text-foreground">
@@ -1280,7 +1283,7 @@ export default function Leave({
                                     <Button
                                         type="button"
                                         onClick={() => setActiveTab('new-request')}
-                                        trailingIcon={ArrowRight}
+                                        trailingIcon={RiArrowRightLine}
                                         className="mt-4 rounded-full"
                                     >
                                         Compose Request
@@ -1373,7 +1376,7 @@ export default function Leave({
                                                                     rel="noopener noreferrer"
                                                                     className="inline-flex items-center gap-1 text-[11px] text-[#0066cc] hover:underline mt-1"
                                                                 >
-                                                                    <Paperclip className="w-3 h-3" />
+                                                                    <RiAttachment2 className="w-3 h-3" />
                                                                     <span>Document Attached</span>
                                                                 </a>
                                                             )}

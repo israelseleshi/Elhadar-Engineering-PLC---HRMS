@@ -299,29 +299,30 @@
 
 ### Commit 9 — `chore(ui): standardize icons and animation packages`
 
-- [ ] Replace `lucide-react` imports with `@remixicon/react` equivalents in all files (~74).
-- [ ] Replace `framer-motion` imports with `motion/react` (~6 files) and delete the
+- [x] Replace `lucide-react` imports with `@remixicon/react` equivalents in all files (47 files updated via TS AST).
+- [x] Replace `framer-motion` imports with `motion/react` (5 files) and delete the
       `framer-motion` module augmentation from `types/boardui-shims.d.ts`.
-- [ ] Remove `lucide-react`, `framer-motion` from `package.json`.
-- [ ] Check `react-hook-form`, `@hookform/resolvers`, `zod` usage; remove if unused.
-- [ ] Check `next-themes` usage; keep if theme provider still uses it, otherwise replace with
-      existing `ThemeProvider` context and remove.
-- [ ] Run `npm install`.
-- [ ] Verify `npm run build` passes.
+- [x] Remove `lucide-react`, `framer-motion` from `package.json`.
+- [x] Check `react-hook-form`, `@hookform/resolvers`, `zod` usage; removed unused packages from `package.json`.
+- [x] Check `next-themes` usage; kept `next-themes` because `resources/js/app.tsx` (`data-dark-tone`) and `ThemeToggle`/`NoticeBoardWidget` rely on it.
+- [x] Run `npm install`.
+- [x] Verify `npm run build` passes.
 
 ### Final Verification Gates
 
-- [ ] `git grep "@/Components/ui/"` returns zero matches.
-- [ ] `git grep "<table"` returns zero matches outside Board UI.
-- [ ] `git grep -E "<(button|input|select|textarea)[ >]"` in `resources/js` (excluding boardui and
-      intentional hidden file inputs / test files) reviewed and minimized.
-- [ ] `git grep "lucide-react\|framer-motion\|sonner\|@radix-ui\|@headlessui"` returns zero matches
+- [x] `git grep "@/Components/ui/"` returns zero matches.
+- [x] `git grep "<table"` returns zero matches outside Board UI.
+- [x] `git grep "<button\|<input\|<select\|<textarea"` in `resources/js` (excluding boardui)
+      reviewed and minimized (10 hidden `type="file"` inputs, `BoardDataTable` header sort
+      trigger, `ExcelColumnFilter` trigger, and interactive KPI filter cards only; zero native
+      `<select>`/`<textarea>`).
+- [x] `git grep "lucide-react\|framer-motion\|sonner\|@radix-ui\|@headlessui"` returns zero matches
       in app code/package.json.
-- [ ] `npm run build` passes (tsc + vite).
-- [ ] Backend tests green: `php artisan test --compact` (or targeted suite if runtime long).
+- [x] `npm run build` passes (tsc + vite).
+- [x] Backend tests green: `php artisan test --compact` (197 tests, 1322 assertions passed).
 - [ ] Manual/visual smoke check of key pages (Dashboard, Employees Index/Show/Create/Edit,
       Leave Index, Portal Leave/Profile, Settings, Login, Chat, Organization, Announcements).
-- [ ] All checklist items above checked off; commits pushed to `origin/main`.
+- [ ] Push branch `feat/boardui-full-migration` / merge to `main` (kept local for user review).
 
 ---
 
@@ -353,4 +354,4 @@
 | 6 | ✅ Done | Shared `BoardDetailTable` (`BoardSpecTable`/`BoardLedgerTable`) extracted; `Employees/Show.tsx` (8 tables), `Portal/Profile.tsx` (10 tables), and `Portal/LeaveRequests.tsx` migrated to Board UI. |
 | 7 | ✅ Done | Forms (`Employees/Create`, `Employees/Edit`, `Announcements/*`), `Chat/*`, `Organization/*`, and `Settings/Index` migrated to Board UI (`npm run build` passed). |
 | 8 | ✅ Done | Deleted `resources/js/Components/ui/` (55 files) and `hooks/use-mobile.tsx`, removed `clsx`/Radix/HeadlessUI/CVA/sonner/etc. deps (-83 packages), cleaned `tailwind.config.js` & `lib/utils.ts`, verified `npm run build`. |
-| 9 | ⬜ Pending | |
+| 9 | ✅ Done | Replaced all 47 `lucide-react` imports with `@remixicon/react` & 5 `framer-motion` imports with `motion/react`; removed `lucide-react`, `framer-motion`, `react-hook-form`, `@hookform/resolvers`, `zod`; `npm run build` & `php artisan test --compact` (197/197) passed. |

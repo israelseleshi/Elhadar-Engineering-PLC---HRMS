@@ -19,26 +19,26 @@ import AnnouncementReaderModal, { AnnouncementItem } from '@/Components/Announce
 import AnnouncementAnalyticsDrawer from '@/Components/AnnouncementAnalyticsDrawer';
 import InteractiveTour, { TourStep } from '@/Components/InteractiveTour';
 import {
-    Activity,
-    AlertTriangle,
-    Bell,
-    CheckCircle2,
-    Clock,
-    Compass,
-    FileText,
-    Megaphone,
-    MoreHorizontal,
-    Pencil,
-    Pin,
-    Plus,
-    Search,
-    Shield,
-    Trash2,
-    X,
-    Users,
-    Download,
-    Eye,
-} from 'lucide-react';
+    RiPulseLine,
+    RiAlertLine,
+    RiNotification3Line,
+    RiCheckboxCircleLine,
+    RiTimeLine,
+    RiCompass3Line,
+    RiFileTextLine,
+    RiMegaphoneLine,
+    RiMoreLine,
+    RiPencilLine,
+    RiPushpinLine,
+    RiAddLine,
+    RiSearchLine,
+    RiShieldLine,
+    RiDeleteBinLine,
+    RiCloseLine,
+    RiGroupLine,
+    RiDownloadLine,
+    RiEyeLine,
+} from '@remixicon/react';
 
 interface AnnouncementRecord extends AnnouncementItem {
     is_active: boolean;
@@ -252,14 +252,14 @@ export default function AnnouncementsIndex({
             case 'critical':
                 return (
                     <Chip variant="subtle" color="rose" className="text-[10px] font-semibold">
-                        <AlertTriangle className="w-2.5 h-2.5" />
+                        <RiAlertLine className="w-2.5 h-2.5" />
                         <span>Critical</span>
                     </Chip>
                 );
             case 'important':
                 return (
                     <Chip variant="subtle" color="yellow" className="text-[10px] font-semibold">
-                        <Bell className="w-2.5 h-2.5" />
+                        <RiNotification3Line className="w-2.5 h-2.5" />
                         <span>Important</span>
                     </Chip>
                 );
@@ -302,7 +302,7 @@ export default function AnnouncementsIndex({
                         value={search}
                         onChange={setSearch}
                         placeholder="Search circulars by keyword..."
-                        leadingIcon={Search}
+                        leadingIcon={RiSearchLine}
                         size="small"
                         aria-label="Search circulars by keyword"
                         fieldClassName="rounded-xl"
@@ -314,7 +314,7 @@ export default function AnnouncementsIndex({
                             variant="ghost"
                             size="xs"
                             iconOnly
-                            leadingIcon={X}
+                            leadingIcon={RiCloseLine}
                             aria-label="Clear search"
                             onClick={() => {
                                 setSearch('');
@@ -330,7 +330,7 @@ export default function AnnouncementsIndex({
                         type="button"
                         variant="secondary"
                         size="small"
-                        leadingIcon={Compass}
+                        leadingIcon={RiCompass3Line}
                         onClick={() => setIsTourOpen(true)}
                         data-tour="announcements-tour-btn"
                     >
@@ -341,7 +341,7 @@ export default function AnnouncementsIndex({
                             type="button"
                             variant="primary"
                             size="small"
-                            leadingIcon={Plus}
+                            leadingIcon={RiAddLine}
                             onClick={() => router.visit(route('announcements.create'))}
                             data-tour="announcements-publish-btn"
                         >
@@ -397,7 +397,7 @@ export default function AnnouncementsIndex({
             {/* Grid of Circular Cards */}
             {announcements.data.length === 0 ? (
                 <BoardCard data-tour="announcements-feed" className="rounded-2xl border-dashed border-2 border-border/80 p-12 text-center bg-card/40">
-                    <Megaphone className="w-12 h-12 mx-auto text-muted-foreground/30 mb-3" />
+                    <RiMegaphoneLine className="w-12 h-12 mx-auto text-muted-foreground/30 mb-3" />
                     <h3 className="text-sm font-semibold text-foreground">No circulars found</h3>
                     <p className="text-xs text-muted-foreground mt-1 max-w-sm mx-auto">
                         There are no active company announcements matching your search criteria.
@@ -429,7 +429,7 @@ export default function AnnouncementsIndex({
                                             {getCategoryBadge(item.category)}
                                             {item.is_pinned && (
                                                 <Chip variant="caption" color="blue" className="text-[9px] font-semibold">
-                                                    <Pin className="w-2 h-2" />
+                                                    <RiPushpinLine className="w-2 h-2" />
                                                     <span>Pinned</span>
                                                 </Chip>
                                             )}
@@ -444,7 +444,7 @@ export default function AnnouncementsIndex({
                                                             variant="ghost"
                                                             size="xs"
                                                             iconOnly
-                                                            leadingIcon={MoreHorizontal}
+                                                            leadingIcon={RiMoreLine}
                                                             aria-label="Circular actions"
                                                         />
                                                     </DropdownTrigger>
@@ -455,13 +455,13 @@ export default function AnnouncementsIndex({
                                                                 setAnalyticsTitle(item.title);
                                                             }}
                                                         >
-                                                            <Activity className="w-3.5 h-3.5 text-primary" />
+                                                            <RiPulseLine className="w-3.5 h-3.5 text-primary" />
                                                             <span>Delivery Audit</span>
                                                         </DropdownItem>
                                                         <DropdownItem
                                                             onSelect={() => router.visit(route('announcements.edit', item.id))}
                                                         >
-                                                            <Pencil className="w-3.5 h-3.5" />
+                                                            <RiPencilLine className="w-3.5 h-3.5" />
                                                             <span>Edit Circular</span>
                                                         </DropdownItem>
                                                         <DropdownDivider />
@@ -469,7 +469,7 @@ export default function AnnouncementsIndex({
                                                             onSelect={() => setDeleteTarget(item)}
                                                             className="text-destructive"
                                                         >
-                                                            <Trash2 className="w-3.5 h-3.5" />
+                                                            <RiDeleteBinLine className="w-3.5 h-3.5" />
                                                             <span>Delete</span>
                                                         </DropdownItem>
                                                     </DropdownPopover>
@@ -510,7 +510,7 @@ export default function AnnouncementsIndex({
                                         className="flex items-center gap-2 flex-wrap"
                                     >
                                         <span className="text-[10px] text-muted-foreground flex items-center gap-1">
-                                            <Clock className="w-2.5 h-2.5" />
+                                            <RiTimeLine className="w-2.5 h-2.5" />
                                             {new Date(item.published_at || item.created_at).toLocaleDateString('en-US', {
                                                 month: 'short',
                                                 day: 'numeric',
@@ -524,7 +524,7 @@ export default function AnnouncementsIndex({
                                                 rel="noopener noreferrer"
                                                 variant="ghost"
                                                 size="xs"
-                                                leadingIcon={Download}
+                                                leadingIcon={RiDownloadLine}
                                                 onClick={(e) => e.stopPropagation()}
                                                 className="text-[10px] text-primary px-1.5"
                                             >
@@ -543,7 +543,7 @@ export default function AnnouncementsIndex({
                                                 color={item.is_acknowledged_by_user ? 'lime' : 'blue'}
                                                 className="text-[10px] font-semibold"
                                             >
-                                                <Shield className="w-2.5 h-2.5" />
+                                                <RiShieldLine className="w-2.5 h-2.5" />
                                                 <span>{item.is_acknowledged_by_user ? 'Acknowledged' : 'E-Sign'}</span>
                                             </Chip>
                                         )}
@@ -553,7 +553,7 @@ export default function AnnouncementsIndex({
                                                 type="button"
                                                 variant="ghost"
                                                 size="xs"
-                                                leadingIcon={Eye}
+                                                leadingIcon={RiEyeLine}
                                                 onClick={() => {
                                                     setAnalyticsId(item.id);
                                                     setAnalyticsTitle(item.title);

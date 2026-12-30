@@ -40,25 +40,25 @@ import {
     TableRow,
 } from '@/Components/boardui/components/base/table/table';
 import ExcelColumnFilter from '@/Components/ExcelColumnFilter';
-import { 
-    Search, 
-    Eye, 
-    MinusCircle, 
-    Compass,
-    CalendarCheck,
-    CheckCircle2,
-    XCircle,
-    AlertCircle,
-    Clock,
-    History,
-    Paperclip,
-    ShieldCheck,
-    Check,
-    Calendar,
-    Users,
-    X,
-    Pencil,
-} from 'lucide-react';
+import {
+    RiSearchLine,
+    RiEyeLine,
+    RiIndeterminateCircleLine,
+    RiCompass3Line,
+    RiCalendarCheckLine,
+    RiCheckboxCircleLine,
+    RiCloseCircleLine,
+    RiErrorWarningLine,
+    RiTimeLine,
+    RiHistoryLine,
+    RiAttachment2,
+    RiShieldCheckLine,
+    RiCheckLine,
+    RiCalendarLine,
+    RiGroupLine,
+    RiCloseLine,
+    RiPencilLine,
+} from '@remixicon/react';
 
 const leaveTourSteps: TourStep[] = [
     {
@@ -433,7 +433,7 @@ export default function Index({
                     <Tab id="queue" count={pendingCount > 0 ? pendingCount : undefined}>
                         Pending Requests
                     </Tab>
-                    <Tab id="history" icon={History}>
+                    <Tab id="history" icon={RiHistoryLine}>
                         Decisions History
                     </Tab>
                 </TabList>
@@ -468,7 +468,7 @@ export default function Index({
                                 onClick={() => setIsTourOpen(true)}
                                 variant="secondary"
                                 size="small"
-                                leadingIcon={Compass}
+                                leadingIcon={RiCompass3Line}
                             >
                                 <span className="hidden sm:inline">Tour Ledger</span>
                             </Button>
@@ -489,7 +489,7 @@ export default function Index({
                                         onKeyDown={(e) => {
                                             if (e.key === 'Enter') handleFilter({ search });
                                         }}
-                                        leadingIcon={Search}
+                                        leadingIcon={RiSearchLine}
                                         className="flex-1"
                                         fieldClassName="h-9"
                                     />
@@ -499,7 +499,7 @@ export default function Index({
                                             variant="ghost"
                                             size="xs"
                                             iconOnly
-                                            leadingIcon={X}
+                                            leadingIcon={RiCloseLine}
                                             aria-label="Clear search"
                                             onClick={() => {
                                                 setSearch('');
@@ -686,7 +686,7 @@ export default function Index({
                                                     data-tour={index === 0 ? 'first-deduct-btn' : undefined}
                                                     onClick={() => openAdjustModal(emp)}
                                                     size="xs"
-                                                    leadingIcon={MinusCircle}
+                                                    leadingIcon={RiIndeterminateCircleLine}
                                                     className="font-bold"
                                                 >
                                                     Deduct Leave
@@ -696,7 +696,7 @@ export default function Index({
                                                         onClick={() => openEditModal(emp)}
                                                         variant="secondary"
                                                         size="xs"
-                                                        leadingIcon={Pencil}
+                                                        leadingIcon={RiPencilLine}
                                                     >
                                                         Edit
                                                     </Button>
@@ -705,7 +705,7 @@ export default function Index({
                                                     data-tour={index === 0 ? 'first-profile-btn' : undefined}
                                                     variant="secondary"
                                                     size="xs"
-                                                    leadingIcon={Eye}
+                                                    leadingIcon={RiEyeLine}
                                                     onClick={() => router.visit(route('employees.show', emp.id))}
                                                 >
                                                     Profile
@@ -777,7 +777,7 @@ export default function Index({
                                                     data-tour={index === 0 ? 'first-deduct-btn' : undefined}
                                                     onClick={() => openAdjustModal(emp)}
                                                     size="xs"
-                                                    leadingIcon={MinusCircle}
+                                                    leadingIcon={RiIndeterminateCircleLine}
                                                     className="flex-1 font-bold"
                                                 >
                                                     Deduct Leave
@@ -787,7 +787,7 @@ export default function Index({
                                                         onClick={() => openEditModal(emp)}
                                                         variant="secondary"
                                                         size="xs"
-                                                        leadingIcon={Pencil}
+                                                        leadingIcon={RiPencilLine}
                                                         aria-label={`Edit leave balance for ${emp.full_name}`}
                                                     >
                                                         Edit
@@ -797,7 +797,7 @@ export default function Index({
                                                     data-tour={index === 0 ? 'first-profile-btn' : undefined}
                                                     variant="secondary"
                                                     size="xs"
-                                                    leadingIcon={Eye}
+                                                    leadingIcon={RiEyeLine}
                                                     onClick={() => router.visit(route('employees.show', emp.id))}
                                                 >
                                                     Profile
@@ -843,7 +843,7 @@ export default function Index({
                 <BoardCardHeader className="py-4 px-6 border-b border-border/70 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                     <div>
                         <BoardCardTitle className="text-base sm:text-lg font-bold text-foreground flex items-center gap-2">
-                            <CalendarCheck className="w-5 h-5 text-primary" />
+                            <RiCalendarCheckLine className="w-5 h-5 text-primary" />
                             <span>Pending Leave Requests Queue</span>
                         </BoardCardTitle>
                         <BoardCardDescription className="text-xs sm:text-sm text-muted-foreground mt-0.5">
@@ -931,7 +931,7 @@ export default function Index({
                                                             rel="noreferrer"
                                                             className="inline-flex items-center gap-1 text-[11px] text-primary hover:underline font-medium"
                                                         >
-                                                            <Paperclip className="w-3 h-3" />
+                                                            <RiAttachment2 className="w-3 h-3" />
                                                             <span>Attachment</span>
                                                         </a>
                                                     </div>
@@ -993,7 +993,7 @@ export default function Index({
             <BoardCard className="border-border bg-card shadow-xs overflow-hidden">
                 <BoardCardHeader className="py-4 px-6 border-b border-border/70">
                     <BoardCardTitle className="text-base sm:text-lg font-bold text-foreground flex items-center gap-2">
-                        <History className="w-5 h-5 text-primary" />
+                        <RiHistoryLine className="w-5 h-5 text-primary" />
                         <span>Recent Leave Decisions History</span>
                     </BoardCardTitle>
                     <BoardCardDescription className="text-xs sm:text-sm text-muted-foreground mt-0.5">
@@ -1090,7 +1090,7 @@ export default function Index({
                 <ModalHeader
                     title="Review Employee Leave Application"
                     description="Determine statutory eligibility, choose deduction treatment, or record rejection reason."
-                    icon={ShieldCheck}
+                    icon={RiShieldCheckLine}
                 />
                 <ModalBody className="space-y-4">
                     {/* Staff Dossier Summary Banner */}
@@ -1150,7 +1150,7 @@ export default function Index({
                                         rel="noreferrer"
                                         className="inline-flex items-center gap-1.5 text-xs text-primary hover:underline font-semibold"
                                     >
-                                        <Paperclip className="w-3.5 h-3.5" />
+                                        <RiAttachment2 className="w-3.5 h-3.5" />
                                         <span>View Attached Supporting Document</span>
                                     </a>
                                 </div>
@@ -1168,7 +1168,7 @@ export default function Index({
                                 type="button"
                                 variant={reviewData.decision === 'approve' ? 'primary' : 'secondary'}
                                 size="small"
-                                leadingIcon={CheckCircle2}
+                                leadingIcon={RiCheckboxCircleLine}
                                 onClick={() => setReviewData('decision', 'approve')}
                                 className="w-full"
                             >
@@ -1178,7 +1178,7 @@ export default function Index({
                                 type="button"
                                 variant={reviewData.decision === 'reject' ? 'danger' : 'secondary'}
                                 size="small"
-                                leadingIcon={XCircle}
+                                leadingIcon={RiCloseCircleLine}
                                 onClick={() => setReviewData('decision', 'reject')}
                                 className="w-full"
                             >
@@ -1274,7 +1274,7 @@ export default function Index({
                     <ModalHeader
                         title="Record Taken Annual Leave"
                         description={`${selectedStaff?.full_name ?? ''} (${selectedStaff?.file_no ?? ''})`}
-                        icon={MinusCircle}
+                        icon={RiIndeterminateCircleLine}
                     />
                     <ModalBody className="space-y-4">
                         <div className="p-3 bg-muted/40 border border-border rounded-lg text-xs flex justify-between">
@@ -1343,7 +1343,7 @@ export default function Index({
                             description={`${selectedEditStaff?.full_name ?? ''} (${selectedEditStaff?.file_no ?? ''})${
                                 selectedEditStaff?.department?.name ? ` · ${selectedEditStaff.department.name}` : ''
                             } · ${currentYear} Leave Year`}
-                            icon={Pencil}
+                            icon={RiPencilLine}
                         />
                         <ModalBody className="space-y-4">
                             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -1410,7 +1410,7 @@ export default function Index({
                             {((parseFloat(editData.entitled_days) || 0) > (selectedEditStaff?.statutory_entitlement ?? 0) ||
                                 (selectedEditStaff?.max_carryover !== undefined && (parseFloat(editData.carried_over_days) || 0) > selectedEditStaff.max_carryover)) && (
                                 <div className="flex items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-700 dark:text-amber-400">
-                                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                                    <RiErrorWarningLine className="w-4 h-4 shrink-0 mt-0.5" />
                                     <span>
                                         This entry exceeds the statutory entitlement or 2-year carryover cap. Saving is still allowed for authorized HR corrections and will be recorded in the audit history.
                                     </span>
@@ -1433,7 +1433,7 @@ export default function Index({
                             {selectedEditStaff?.balance_adjustments && selectedEditStaff.balance_adjustments.length > 0 && (
                                 <div className="border-t border-border/60 pt-4 mt-2">
                                     <div className="flex items-center gap-2 mb-2">
-                                        <History className="w-3.5 h-3.5 text-muted-foreground" />
+                                        <RiHistoryLine className="w-3.5 h-3.5 text-muted-foreground" />
                                         <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                                             Recent Adjustment History
                                         </h4>

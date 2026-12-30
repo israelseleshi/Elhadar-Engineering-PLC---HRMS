@@ -1,5 +1,10 @@
 import React from 'react';
-import { Car, MapPin, ShieldCheck, Wrench } from 'lucide-react';
+import {
+    RiCarLine,
+    RiMapPinLine,
+    RiShieldCheckLine,
+    RiToolsLine,
+} from '@remixicon/react';
 
 interface AssignedVehicleCardProps {
     plateNumber?: string | null;
@@ -74,7 +79,7 @@ export default function AssignedVehicleCard({
                     <div className="flex items-start justify-between gap-3">
                         <div>
                             <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                                <Car className="w-3.5 h-3.5 text-primary" />
+                                <RiCarLine className="w-3.5 h-3.5 text-primary" />
                                 {visual.categoryLabel}
                             </span>
                             <div className="mt-1 flex items-center gap-2.5 flex-wrap">
@@ -94,7 +99,7 @@ export default function AssignedVehicleCard({
                                             : 'bg-muted text-muted-foreground border-border'
                                     }`}
                                 >
-                                    <ShieldCheck className="w-3 h-3" />
+                                    <RiShieldCheckLine className="w-3 h-3" />
                                     {hasVehicle ? 'Assigned Unit' : 'Unassigned'}
                                 </span>
                             </div>
@@ -107,7 +112,7 @@ export default function AssignedVehicleCard({
                                 Unit Class
                             </span>
                             <span className="text-xs font-semibold text-foreground mt-0.5 flex items-center gap-1 truncate">
-                                <Wrench className="w-3 h-3 text-primary shrink-0" />
+                                <RiToolsLine className="w-3 h-3 text-primary shrink-0" />
                                 <span className="truncate">{visual.unitClass}</span>
                             </span>
                         </div>
@@ -116,7 +121,7 @@ export default function AssignedVehicleCard({
                                 Station
                             </span>
                             <span className="text-xs font-semibold text-foreground mt-0.5 flex items-center gap-1 truncate">
-                                <MapPin className="w-3 h-3 text-primary shrink-0" />
+                                <RiMapPinLine className="w-3 h-3 text-primary shrink-0" />
                                 <span className="truncate">{workPlace || 'Head Office'}</span>
                             </span>
                         </div>

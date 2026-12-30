@@ -1,4 +1,4 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { usePageTour } from '@/Components/TourProvider';
@@ -25,11 +25,11 @@ import ViewToggle, { useViewMode } from '@/Components/ViewToggle';
 import EmptyStateVisual from '@/Components/EmptyStateVisual';
 import ExcelColumnFilter from '@/Components/ExcelColumnFilter';
 import {
-    ArrowRight,
-    Search,
-    Eye,
-    Plus
-} from 'lucide-react';
+    RiArrowRightLine,
+    RiSearchLine,
+    RiEyeLine,
+    RiAddLine,
+} from '@remixicon/react';
 
 interface PromotionItem {
     id: number;
@@ -167,7 +167,7 @@ export default function Index({ promotions, filters, stats, activeEmployees, dep
                     <div className="flex flex-col sm:flex-row gap-3 items-center justify-between">
                         <div className="w-full sm:w-80">
                             <Input
-                                leadingIcon={Search}
+                                leadingIcon={RiSearchLine}
                                 placeholder="Search by staff name, title..."
                                 value={search}
                                 onChange={(value) => setSearch(value)}
@@ -183,7 +183,7 @@ export default function Index({ promotions, filters, stats, activeEmployees, dep
                             <Button
                                 data-tour="promotions-record-btn"
                                 onClick={() => setShowModal(true)}
-                                leadingIcon={Plus}
+                                leadingIcon={RiAddLine}
                                 className="h-10 px-4 shrink-0"
                             >
                                 Record Career Promotion
@@ -293,7 +293,7 @@ export default function Index({ promotions, filters, stats, activeEmployees, dep
                                     <TableCell>
                                         <div className="flex items-center gap-1.5 text-xs">
                                             <span className="text-muted-foreground line-through">{item.previous_position}</span>
-                                            <ArrowRight className="w-3 h-3 text-primary shrink-0" />
+                                            <RiArrowRightLine className="w-3 h-3 text-primary shrink-0" />
                                             <span className="font-bold text-foreground">{item.new_position}</span>
                                         </div>
                                     </TableCell>
@@ -317,7 +317,7 @@ export default function Index({ promotions, filters, stats, activeEmployees, dep
                                             <Button
                                                 variant="secondary"
                                                 size="small"
-                                                leadingIcon={Eye}
+                                                leadingIcon={RiEyeLine}
                                                 className="text-xs h-8 px-2.5"
                                             >
                                                 Profile
@@ -364,7 +364,7 @@ export default function Index({ promotions, filters, stats, activeEmployees, dep
                                         <div className="mt-3 rounded-xl border border-border/60 bg-white p-2.5 text-[11px]">
                                             <div className="flex items-center gap-1.5">
                                                 <span className="truncate text-muted-foreground line-through">{item.previous_position}</span>
-                                                <ArrowRight className="h-3 w-3 shrink-0 text-primary" />
+                                                <RiArrowRightLine className="h-3 w-3 shrink-0 text-primary" />
                                                 <span className="truncate font-bold text-foreground">{item.new_position}</span>
                                             </div>
                                             <div className="mt-1.5 flex items-center justify-between gap-2">
@@ -386,7 +386,7 @@ export default function Index({ promotions, filters, stats, activeEmployees, dep
                                             <Button
                                                 variant="secondary"
                                                 size="small"
-                                                leadingIcon={Eye}
+                                                leadingIcon={RiEyeLine}
                                                 className="w-full text-xs h-8"
                                             >
                                                 View Profile

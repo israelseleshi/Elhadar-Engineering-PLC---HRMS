@@ -1,6 +1,18 @@
 import { Link, router, usePage } from '@inertiajs/react';
 import { PropsWithChildren, useState, useEffect } from 'react';
-import { ShieldCheck, LogOut, Menu, X, UserCheck, LayoutDashboard, Megaphone, ChevronRight, Trash2, CalendarCheck, MessageSquare } from 'lucide-react';
+import {
+    RiShieldCheckLine,
+    RiLogoutBoxRLine,
+    RiMenuLine,
+    RiCloseLine,
+    RiUserFollowLine,
+    RiDashboardLine,
+    RiMegaphoneLine,
+    RiArrowRightSLine,
+    RiDeleteBinLine,
+    RiCalendarCheckLine,
+    RiMessage3Line,
+} from '@remixicon/react';
 import { Button } from '@/Components/boardui/components/base/buttons/button';
 import { ThemeToggle } from '@/Components/ThemeToggle';
 import PageTourButton from '@/Components/PageTourButton';
@@ -28,7 +40,7 @@ export default function PortalLayout({ title, subtitle, children }: PropsWithChi
             if (isDeletion) {
                 toast(flash.success, {
                     status: 'error',
-                    icon: Trash2,
+                    icon: RiDeleteBinLine,
                 });
             } else {
                 toast.success(flash.success);
@@ -51,7 +63,7 @@ export default function PortalLayout({ title, subtitle, children }: PropsWithChi
             name: 'My Self-Service',
             href: route('portal.profile'),
             routeName: 'portal.profile',
-            icon: UserCheck,
+            icon: RiUserFollowLine,
             activeBg: 'bg-sky-600',
             squircle: 'bg-sky-600 text-white',
         },
@@ -60,7 +72,7 @@ export default function PortalLayout({ title, subtitle, children }: PropsWithChi
             name: 'Request Leave',
             href: route('portal.leave.index'),
             routeName: 'portal.leave.*',
-            icon: CalendarCheck,
+            icon: RiCalendarCheckLine,
             activeBg: 'bg-emerald-600',
             squircle: 'bg-emerald-600 text-white',
         },
@@ -71,7 +83,7 @@ export default function PortalLayout({ title, subtitle, children }: PropsWithChi
                       name: 'Leave Requests',
                       href: route('portal.leave-requests.index'),
                       routeName: 'portal.leave-requests.*',
-                      icon: CalendarCheck,
+                      icon: RiCalendarCheckLine,
                       activeBg: 'bg-[#0066cc]',
                       squircle: 'bg-[#0066cc] text-white',
                       badge: user.pending_leave_approvals_count,
@@ -83,7 +95,7 @@ export default function PortalLayout({ title, subtitle, children }: PropsWithChi
             name: 'Announcements',
             href: route('announcements.index'),
             routeName: 'announcements.*',
-            icon: Megaphone,
+            icon: RiMegaphoneLine,
             activeBg: 'bg-amber-500',
             squircle: 'bg-amber-500 text-white',
         },
@@ -92,7 +104,7 @@ export default function PortalLayout({ title, subtitle, children }: PropsWithChi
             name: 'Department Chat',
             href: route('chat.index'),
             routeName: 'chat.*',
-            icon: MessageSquare,
+            icon: RiMessage3Line,
             activeBg: 'bg-[#0066cc]',
             squircle: 'bg-[#0066cc] text-white',
         },
@@ -103,7 +115,7 @@ export default function PortalLayout({ title, subtitle, children }: PropsWithChi
                       name: 'HR Admin Console',
                       href: route('dashboard'),
                       routeName: 'dashboard',
-                      icon: LayoutDashboard,
+                      icon: RiDashboardLine,
                       activeBg: 'bg-[#0066cc]',
                       squircle: 'bg-[#0066cc] text-white',
                   },
@@ -115,7 +127,7 @@ export default function PortalLayout({ title, subtitle, children }: PropsWithChi
         <div className="min-h-screen bg-background text-foreground font-sans flex flex-col">
             <header className="bg-[#1d1d1f] text-white px-3 sm:px-4 py-2 text-[11px] sm:text-xs flex flex-wrap justify-between items-center gap-x-3 gap-y-1 border-b border-black/20">
                 <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-                    <span className="inline-flex items-center gap-1.5 font-medium text-white/90 truncate"><ShieldCheck className="w-3.5 h-3.5 shrink-0 text-[#2997ff]" /> <span className="truncate">El-Hadar Engineering PLC</span></span>
+                    <span className="inline-flex items-center gap-1.5 font-medium text-white/90 truncate"><RiShieldCheckLine className="w-3.5 h-3.5 shrink-0 text-[#2997ff]" /> <span className="truncate">El-Hadar Engineering PLC</span></span>
                     <span className="hidden md:inline text-white/30">|</span>
                     <span className="hidden md:inline text-white/70">Employee Self-Service (ESS) Portal</span>
                 </div>
@@ -188,7 +200,7 @@ export default function PortalLayout({ title, subtitle, children }: PropsWithChi
                                                         : item.squircle
                                                 }`}
                                             >
-                                                <Icon className="w-4 h-4 text-white" strokeWidth={2.2} />
+                                                <Icon className="w-4 h-4 text-white" />
                                                 {sidebarCollapsed && typeof item.badge === 'number' && item.badge > 0 && (
                                                     <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-[#0066cc] ring-2 ring-background" />
                                                 )}
@@ -211,7 +223,7 @@ export default function PortalLayout({ title, subtitle, children }: PropsWithChi
                                                                 {item.badge}
                                                             </span>
                                                         )}
-                                                        <ChevronRight
+                                                        <RiArrowRightSLine
                                                             className={`w-3.5 h-3.5 shrink-0 transition-transform group-hover:translate-x-0.5 ${
                                                                 active
                                                                     ? '!text-white'
@@ -244,7 +256,7 @@ export default function PortalLayout({ title, subtitle, children }: PropsWithChi
                                 variant="ghost"
                                 size="small"
                                 iconOnly
-                                leadingIcon={LogOut}
+                                leadingIcon={RiLogoutBoxRLine}
                                 onClick={() => router.post(route('logout'))}
                                 aria-label="Sign Out"
                                 title="Sign Out"
@@ -271,7 +283,7 @@ export default function PortalLayout({ title, subtitle, children }: PropsWithChi
                                     variant="ghost"
                                     size="small"
                                     iconOnly
-                                    leadingIcon={X}
+                                    leadingIcon={RiCloseLine}
                                     onClick={() => setSidebarOpen(false)}
                                     aria-label="Close menu"
                                     className="rounded-lg"
@@ -324,7 +336,7 @@ export default function PortalLayout({ title, subtitle, children }: PropsWithChi
                                     type="button"
                                     variant="ghost"
                                     size="small"
-                                    leadingIcon={LogOut}
+                                    leadingIcon={RiLogoutBoxRLine}
                                     onClick={() => router.post(route('logout'))}
                                     className="w-full rounded-xl text-destructive"
                                 >
@@ -343,7 +355,7 @@ export default function PortalLayout({ title, subtitle, children }: PropsWithChi
                                 variant="ghost"
                                 size="medium"
                                 iconOnly
-                                leadingIcon={Menu}
+                                leadingIcon={RiMenuLine}
                                 onClick={toggleSidebar}
                                 aria-label="Toggle navigation menu"
                                 className="-ml-1 shrink-0 rounded-xl sm:-ml-2"
@@ -357,7 +369,7 @@ export default function PortalLayout({ title, subtitle, children }: PropsWithChi
                                 <Button
                                     size="small"
                                     variant="secondary"
-                                    leadingIcon={LayoutDashboard}
+                                    leadingIcon={RiDashboardLine}
                                     onClick={() => router.visit(route('dashboard'))}
                                     className="rounded-full"
                                 >
@@ -369,7 +381,7 @@ export default function PortalLayout({ title, subtitle, children }: PropsWithChi
                                 type="button"
                                 variant="secondary"
                                 size="small"
-                                leadingIcon={LogOut}
+                                leadingIcon={RiLogoutBoxRLine}
                                 onClick={() => router.post(route('logout'))}
                                 className="rounded-full"
                             >

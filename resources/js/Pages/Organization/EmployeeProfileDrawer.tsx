@@ -1,4 +1,9 @@
-import { ExternalLink, MapPin, Briefcase, Building2 } from 'lucide-react';
+import {
+    RiExternalLinkLine,
+    RiMapPinLine,
+    RiBriefcaseLine,
+    RiBuilding2Line,
+} from '@remixicon/react';
 import { OrgEmployee } from './employeeOrgMapping';
 import { CircleAvatar } from './CircleAvatar';
 import { Button, ButtonLink } from '@/Components/boardui/components/base/buttons/button';
@@ -56,7 +61,7 @@ export function EmployeeProfileDrawer({ employee, onClose }: EmployeeProfileDraw
                         <div className="w-full mt-6 space-y-2.5 text-left text-xs">
                             <div className="p-3 rounded-lg bg-muted/40 border border-border">
                                 <div className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider flex items-center gap-1.5 mb-1">
-                                    <Building2 className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+                                    <RiBuilding2Line className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
                                     Department
                                 </div>
                                 <div className="font-semibold text-foreground">
@@ -66,7 +71,7 @@ export function EmployeeProfileDrawer({ employee, onClose }: EmployeeProfileDraw
 
                             <div className="p-3 rounded-lg bg-muted/40 border border-border">
                                 <div className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider flex items-center gap-1.5 mb-1">
-                                    <MapPin className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
+                                    <RiMapPinLine className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
                                     Work Location / Site
                                 </div>
                                 <div className="font-semibold text-foreground">
@@ -76,7 +81,7 @@ export function EmployeeProfileDrawer({ employee, onClose }: EmployeeProfileDraw
 
                             <div className="p-3 rounded-lg bg-muted/40 border border-border">
                                 <div className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider flex items-center gap-1.5 mb-1">
-                                    <Briefcase className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
+                                    <RiBriefcaseLine className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
                                     Employee ID
                                 </div>
                                 <div className="font-mono font-medium text-foreground">
@@ -91,7 +96,7 @@ export function EmployeeProfileDrawer({ employee, onClose }: EmployeeProfileDraw
                             href={`/employees/${employee.id}`}
                             variant="primary"
                             size="medium"
-                            trailingIcon={ExternalLink}
+                            trailingIcon={RiExternalLinkLine}
                             className="w-full"
                         >
                             Open Full Staff Profile

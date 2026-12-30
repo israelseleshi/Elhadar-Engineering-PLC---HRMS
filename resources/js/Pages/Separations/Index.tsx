@@ -1,4 +1,4 @@
-﻿import { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Head, router, useForm } from '@inertiajs/react';
 import { parseDate } from '@internationalized/date';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
@@ -26,12 +26,12 @@ import {
     TableRow,
 } from '@/Components/boardui/components/base/table/table';
 import {
-    Search,
-    Eye,
-    Calculator,
-    UserCheck,
-    MoreHorizontal,
-} from 'lucide-react';
+    RiSearchLine,
+    RiEyeLine,
+    RiCalculatorLine,
+    RiUserFollowLine,
+    RiMoreLine,
+} from '@remixicon/react';
 import axios from 'axios';
 import ReinstateEmployeeDialog, {
     type DepartmentOption,
@@ -313,7 +313,7 @@ export default function Index({
                                 onKeyDown={(e) => {
                                     if (e.key === 'Enter') handleFilter({ search });
                                 }}
-                                leadingIcon={Search}
+                                leadingIcon={RiSearchLine}
                                 className="w-full sm:w-80"
                                 fieldClassName="h-11"
                             />
@@ -346,7 +346,7 @@ export default function Index({
                             <Button
                                 data-tour="separations-calculator-btn"
                                 onClick={() => setShowModal(true)}
-                                leadingIcon={Calculator}
+                                leadingIcon={RiCalculatorLine}
                                 className="shrink-0"
                             >
                                 Record Exit &amp; Estimate Severance
@@ -450,7 +450,7 @@ export default function Index({
                             <div className="py-16 text-center">
                                 <div className="flex flex-col items-center gap-2">
                                     <div className="flex h-10 w-10 items-center justify-center rounded-full bg-muted text-muted-foreground">
-                                        <Search className="h-5 w-5" />
+                                        <RiSearchLine className="h-5 w-5" />
                                     </div>
                                     <p className="text-sm font-medium text-foreground">No separation records found</p>
                                     <p className="text-xs text-muted-foreground">Try a different name, file number or separation type.</p>
@@ -532,7 +532,7 @@ export default function Index({
                                                 className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-text-secondary transition-colors hover:bg-background-secondary-hover hover:text-text-primary"
                                                 aria-label={`Actions for ${item.employee.full_name}`}
                                             >
-                                                <MoreHorizontal className="h-4 w-4" aria-hidden />
+                                                <RiMoreLine className="h-4 w-4" aria-hidden />
                                             </DropdownTrigger>
                                             <DropdownPopover
                                                 aria-label={`Actions for ${item.employee.full_name}`}
@@ -541,12 +541,12 @@ export default function Index({
                                             >
                                                 {item.employee.status === 'Separated' && !item.reinstated_at && (
                                                     <DropdownItem onSelect={() => openReinstate(item)}>
-                                                        <UserCheck className="h-4 w-4 text-text-secondary" aria-hidden />
+                                                        <RiUserFollowLine className="h-4 w-4 text-text-secondary" aria-hidden />
                                                         <span>Reinstate</span>
                                                     </DropdownItem>
                                                 )}
                                                 <DropdownItem onSelect={() => router.visit(route('employees.show', item.employee.id))}>
-                                                    <Eye className="h-4 w-4 text-text-secondary" aria-hidden />
+                                                    <RiEyeLine className="h-4 w-4 text-text-secondary" aria-hidden />
                                                     <span>View profile</span>
                                                 </DropdownItem>
                                             </DropdownPopover>
@@ -646,7 +646,7 @@ export default function Index({
                                                 onClick={() => openReinstate(item)}
                                                 size="small"
                                                 variant="secondary"
-                                                leadingIcon={UserCheck}
+                                                leadingIcon={RiUserFollowLine}
                                                 className="flex-1 text-xs"
                                             >
                                                 Reinstate
@@ -655,7 +655,7 @@ export default function Index({
                                         <Button
                                             variant="secondary"
                                             size="small"
-                                            leadingIcon={Eye}
+                                            leadingIcon={RiEyeLine}
                                             onClick={() => router.visit(route('employees.show', item.employee.id))}
                                             className="flex-1 text-xs"
                                         >
@@ -710,7 +710,7 @@ export default function Index({
                     <ModalHeader
                         title="Record Employee Separation"
                         description="Calculates statutory severance per Ethiopian Labour Proclamation 1156/2019."
-                        icon={Calculator}
+                        icon={RiCalculatorLine}
                     />
                     <ModalBody className="space-y-4">
                         <div>
@@ -792,7 +792,7 @@ export default function Index({
                             <div className="p-4 rounded-xl bg-muted/40 border border-border space-y-2 text-xs">
                                 <div className="flex justify-between items-center font-bold text-foreground border-b border-border/60 pb-1.5">
                                     <span className="flex items-center gap-1.5">
-                                        <Calculator className="w-3.5 h-3.5" />
+                                        <RiCalculatorLine className="w-3.5 h-3.5" />
                                         Statutory Settlement Calculation (Proc. 1156/2019)
                                     </span>
                                     <span>{previewCalc.years_service} Years Service</span>
@@ -879,7 +879,7 @@ export default function Index({
                     </span>
                 }
                 variant="default"
-                icon={Calculator}
+                icon={RiCalculatorLine}
                 cancelLabel="Cancel"
                 confirmLabel="Confirm Disbursement"
                 onConfirm={confirmMarkPaid}

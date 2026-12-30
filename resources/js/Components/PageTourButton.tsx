@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Compass } from 'lucide-react';
+import { RiCompass3Line } from '@remixicon/react';
 import { Button } from '@/Components/boardui/components/base/buttons/button';
 import { useTourContext } from '@/Components/TourProvider';
 
@@ -29,7 +29,7 @@ export default function PageTourButton({
             type="button"
             size="small"
             variant="secondary"
-            leadingIcon={Compass}
+            leadingIcon={RiCompass3Line}
             onClick={startTour}
             title="Start guided page tour"
             className={`relative inline-flex rounded-full ${

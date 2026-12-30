@@ -18,7 +18,12 @@ import {
     SegmentedControlItem,
 } from '@/Components/boardui/components/base/segmented-control/segmented-control';
 import { gcToEc, ecToGc, formatEthiopianDisplay } from '@/lib/ethiopianDate';
-import { RotateCcw, UserCheck, ShieldCheck, Banknote } from 'lucide-react';
+import {
+    RiRestartLine,
+    RiUserFollowLine,
+    RiShieldCheckLine,
+    RiMoneyDollarBoxLine,
+} from '@remixicon/react';
 
 export interface ReinstateTargetEmployee {
     id: number;
@@ -253,7 +258,7 @@ export default function ReinstateEmployeeDialog({
                 <ModalHeader
                     title="Reinstate / Rehire Separated Employee"
                     description="Restore an exited employee onto active payroll & chat while preserving immutable separation & payout records."
-                    icon={UserCheck}
+                    icon={RiUserFollowLine}
                 />
 
                 <ModalBody className="space-y-4">
@@ -296,11 +301,11 @@ export default function ReinstateEmployeeDialog({
                         className="grid w-full grid-cols-2"
                     >
                         <SegmentedControlItem id="rehire" className="gap-1.5 py-2">
-                            <UserCheck className="w-3.5 h-3.5" aria-hidden />
+                            <RiUserFollowLine className="w-3.5 h-3.5" aria-hidden />
                             <span>New Rehire Stint</span>
                         </SegmentedControlItem>
                         <SegmentedControlItem id="rescind" className="gap-1.5 py-2">
-                            <RotateCcw className="w-3.5 h-3.5" aria-hidden />
+                            <RiRestartLine className="w-3.5 h-3.5" aria-hidden />
                             <span>Rescind Mistaken Separation</span>
                         </SegmentedControlItem>
                     </SegmentedControl>
@@ -308,7 +313,7 @@ export default function ReinstateEmployeeDialog({
                     {data.mode === 'rescind' ? (
                         <div className="p-4 rounded-xl bg-status-yellow-background border border-status-yellow-text/25 text-xs space-y-1.5">
                             <p className="font-semibold text-text-primary flex items-center gap-1.5">
-                                <ShieldCheck className="w-4 h-4 text-status-yellow-text" />
+                                <RiShieldCheckLine className="w-4 h-4 text-status-yellow-text" />
                                 <span>Administrative Reversal</span>
                             </p>
                             <p className="text-muted-foreground leading-relaxed">
@@ -504,7 +509,7 @@ export default function ReinstateEmployeeDialog({
                                     onChange={(checked) => setData('update_salary', checked)}
                                 >
                                     <span className="inline-flex items-center gap-2">
-                                        <Banknote className="w-3.5 h-3.5 text-primary" aria-hidden />
+                                        <RiMoneyDollarBoxLine className="w-3.5 h-3.5 text-primary" aria-hidden />
                                         <span>Assign new salary milestone upon rehire (archives previous salary)</span>
                                     </span>
                                 </Checkbox>
@@ -617,7 +622,7 @@ export default function ReinstateEmployeeDialog({
                     <Button
                         type="submit"
                         disabled={processing}
-                        leadingIcon={UserCheck}
+                        leadingIcon={RiUserFollowLine}
                         className="rounded-full"
                     >
                         {processing

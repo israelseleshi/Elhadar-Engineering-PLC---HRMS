@@ -3,7 +3,7 @@ import { Input } from '@/Components/boardui/components/base/input/input';
 import { Button } from '@/Components/boardui/components/base/buttons/button';
 import { Head, useForm } from '@inertiajs/react';
 import { FormEventHandler } from 'react';
-import { Lock, AlertTriangle } from 'lucide-react';
+import { RiLockLine, RiAlertLine } from '@remixicon/react';
 
 export default function FirstPasswordChange({
     status,
@@ -42,7 +42,7 @@ export default function FirstPasswordChange({
 
             <div className="mb-5">
                 <div className="flex items-start sm:items-center gap-2 mb-2">
-                    <AlertTriangle className="w-4 h-4 text-primary shrink-0 mt-0.5 sm:mt-0" aria-hidden />
+                    <RiAlertLine className="w-4 h-4 text-primary shrink-0 mt-0.5 sm:mt-0" aria-hidden />
                     <h2 className="text-title-3-semibold text-text-primary tracking-tight">
                         Change Your Password
                     </h2>
@@ -104,7 +104,7 @@ export default function FirstPasswordChange({
                 <div className="pt-2">
                     <Button
                         type="submit"
-                        leadingIcon={Lock}
+                        leadingIcon={RiLockLine}
                         disabled={processing}
                         className="w-full justify-center rounded-xl"
                     >

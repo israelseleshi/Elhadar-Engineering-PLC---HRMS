@@ -13,16 +13,16 @@ import { BoardCard, BoardDataTable } from '@/Components/board';
 import { toast } from '@/Components/board/toast';
 import axios from 'axios';
 import {
-    Activity,
-    CheckCircle2,
-    Clock,
-    Eye,
-    FileSpreadsheet,
-    Search,
-    Send,
-    Shield,
-    Users,
-} from 'lucide-react';
+    RiPulseLine,
+    RiCheckboxCircleLine,
+    RiTimeLine,
+    RiEyeLine,
+    RiFileExcelLine,
+    RiSearchLine,
+    RiSendPlaneLine,
+    RiShieldLine,
+    RiGroupLine,
+} from '@remixicon/react';
 
 interface StaffAuditRecord {
     user_id: number;
@@ -118,12 +118,12 @@ export default function AnnouncementAnalyticsDrawer({
                     const s = row.original;
                     return s.is_read ? (
                         <span className="inline-flex items-center gap-1 text-sm font-medium text-status-blue-text">
-                            <CheckCircle2 className="h-3.5 w-3.5" aria-hidden />
+                            <RiCheckboxCircleLine className="h-3.5 w-3.5" aria-hidden />
                             <span>{s.read_at || 'Read'}</span>
                         </span>
                     ) : (
                         <span className="inline-flex items-center gap-1 text-sm text-text-secondary">
-                            <Clock className="h-3.5 w-3.5" aria-hidden />
+                            <RiTimeLine className="h-3.5 w-3.5" aria-hidden />
                             <span>Unopened</span>
                         </span>
                     );
@@ -139,7 +139,7 @@ export default function AnnouncementAnalyticsDrawer({
                     const s = row.original;
                     return s.is_acknowledged ? (
                         <span className="inline-flex items-center gap-1 text-sm font-medium text-status-lime-text">
-                            <CheckCircle2 className="h-3.5 w-3.5" aria-hidden />
+                            <RiCheckboxCircleLine className="h-3.5 w-3.5" aria-hidden />
                             <span>{s.acknowledged_at || 'Confirmed'}</span>
                         </span>
                     ) : (
@@ -222,7 +222,7 @@ export default function AnnouncementAnalyticsDrawer({
             <div className="shrink-0 border-b border-border/60 bg-muted/20 p-6 pb-4">
                 <div className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-2">
-                        <Activity className="w-5 h-5 text-primary shrink-0" />
+                        <RiPulseLine className="w-5 h-5 text-primary shrink-0" />
                         <h2 className="text-lg font-bold text-text-primary tracking-tight">
                             Circular Delivery &amp; Compliance Audit
                         </h2>
@@ -231,7 +231,7 @@ export default function AnnouncementAnalyticsDrawer({
                         variant="secondary"
                         size="small"
                         onClick={handleExportCSV}
-                        leadingIcon={FileSpreadsheet}
+                        leadingIcon={RiFileExcelLine}
                         className="rounded-xl"
                     >
                         Export CSV
@@ -258,7 +258,7 @@ export default function AnnouncementAnalyticsDrawer({
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <BoardCard className="p-4 shadow-xs">
                             <p className="text-xs text-muted-foreground font-medium flex items-center gap-1.5">
-                                <Users className="w-3.5 h-3.5 text-primary" /> Total Targeted Staff
+                                <RiGroupLine className="w-3.5 h-3.5 text-primary" /> Total Targeted Staff
                             </p>
                             <p className="text-2xl font-bold text-text-primary mt-1">
                                 {data.total_targeted}
@@ -269,7 +269,7 @@ export default function AnnouncementAnalyticsDrawer({
                         <BoardCard className="p-4 shadow-xs">
                             <div className="flex items-center justify-between">
                                 <p className="text-xs text-muted-foreground font-medium flex items-center gap-1.5">
-                                    <Eye className="w-3.5 h-3.5 text-status-blue-text" /> Read Receipts
+                                    <RiEyeLine className="w-3.5 h-3.5 text-status-blue-text" /> Read Receipts
                                 </p>
                                 <span className="text-xs font-bold text-status-blue-text">{data.read_percentage}%</span>
                             </div>
@@ -283,7 +283,7 @@ export default function AnnouncementAnalyticsDrawer({
                         <BoardCard className="p-4 shadow-xs">
                             <div className="flex items-center justify-between">
                                 <p className="text-xs text-muted-foreground font-medium flex items-center gap-1.5">
-                                    <Shield className="w-3.5 h-3.5 text-status-lime-text" /> Acknowledgment Rate
+                                    <RiShieldLine className="w-3.5 h-3.5 text-status-lime-text" /> Acknowledgment Rate
                                 </p>
                                 <span className="text-xs font-bold text-status-lime-text">
                                     {data.requires_acknowledgment ? `${data.acknowledgment_percentage}%` : 'N/A'}
@@ -340,7 +340,7 @@ export default function AnnouncementAnalyticsDrawer({
                             placeholder="Search staff name..."
                             value={search}
                             onChange={setSearch}
-                            leadingIcon={Search}
+                            leadingIcon={RiSearchLine}
                             size="small"
                             className="w-full sm:w-64"
                         />
@@ -365,7 +365,7 @@ export default function AnnouncementAnalyticsDrawer({
                     size="small"
                     onClick={handleSendReminder}
                     disabled={loading}
-                    leadingIcon={Send}
+                    leadingIcon={RiSendPlaneLine}
                     className="rounded-xl"
                 >
                     Send Reminder to Pending Staff

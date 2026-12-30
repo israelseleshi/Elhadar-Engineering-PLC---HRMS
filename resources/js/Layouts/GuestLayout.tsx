@@ -1,6 +1,6 @@
 import { PropsWithChildren } from 'react';
 import { Link } from '@inertiajs/react';
-import { ShieldCheck } from 'lucide-react';
+import { RiShieldCheckLine } from '@remixicon/react';
 import { ThemeToggle } from '@/Components/ThemeToggle';
 import ApplicationLogo from '@/Components/ApplicationLogo';
 
@@ -15,7 +15,7 @@ export default function Guest({
             {/* Top Bar with Enterprise Badge and Theme Toggler */}
             <div className="relative z-20 bg-[#1d1d1f]/95 dark:bg-[#121215]/95 backdrop-blur-md text-white py-2 px-3 sm:px-8 text-[11px] sm:text-xs font-medium flex items-center justify-between gap-2 border-b border-black/20">
                 <div className="flex items-center gap-2 min-w-0">
-                    <ShieldCheck className="h-3.5 w-3.5 text-[#2997ff] shrink-0" />
+                    <RiShieldCheckLine className="h-3.5 w-3.5 text-[#2997ff] shrink-0" />
                     <span className="truncate">El-Hadar Engineering PLC</span>
                     <span className="text-white/50 hidden sm:inline">| Employee Portal</span>
                 </div>

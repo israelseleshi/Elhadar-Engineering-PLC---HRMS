@@ -27,31 +27,31 @@ import { Button } from '@/Components/boardui/components/base/buttons/button';
 import { Tabs, TabList, Tab, TabPanel } from '@/Components/boardui/components/base/tabs/tabs';
 import { AlertDialog } from '@/Components/boardui/components/base/modal/modal';
 import {
-    ArrowLeft,
-    CreditCard,
-    Building2,
-    MapPin,
-    Phone,
-    ShieldCheck,
-    AlertCircle,
-    FileText,
-    HeartHandshake,
-    Landmark,
-    Award,
-    CheckCircle2,
-    Edit,
-    Camera,
-    Trash2,
-    ChevronDown,
-    ChevronUp,
-    Copy,
-    Check,
-    Briefcase,
-    GraduationCap,
-    TrendingUp,
-    Receipt,
-    ExternalLink,
-} from 'lucide-react';
+    RiArrowLeftLine,
+    RiBankCardLine,
+    RiBuilding2Line,
+    RiMapPinLine,
+    RiPhoneLine,
+    RiShieldCheckLine,
+    RiErrorWarningLine,
+    RiFileTextLine,
+    RiHandHeartLine,
+    RiBankLine,
+    RiAwardLine,
+    RiCheckboxCircleLine,
+    RiEditLine,
+    RiCameraLine,
+    RiDeleteBinLine,
+    RiArrowDownSLine,
+    RiArrowUpSLine,
+    RiFileCopyLine,
+    RiCheckLine,
+    RiBriefcaseLine,
+    RiGraduationCapLine,
+    RiLineChartLine,
+    RiReceiptLine,
+    RiExternalLinkLine,
+} from '@remixicon/react';
 
 interface Employee {
     id: number;
@@ -379,7 +379,7 @@ export default function Show({
                         type="button"
                         variant="secondary"
                         size="small"
-                        leadingIcon={ArrowLeft}
+                        leadingIcon={RiArrowLeftLine}
                         onClick={() => router.visit(route('employees.index'))}
                     >
                         Back to Directory
@@ -396,7 +396,7 @@ export default function Show({
                             type="button"
                             size="small"
                             variant="secondary"
-                            leadingIcon={CheckCircle2}
+                            leadingIcon={RiCheckboxCircleLine}
                             onClick={() => setReinstateOpen(true)}
                             className="border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400"
                         >
@@ -406,7 +406,7 @@ export default function Show({
                     <Button
                         type="button"
                         size="small"
-                        leadingIcon={Edit}
+                        leadingIcon={RiEditLine}
                         onClick={() => router.visit(route('employees.edit', employee.id))}
                     >
                         Edit Profile
@@ -438,7 +438,7 @@ export default function Show({
                                     title="Upload new portrait photo"
                                     className="absolute inset-0 h-full w-full rounded-full bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center text-white hover:bg-black/65 no-print"
                                 >
-                                    <Camera className="w-5 h-5" />
+                                    <RiCameraLine className="w-5 h-5" />
                                     <span className="text-xs font-semibold mt-1">{isUploading ? 'Uploading...' : 'Change'}</span>
                                 </Button>
                                 {employee.profile_photo_url && (
@@ -447,7 +447,7 @@ export default function Show({
                                         variant="secondary"
                                         size="xs"
                                         iconOnly
-                                        leadingIcon={Trash2}
+                                        leadingIcon={RiDeleteBinLine}
                                         onClick={handleDeletePhoto}
                                         aria-label="Remove portrait photo"
                                         title="Remove portrait photo"
@@ -472,7 +472,7 @@ export default function Show({
                                     type="button"
                                     variant="secondary"
                                     size="xs"
-                                    trailingIcon={copiedKey === 'File No' ? Check : Copy}
+                                    trailingIcon={copiedKey === 'File No' ? RiCheckLine : RiFileCopyLine}
                                     onClick={() => copyToClipboard(employee.file_no, 'File No')}
                                     title="Click to copy File No"
                                     className="font-mono text-sm font-semibold text-primary bg-primary/10 border-primary/20"
@@ -497,7 +497,7 @@ export default function Show({
                             <div className="w-full pt-4 border-t border-border/70 space-y-3 text-sm text-left">
                                 <div className="flex items-center justify-between">
                                     <span className="text-muted-foreground flex items-center gap-2">
-                                        <Building2 className="w-4 h-4 text-muted-foreground shrink-0" /> Department
+                                        <RiBuilding2Line className="w-4 h-4 text-muted-foreground shrink-0" /> Department
                                     </span>
                                     <span className="font-semibold text-foreground truncate max-w-[190px] text-right">
                                         {employee.department?.name || 'General Operations'}
@@ -506,7 +506,7 @@ export default function Show({
 
                                 <div className="flex items-center justify-between">
                                     <span className="text-muted-foreground flex items-center gap-2">
-                                        <Briefcase className="w-4 h-4 text-muted-foreground shrink-0" /> Position
+                                        <RiBriefcaseLine className="w-4 h-4 text-muted-foreground shrink-0" /> Position
                                     </span>
                                     <span className="font-semibold text-foreground truncate max-w-[190px] text-right">
                                         {employee.position}
@@ -515,7 +515,7 @@ export default function Show({
 
                                 <div className="flex items-center justify-between">
                                     <span className="text-muted-foreground flex items-center gap-2">
-                                        <MapPin className="w-4 h-4 text-muted-foreground shrink-0" /> Workplace
+                                        <RiMapPinLine className="w-4 h-4 text-muted-foreground shrink-0" /> Workplace
                                     </span>
                                     <span className="inline-flex items-center gap-1.5 font-semibold text-foreground">
                                         <span className={`w-2 h-2 rounded-full ${
@@ -543,7 +543,7 @@ export default function Show({
                         {employee.phone ? (
                             <div className="flex items-center justify-between">
                                 <span className="text-muted-foreground flex items-center gap-2 text-sm">
-                                    <Phone className="w-4 h-4 text-muted-foreground" /> Phone
+                                    <RiPhoneLine className="w-4 h-4 text-muted-foreground" /> Phone
                                 </span>
                                 <div className="flex items-center gap-2">
                                     <a href={`tel:${employee.phone}`} className="font-mono text-primary font-semibold hover:underline text-sm">
@@ -554,7 +554,7 @@ export default function Show({
                                         variant="ghost"
                                         size="xs"
                                         iconOnly
-                                        leadingIcon={copiedKey === 'Phone' ? Check : Copy}
+                                        leadingIcon={copiedKey === 'Phone' ? RiCheckLine : RiFileCopyLine}
                                         onClick={() => copyToClipboard(employee.phone || '', 'Phone')}
                                         aria-label="Copy phone"
                                         title="Copy phone"
@@ -563,7 +563,7 @@ export default function Show({
                             </div>
                         ) : (
                             <div className="flex items-center justify-between text-muted-foreground text-sm">
-                                <span className="flex items-center gap-2"><Phone className="w-4 h-4" /> Phone</span>
+                                <span className="flex items-center gap-2"><RiPhoneLine className="w-4 h-4" /> Phone</span>
                                 <span>No phone on file</span>
                             </div>
                         )}
@@ -571,7 +571,7 @@ export default function Show({
                         {/* Bank Account */}
                         <div className="flex items-center justify-between">
                             <span className="text-muted-foreground flex items-center gap-2 text-sm">
-                                <Landmark className="w-4 h-4 text-muted-foreground" /> Bank (CBE)
+                                <RiBankLine className="w-4 h-4 text-muted-foreground" /> Bank (CBE)
                             </span>
                             <div className="flex items-center gap-2">
                                 <span className="font-mono font-semibold text-foreground text-sm">
@@ -583,7 +583,7 @@ export default function Show({
                                         variant="ghost"
                                         size="xs"
                                         iconOnly
-                                        leadingIcon={copiedKey === 'Bank Account' ? Check : Copy}
+                                        leadingIcon={copiedKey === 'Bank Account' ? RiCheckLine : RiFileCopyLine}
                                         onClick={() => copyToClipboard(employee.bank_account_no || '', 'Bank Account')}
                                         aria-label="Copy bank account"
                                         title="Copy bank account"
@@ -595,7 +595,7 @@ export default function Show({
                         {/* Tax Identification (TIN) */}
                         <div className="flex items-center justify-between">
                             <span className="text-muted-foreground flex items-center gap-2 text-sm">
-                                <Receipt className="w-4 h-4 text-muted-foreground" /> TIN Number
+                                <RiReceiptLine className="w-4 h-4 text-muted-foreground" /> TIN Number
                             </span>
                             <div className="flex items-center gap-2">
                                 <span className="font-mono font-semibold text-foreground text-sm">
@@ -607,7 +607,7 @@ export default function Show({
                                         variant="ghost"
                                         size="xs"
                                         iconOnly
-                                        leadingIcon={copiedKey === 'TIN' ? Check : Copy}
+                                        leadingIcon={copiedKey === 'TIN' ? RiCheckLine : RiFileCopyLine}
                                         onClick={() => copyToClipboard(employee.tin_no || '', 'TIN')}
                                         aria-label="Copy TIN"
                                         title="Copy TIN"
@@ -619,7 +619,7 @@ export default function Show({
                         {/* POESSA Pension No */}
                         <div className="flex items-center justify-between">
                             <span className="text-muted-foreground flex items-center gap-2 text-sm">
-                                <ShieldCheck className="w-4 h-4 text-muted-foreground" /> POESSA ID
+                                <RiShieldCheckLine className="w-4 h-4 text-muted-foreground" /> POESSA ID
                             </span>
                             <div className="flex items-center gap-2">
                                 <span className="font-mono font-semibold text-foreground text-sm">
@@ -631,7 +631,7 @@ export default function Show({
                                         variant="ghost"
                                         size="xs"
                                         iconOnly
-                                        leadingIcon={copiedKey === 'Pension ID' ? Check : Copy}
+                                        leadingIcon={copiedKey === 'Pension ID' ? RiCheckLine : RiFileCopyLine}
                                         onClick={() => copyToClipboard(employee.poessa_no || employee.psssa_no || '', 'Pension ID')}
                                         aria-label="Copy Pension ID"
                                         title="Copy Pension ID"
@@ -644,7 +644,7 @@ export default function Show({
                     {/* Emergency Next-of-Kin Contact */}
                     <BoardCard className="border-border bg-card shadow-xs rounded-xl p-5 space-y-3.5 text-sm">
                         <div className="flex items-center gap-2 pb-2.5 border-b border-border/70">
-                            <HeartHandshake className="w-4.5 h-4.5 text-primary" />
+                            <RiHandHeartLine className="w-4.5 h-4.5 text-primary" />
                             <span className="text-xs sm:text-sm font-bold text-foreground uppercase tracking-wider">
                                 Emergency Contact
                             </span>
@@ -673,9 +673,9 @@ export default function Show({
                 <div className="lg:col-span-8 space-y-6">
                     <Tabs defaultSelectedKey="career" className="w-full">
                         <TabList data-tour="dossier-tabs" aria-label="Employee dossier sections" className="mb-4">
-                            <Tab id="career" icon={Briefcase}>Career &amp; Assignment</Tab>
-                            <Tab id="payroll" icon={CreditCard}>Compensation &amp; Payroll</Tab>
-                            <Tab id="statutory" icon={Award}>Tenure, Leave &amp; Statutory</Tab>
+                            <Tab id="career" icon={RiBriefcaseLine}>Career &amp; Assignment</Tab>
+                            <Tab id="payroll" icon={RiBankCardLine}>Compensation &amp; Payroll</Tab>
+                            <Tab id="statutory" icon={RiAwardLine}>Tenure, Leave &amp; Statutory</Tab>
                         </TabList>
 
                         {/* -------------------------------------------------------------
@@ -759,7 +759,7 @@ export default function Show({
                             <BoardCard className="border-border bg-card shadow-xs rounded-xl overflow-hidden">
                                 <BoardCardHeader className="py-4 px-6">
                                     <BoardCardTitle className="text-base sm:text-lg font-bold text-foreground flex items-center gap-2.5">
-                                        <GraduationCap className="w-5 h-5 text-primary" />
+                                        <RiGraduationCapLine className="w-5 h-5 text-primary" />
                                         <span>Education, Certification &amp; Licensing</span>
                                     </BoardCardTitle>
                                 </BoardCardHeader>
@@ -803,7 +803,7 @@ export default function Show({
                             <BoardCard className="border-border bg-card shadow-xs rounded-xl overflow-hidden">
                                 <BoardCardHeader className="py-4 px-6">
                                     <BoardCardTitle className="text-base sm:text-lg font-bold text-foreground flex items-center gap-2.5">
-                                        <TrendingUp className="w-5 h-5 text-primary" />
+                                        <RiLineChartLine className="w-5 h-5 text-primary" />
                                         <span>Work Experience &amp; Performance Record</span>
                                     </BoardCardTitle>
                                 </BoardCardHeader>
@@ -855,7 +855,7 @@ export default function Show({
                                     onClick={() => setRemarksExpanded(!remarksExpanded)}
                                 >
                                     <div className="flex items-center gap-2.5">
-                                        <FileText className="w-4 h-4 text-muted-foreground" />
+                                        <RiFileTextLine className="w-4 h-4 text-muted-foreground" />
                                         <span className="text-sm font-bold text-foreground">Personnel Notes &amp; Remarks</span>
                                     </div>
                                     <Button
@@ -863,7 +863,7 @@ export default function Show({
                                         variant="ghost"
                                         size="xs"
                                         iconOnly
-                                        leadingIcon={remarksExpanded ? ChevronUp : ChevronDown}
+                                        leadingIcon={remarksExpanded ? RiArrowUpSLine : RiArrowDownSLine}
                                         aria-label="Toggle personnel remarks"
                                         onClick={(e) => {
                                             e.stopPropagation();
@@ -1013,7 +1013,7 @@ export default function Show({
                                 <BoardCardHeader className="py-4 px-6 flex flex-row items-center justify-between space-y-0">
                                     <div>
                                         <BoardCardTitle className="text-base sm:text-lg font-bold text-foreground flex items-center gap-2.5">
-                                            <Award className="w-5 h-5 text-primary" />
+                                            <RiAwardLine className="w-5 h-5 text-primary" />
                                             <span>Annual Leave Entitlement (Labour Proc. 1156/2019)</span>
                                         </BoardCardTitle>
                                         <BoardCardDescription className="text-xs sm:text-sm text-muted-foreground mt-0.5">
@@ -1024,7 +1024,7 @@ export default function Show({
                                         type="button"
                                         variant="secondary"
                                         size="small"
-                                        trailingIcon={ExternalLink}
+                                        trailingIcon={RiExternalLinkLine}
                                         onClick={() => router.visit(route('leave.index'))}
                                         className="text-primary"
                                     >
@@ -1134,7 +1134,7 @@ export default function Show({
                                     <BoardCardHeader className="py-4 px-6 border-b border-destructive/20">
                                         <div className="flex items-center justify-between gap-2">
                                             <BoardCardTitle className="text-base sm:text-lg font-bold text-destructive flex items-center gap-2">
-                                                <AlertCircle className="w-5 h-5" />
+                                                <RiErrorWarningLine className="w-5 h-5" />
                                                 <span>Official Termination &amp; Separation Record</span>
                                             </BoardCardTitle>
                                             <div className="flex items-center gap-2">
