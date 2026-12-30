@@ -8,7 +8,7 @@ import React, {
     useState,
 } from 'react';
 import { router } from '@inertiajs/react';
-import { toast } from 'sonner';
+import { toast } from '@/Components/board/toast';
 import InteractiveTour from '@/Components/InteractiveTour';
 import {
     getTourDefinition,
@@ -181,12 +181,13 @@ export function TourProvider({ children }: { children: React.ReactNode }) {
                 description:
                     def.subtitle || 'First time on this page? Take a quick guided walkthrough.',
                 duration: 8000,
-                action: {
-                    label: 'Start Tour',
-                    onClick: () => startTour(),
-                },
+                actions: [
+                    {
+                        label: 'Start Tour',
+                        onClick: () => startTour(),
+                    },
+                ],
                 onDismiss: () => markCurrentSeen(activeTourKey),
-                onAutoClose: () => markCurrentSeen(activeTourKey),
             });
         }, 900);
 

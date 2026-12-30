@@ -5,39 +5,64 @@ import {
     useImperativeHandle,
     useRef,
 } from 'react';
-import { Input } from '@/Components/ui/input';
-import { cn } from '@/lib/utils';
+import { InputBase, TextField } from '@/Components/boardui/components/base/input/input';
+import { cx } from '@/Components/boardui/utils/cx';
 
-export default forwardRef(function TextInput(
+type TextInputProps = InputHTMLAttributes<HTMLInputElement> & {
+    isFocused?: boolean;
+};
+
+/**
+ * Compatibility wrapper around Board UI `TextField` + `InputBase`.
+ */
+export default forwardRef<{ focus: () => void }, TextInputProps>(function TextInput(
     {
         type = 'text',
         className = '',
         isFocused = false,
+        onChange,
+        value,
+        name,
+        size: _size,
         ...props
-    }: InputHTMLAttributes<HTMLInputElement> & { isFocused?: boolean },
+    },
     ref,
 ) {
-    const localRef = useRef<HTMLInputElement>(null);
+    const groupRef = useRef<HTMLDivElement>(null);
 
-    useImperativeHandle(ref, () => ({
-        focus: () => localRef.current?.focus(),
-    }));
+    const focusInput = () => {
+        groupRef.current?.querySelector('input')?.focus();
+    };
+
+    useImperativeHandle(ref, () => ({ focus: focusInput }));
 
     useEffect(() => {
         if (isFocused) {
-            localRef.current?.focus();
+            focusInput();
         }
     }, [isFocused]);
 
     return (
-        <Input
-            {...props}
-            type={type}
-            className={cn(
-                'rounded-md border-gray-300 shadow-sm focus-visible:border-indigo-500 focus-visible:ring-indigo-500 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 dark:focus-visible:border-indigo-600 dark:focus-visible:ring-indigo-600',
-                className
-            )}
-            ref={localRef}
-        />
+        <TextField
+            {...(value !== undefined ? { value: String(value) } : {})}
+            onChange={(next) => {
+                if (!onChange) {
+                    return;
+                }
+                const synthetic = {
+                    target: { value: next, name },
+                } as unknown as React.ChangeEvent<HTMLInputElement>;
+                onChange(synthetic);
+            }}
+            className="w-full"
+        >
+            <InputBase
+                {...(props as Record<string, unknown>)}
+                type={type}
+                name={name}
+                groupRef={groupRef}
+                fieldClassName={cx('w-full', className)}
+            />
+        </TextField>
     );
 });

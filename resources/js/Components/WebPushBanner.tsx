@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Button } from '@/Components/ui/button';
+import { Button } from '@/Components/boardui/components/base/buttons/button';
 import { Bell, X, ShieldCheck } from 'lucide-react';
 import axios from 'axios';
-import { toast } from 'sonner';
+import { toast } from '@/Components/board/toast';
 
 export default function WebPushBanner() {
     const [visible, setVisible] = useState(false);
@@ -92,21 +92,25 @@ export default function WebPushBanner() {
 
             <div className="flex items-center gap-2 shrink-0">
                 <Button
-                    size="sm"
+                    type="button"
+                    size="small"
                     onClick={handleEnable}
                     disabled={requesting}
-                    className="bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold rounded-xl h-8 px-3 shadow-xs"
+                    leadingIcon={ShieldCheck}
+                    className="rounded-xl shadow-xs"
                 >
-                    <ShieldCheck className="w-3.5 h-3.5 mr-1" />
-                    <span>{requesting ? 'Enabling...' : 'Enable Alerts'}</span>
+                    {requesting ? 'Enabling...' : 'Enable Alerts'}
                 </Button>
-                <button
+                <Button
+                    type="button"
+                    variant="ghost"
+                    size="xs"
+                    iconOnly
+                    leadingIcon={X}
                     onClick={handleDismiss}
                     aria-label="Dismiss banner"
-                    className="p-1.5 text-muted-foreground hover:text-foreground rounded-lg transition-colors cursor-pointer"
-                >
-                    <X className="w-4 h-4" />
-                </button>
+                    className="rounded-lg"
+                />
             </div>
         </div>
     );

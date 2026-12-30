@@ -1,29 +1,24 @@
 import React, { useEffect, useMemo } from 'react';
 import { useForm } from '@inertiajs/react';
-import { toast } from 'sonner';
+import { toast } from '@/Components/board/toast';
 import {
-    Dialog,
-    DialogContent,
-    DialogHeader,
-    DialogTitle,
-    DialogDescription,
-    DialogFooter,
-} from '@/Components/ui/dialog';
-import { Button } from '@/Components/ui/button';
-import { Input } from '@/Components/ui/input';
-import { Label } from '@/Components/ui/label';
-import { Textarea } from '@/Components/ui/textarea';
-import { Checkbox } from '@/Components/ui/checkbox';
-import { Badge } from '@/Components/ui/badge';
+    Modal,
+    ModalBody,
+    ModalFooter,
+    ModalHeader,
+} from '@/Components/boardui/components/base/modal/modal';
+import { Button } from '@/Components/boardui/components/base/buttons/button';
+import { Input } from '@/Components/boardui/components/base/input/input';
+import { Textarea } from '@/Components/boardui/components/base/textarea/textarea';
+import { Checkbox } from '@/Components/boardui/components/base/checkbox/checkbox';
+import { Chip } from '@/Components/boardui/components/base/badges/chip';
+import { Select, SelectItem } from '@/Components/boardui/components/base/select/select';
 import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/Components/ui/select';
+    SegmentedControl,
+    SegmentedControlItem,
+} from '@/Components/boardui/components/base/segmented-control/segmented-control';
 import { gcToEc, ecToGc, formatEthiopianDisplay } from '@/lib/ethiopianDate';
-import { RotateCcw, UserCheck, Calendar, ShieldCheck, Banknote } from 'lucide-react';
+import { RotateCcw, UserCheck, ShieldCheck, Banknote } from 'lucide-react';
 
 export interface ReinstateTargetEmployee {
     id: number;
@@ -86,7 +81,7 @@ export default function ReinstateEmployeeDialog({
         return `${d}/${m}/${y}`;
     };
 
-    const { data, setData, post, processing, errors, reset, clearErrors } = useForm({
+    const { data, setData, post, processing, errors, reset, clearErrors, setError } = useForm({
         mode: 'rehire' as 'rehire' | 'rescind',
         reason: '',
         status: 'Probation' as 'Probation' | 'Permanent' | 'Contract',
@@ -188,6 +183,39 @@ export default function ReinstateEmployeeDialog({
         e.preventDefault();
         if (!employee) return;
 
+        clearErrors();
+        const nextErrors: Record<string, string> = {};
+        if (!data.rehire_date) {
+            nextErrors.rehire_date = 'Rehire date is required.';
+        }
+        if (data.mode === 'rehire') {
+            if (!data.department_id) {
+                nextErrors.department_id = 'Department is required.';
+            }
+            if (!data.position.trim()) {
+                nextErrors.position = 'Position / job title is required.';
+            }
+            if (!data.work_place) {
+                nextErrors.work_place = 'Workplace is required.';
+            }
+            if (data.status === 'Contract' && !data.contract_end_date) {
+                nextErrors.contract_end_date = 'Contract expiration date is required.';
+            }
+            if (data.update_salary && (!data.basic_salary || Number(data.basic_salary) <= 0)) {
+                nextErrors.basic_salary = 'Basic salary is required.';
+            }
+        }
+        if (!data.reason.trim()) {
+            nextErrors.reason = 'Reinstatement reason is required.';
+        }
+        if (Object.keys(nextErrors).length > 0) {
+            Object.entries(nextErrors).forEach(([field, message]) => {
+                setError(field as keyof typeof data, message);
+            });
+            toast.error('Please review highlighted reinstatement fields.');
+            return;
+        }
+
         post(route('employees.reinstate', employee.id), {
             preserveScroll: true,
             onSuccess: () => {
@@ -214,73 +242,73 @@ export default function ReinstateEmployeeDialog({
     const pensionComp = Math.round(basicNum * 0.11 * 100) / 100;
 
     return (
-        <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="max-w-2xl bg-card border-border text-card-foreground p-6 max-h-[90vh] overflow-y-auto rounded-2xl">
-                <DialogHeader>
-                    <DialogTitle className="text-base font-bold text-foreground flex items-center gap-2">
-                        <UserCheck className="w-4 h-4 text-primary" />
-                        <span>Reinstate / Rehire Separated Employee</span>
-                    </DialogTitle>
-                    <DialogDescription className="text-xs text-muted-foreground">
-                        Restore an exited employee onto active payroll &amp; chat while preserving immutable separation &amp; payout records.
-                    </DialogDescription>
-                </DialogHeader>
+        <Modal
+            isOpen={open}
+            onOpenChange={onOpenChange}
+            size="lg"
+            aria-label="Reinstate / Rehire Separated Employee"
+            className="max-h-[90vh]"
+        >
+            <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col gap-4" noValidate>
+                <ModalHeader
+                    title="Reinstate / Rehire Separated Employee"
+                    description="Restore an exited employee onto active payroll & chat while preserving immutable separation & payout records."
+                    icon={UserCheck}
+                />
 
-                {/* Prior Separation Snapshot */}
-                <div className="p-3.5 rounded-xl bg-muted/40 border border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-                    <div className="min-w-0">
-                        <div className="flex items-center gap-2 flex-wrap">
-                            <span className="font-bold text-sm text-foreground">{employee.full_name}</span>
-                            <Badge variant="outline" className="font-mono text-[11px]">
-                                {employee.file_no}
-                            </Badge>
+                <ModalBody className="space-y-4">
+                    {/* Prior Separation Snapshot */}
+                    <div className="p-3.5 rounded-xl bg-muted/40 border border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                        <div className="min-w-0">
+                            <div className="flex items-center gap-2 flex-wrap">
+                                <span className="font-bold text-sm text-text-primary">{employee.full_name}</span>
+                                <Chip variant="caption" color="gray" className="font-mono">
+                                    {employee.file_no}
+                                </Chip>
+                            </div>
+                            <p className="text-muted-foreground mt-0.5">
+                                {separation
+                                    ? `Prior Exit: ${separation.separation_type.replace(/_/g, ' ')} on ${separation.effective_date}`
+                                    : `Status: ${employee.status} (${employee.department_name || 'Operations'})`}
+                            </p>
                         </div>
-                        <p className="text-muted-foreground mt-0.5">
-                            {separation
-                                ? `Prior Exit: ${separation.separation_type.replace(/_/g, ' ')} on ${separation.effective_date}`
-                                : `Status: ${employee.status} (${employee.department_name || 'Operations'})`}
-                        </p>
+                        {separation && totalSettlement > 0 && (
+                            <Chip
+                                variant="caption"
+                                color={separation.severance_paid ? 'lime' : 'yellow'}
+                                className="shrink-0"
+                            >
+                                {separation.severance_paid ? 'Prior Settlement Disbursed' : 'Prior Settlement Unpaid'}
+                            </Chip>
+                        )}
                     </div>
-                    {separation && totalSettlement > 0 && (
-                        <Badge variant={separation.severance_paid ? 'secondary' : 'outline'} className="shrink-0">
-                            {separation.severance_paid ? 'Prior Settlement Disbursed' : 'Prior Settlement Unpaid'}
-                        </Badge>
-                    )}
-                </div>
 
-                <form onSubmit={handleSubmit} className="space-y-4">
                     {/* Mode Switcher */}
-                    <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-muted/50 border border-border">
-                        <button
-                            type="button"
-                            onClick={() => setData('mode', 'rehire')}
-                            className={`px-3 py-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                                data.mode === 'rehire'
-                                    ? 'bg-card text-primary shadow-xs border border-border'
-                                    : 'text-muted-foreground hover:text-foreground'
-                            }`}
-                        >
-                            <UserCheck className="w-3.5 h-3.5" />
+                    <SegmentedControl
+                        aria-label="Reinstatement mode"
+                        selectedKeys={new Set([data.mode])}
+                        onSelectionChange={(keys) => {
+                            const next = Array.from(keys)[0];
+                            if (next === 'rehire' || next === 'rescind') {
+                                setData('mode', next);
+                            }
+                        }}
+                        className="grid w-full grid-cols-2"
+                    >
+                        <SegmentedControlItem id="rehire" className="gap-1.5 py-2">
+                            <UserCheck className="w-3.5 h-3.5" aria-hidden />
                             <span>New Rehire Stint</span>
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => setData('mode', 'rescind')}
-                            className={`px-3 py-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                                data.mode === 'rescind'
-                                    ? 'bg-card text-primary shadow-xs border border-border'
-                                    : 'text-muted-foreground hover:text-foreground'
-                            }`}
-                        >
-                            <RotateCcw className="w-3.5 h-3.5" />
+                        </SegmentedControlItem>
+                        <SegmentedControlItem id="rescind" className="gap-1.5 py-2">
+                            <RotateCcw className="w-3.5 h-3.5" aria-hidden />
                             <span>Rescind Mistaken Separation</span>
-                        </button>
-                    </div>
+                        </SegmentedControlItem>
+                    </SegmentedControl>
 
                     {data.mode === 'rescind' ? (
-                        <div className="p-4 rounded-xl bg-amber-500/[0.08] border border-amber-500/25 text-xs space-y-1.5">
-                            <p className="font-semibold text-foreground flex items-center gap-1.5">
-                                <ShieldCheck className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+                        <div className="p-4 rounded-xl bg-status-yellow-background border border-status-yellow-text/25 text-xs space-y-1.5">
+                            <p className="font-semibold text-text-primary flex items-center gap-1.5">
+                                <ShieldCheck className="w-4 h-4 text-status-yellow-text" />
                                 <span>Administrative Reversal</span>
                             </p>
                             <p className="text-muted-foreground leading-relaxed">
@@ -292,56 +320,54 @@ export default function ReinstateEmployeeDialog({
                             {/* Target Status & Dates */}
                             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                                 <div>
-                                    <Label className="text-xs font-bold text-foreground mb-1 block">
-                                        Rehire Status <span className="text-destructive">*</span>
-                                    </Label>
                                     <Select
-                                        value={data.status}
-                                        onValueChange={(val) =>
+                                        label="Rehire Status"
+                                        isRequired
+                                        selectedKey={data.status}
+                                        onSelectionChange={(key) => {
+                                            if (key == null) return;
+                                            const val = String(key) as 'Probation' | 'Permanent' | 'Contract';
                                             setData((prev) => ({
                                                 ...prev,
-                                                status: val as 'Probation' | 'Permanent' | 'Contract',
+                                                status: val,
                                                 contract_type: val === 'Contract' ? 'Contract' : prev.contract_type,
-                                            }))
-                                        }
+                                            }));
+                                        }}
+                                        triggerClassName="h-10"
                                     >
-                                        <SelectTrigger className="h-10 rounded-xl bg-background text-xs">
-                                            <SelectValue />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="Probation">Probation (60 Working Days)</SelectItem>
-                                            <SelectItem value="Permanent">Permanent (Direct Confirm)</SelectItem>
-                                            <SelectItem value="Contract">Fixed-Term Contract</SelectItem>
-                                        </SelectContent>
+                                        <SelectItem id="Probation" textValue="Probation (60 Working Days)">
+                                            Probation (60 Working Days)
+                                        </SelectItem>
+                                        <SelectItem id="Permanent" textValue="Permanent (Direct Confirm)">
+                                            Permanent (Direct Confirm)
+                                        </SelectItem>
+                                        <SelectItem id="Contract" textValue="Fixed-Term Contract">
+                                            Fixed-Term Contract
+                                        </SelectItem>
                                     </Select>
                                     {errors.status && <p className="text-[11px] text-destructive mt-1">{errors.status}</p>}
                                 </div>
 
                                 <div>
-                                    <Label className="text-xs font-bold text-foreground mb-1 flex items-center gap-1">
-                                        <Calendar className="w-3 h-3 text-primary" />
-                                        <span>Rehire Date (G.C.)</span>
-                                        <span className="text-destructive">*</span>
-                                    </Label>
                                     <Input
+                                        label="Rehire Date (G.C.)"
+                                        isRequired
                                         type="date"
-                                        required
                                         value={data.rehire_date}
-                                        onChange={(e) => handleGcDateChange(e.target.value)}
-                                        className="h-10 rounded-xl bg-background text-xs"
+                                        onChange={handleGcDateChange}
+                                        fieldClassName="h-10"
                                     />
                                     {errors.rehire_date && <p className="text-[11px] text-destructive mt-1">{errors.rehire_date}</p>}
                                 </div>
 
                                 <div>
-                                    <Label className="text-xs font-bold text-foreground mb-1 block">
-                                        Rehire Date (E.C.)
-                                    </Label>
                                     <Input
+                                        label="Rehire Date (E.C.)"
                                         value={data.rehire_date_ec}
-                                        onChange={(e) => handleEcDateChange(e.target.value)}
+                                        onChange={handleEcDateChange}
                                         placeholder="DD/MM/YYYY"
-                                        className="h-10 rounded-xl bg-background text-xs font-mono"
+                                        fieldClassName="h-10"
+                                        inputClassName="font-mono"
                                     />
                                     {data.rehire_date && (
                                         <p className="text-[10px] text-primary mt-0.5 truncate">
@@ -354,97 +380,102 @@ export default function ReinstateEmployeeDialog({
                             {/* Placement */}
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div>
-                                    <Label className="text-xs font-bold text-foreground mb-1 block">
-                                        Department <span className="text-destructive">*</span>
-                                    </Label>
                                     <Select
-                                        value={data.department_id}
-                                        onValueChange={(val) => setData('department_id', val)}
+                                        label="Department"
+                                        isRequired
+                                        selectedKey={data.department_id || null}
+                                        onSelectionChange={(key) =>
+                                            setData('department_id', key == null ? '' : String(key))
+                                        }
+                                        placeholder="Select department"
+                                        triggerClassName="h-10"
                                     >
-                                        <SelectTrigger className="h-10 rounded-xl bg-background text-xs">
-                                            <SelectValue placeholder="Select department" />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            {departments.map((dept) => (
-                                                <SelectItem key={dept.id} value={String(dept.id)}>
-                                                    {dept.name}
-                                                </SelectItem>
-                                            ))}
-                                        </SelectContent>
+                                        {departments.map((dept) => (
+                                            <SelectItem key={dept.id} id={String(dept.id)} textValue={dept.name}>
+                                                {dept.name}
+                                            </SelectItem>
+                                        ))}
                                     </Select>
                                     {errors.department_id && <p className="text-[11px] text-destructive mt-1">{errors.department_id}</p>}
                                 </div>
 
                                 <div>
-                                    <Label className="text-xs font-bold text-foreground mb-1 block">
-                                        Position / Job Title <span className="text-destructive">*</span>
-                                    </Label>
                                     <Input
-                                        required
+                                        label="Position / Job Title"
+                                        isRequired
                                         value={data.position}
-                                        onChange={(e) => setData('position', e.target.value)}
+                                        onChange={(val) => setData('position', val)}
                                         placeholder="e.g. Site Engineer"
-                                        className="h-10 rounded-xl bg-background text-xs"
+                                        fieldClassName="h-10"
                                     />
                                     {errors.position && <p className="text-[11px] text-destructive mt-1">{errors.position}</p>}
                                 </div>
 
                                 <div>
-                                    <Label className="text-xs font-bold text-foreground mb-1 block">
-                                        Workplace / Station <span className="text-destructive">*</span>
-                                    </Label>
                                     <Select
-                                        value={data.work_place}
-                                        onValueChange={(val) => setData('work_place', val)}
+                                        label="Workplace / Station"
+                                        isRequired
+                                        selectedKey={data.work_place || null}
+                                        onSelectionChange={(key) =>
+                                            setData('work_place', key == null ? '' : String(key))
+                                        }
+                                        placeholder="Select workplace"
+                                        triggerClassName="h-10"
                                     >
-                                        <SelectTrigger className="h-10 rounded-xl bg-background text-xs">
-                                            <SelectValue placeholder="Select workplace" />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            {workplaces.map((wp) => (
-                                                <SelectItem key={wp.value} value={wp.value}>
-                                                    {wp.label}
-                                                </SelectItem>
-                                            ))}
-                                        </SelectContent>
+                                        {workplaces.map((wp) => (
+                                            <SelectItem key={wp.value} id={wp.value} textValue={wp.label}>
+                                                {wp.label}
+                                            </SelectItem>
+                                        ))}
                                     </Select>
+                                    {errors.work_place && <p className="text-[11px] text-destructive mt-1">{errors.work_place}</p>}
                                 </div>
 
                                 <div className="grid grid-cols-2 gap-2">
                                     <div>
-                                        <Label className="text-xs font-bold text-foreground mb-1 block">Tier</Label>
                                         <Select
-                                            value={data.employment_type}
-                                            onValueChange={(val) =>
-                                                setData('employment_type', val as 'Non-Managerial' | 'Managerial')
-                                            }
+                                            label="Tier"
+                                            selectedKey={data.employment_type}
+                                            onSelectionChange={(key) => {
+                                                if (key == null) return;
+                                                setData(
+                                                    'employment_type',
+                                                    String(key) as 'Non-Managerial' | 'Managerial',
+                                                );
+                                            }}
+                                            triggerClassName="h-10"
                                         >
-                                            <SelectTrigger className="h-10 rounded-xl bg-background text-xs">
-                                                <SelectValue />
-                                            </SelectTrigger>
-                                            <SelectContent>
-                                                <SelectItem value="Non-Managerial">Non-Managerial</SelectItem>
-                                                <SelectItem value="Managerial">Managerial</SelectItem>
-                                            </SelectContent>
+                                            <SelectItem id="Non-Managerial" textValue="Non-Managerial">
+                                                Non-Managerial
+                                            </SelectItem>
+                                            <SelectItem id="Managerial" textValue="Managerial">
+                                                Managerial
+                                            </SelectItem>
                                         </Select>
                                     </div>
 
                                     <div>
-                                        <Label className="text-xs font-bold text-foreground mb-1 block">Contract</Label>
                                         <Select
-                                            value={data.contract_type}
-                                            onValueChange={(val) =>
-                                                setData('contract_type', val as 'Permanent' | 'Contract' | 'Daily')
-                                            }
+                                            label="Contract"
+                                            selectedKey={data.contract_type}
+                                            onSelectionChange={(key) => {
+                                                if (key == null) return;
+                                                setData(
+                                                    'contract_type',
+                                                    String(key) as 'Permanent' | 'Contract' | 'Daily',
+                                                );
+                                            }}
+                                            triggerClassName="h-10"
                                         >
-                                            <SelectTrigger className="h-10 rounded-xl bg-background text-xs">
-                                                <SelectValue />
-                                            </SelectTrigger>
-                                            <SelectContent>
-                                                <SelectItem value="Permanent">Permanent</SelectItem>
-                                                <SelectItem value="Contract">Contract</SelectItem>
-                                                <SelectItem value="Daily">Daily</SelectItem>
-                                            </SelectContent>
+                                            <SelectItem id="Permanent" textValue="Permanent">
+                                                Permanent
+                                            </SelectItem>
+                                            <SelectItem id="Contract" textValue="Contract">
+                                                Contract
+                                            </SelectItem>
+                                            <SelectItem id="Daily" textValue="Daily">
+                                                Daily
+                                            </SelectItem>
                                         </Select>
                                     </div>
                                 </div>
@@ -452,15 +483,13 @@ export default function ReinstateEmployeeDialog({
 
                             {data.status === 'Contract' && (
                                 <div>
-                                    <Label className="text-xs font-bold text-foreground mb-1 block">
-                                        Contract Expiration Date <span className="text-destructive">*</span>
-                                    </Label>
                                     <Input
+                                        label="Contract Expiration Date"
+                                        isRequired
                                         type="date"
-                                        required
                                         value={data.contract_end_date}
-                                        onChange={(e) => setData('contract_end_date', e.target.value)}
-                                        className="h-10 rounded-xl bg-background text-xs"
+                                        onChange={(val) => setData('contract_end_date', val)}
+                                        fieldClassName="h-10"
                                     />
                                     {errors.contract_end_date && (
                                         <p className="text-[11px] text-destructive mt-1">{errors.contract_end_date}</p>
@@ -470,54 +499,52 @@ export default function ReinstateEmployeeDialog({
 
                             {/* Optional Salary Revision */}
                             <div className="p-3.5 rounded-xl border border-border bg-muted/20 space-y-3">
-                                <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-foreground">
-                                    <Checkbox
-                                        checked={data.update_salary}
-                                        onCheckedChange={(checked) => setData('update_salary', checked === true)}
-                                    />
-                                    <Banknote className="w-3.5 h-3.5 text-primary" />
-                                    <span>Assign new salary milestone upon rehire (archives previous salary)</span>
-                                </label>
+                                <Checkbox
+                                    isSelected={data.update_salary}
+                                    onChange={(checked) => setData('update_salary', checked)}
+                                >
+                                    <span className="inline-flex items-center gap-2">
+                                        <Banknote className="w-3.5 h-3.5 text-primary" aria-hidden />
+                                        <span>Assign new salary milestone upon rehire (archives previous salary)</span>
+                                    </span>
+                                </Checkbox>
 
                                 {data.update_salary && (
                                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
                                         <div className="col-span-2">
-                                            <Label className="text-[11px] font-semibold">Basic Salary (ETB) *</Label>
                                             <Input
+                                                label="Basic Salary (ETB)"
+                                                isRequired
                                                 type="number"
-                                                step="0.01"
-                                                required={data.update_salary}
                                                 value={data.basic_salary}
-                                                onChange={(e) => setData('basic_salary', e.target.value)}
-                                                className="h-9 rounded-lg text-xs mt-1"
+                                                onChange={(val) => setData('basic_salary', val)}
+                                                fieldClassName="h-9"
+                                                hint={
+                                                    basicNum > 0
+                                                        ? `POESSA: ${pensionEmp.toFixed(2)} (7%) / ${pensionComp.toFixed(2)} (11%)`
+                                                        : undefined
+                                                }
                                             />
-                                            {basicNum > 0 && (
-                                                <p className="text-[10px] text-muted-foreground mt-1">
-                                                    POESSA: {pensionEmp.toFixed(2)} (7%) / {pensionComp.toFixed(2)} (11%)
-                                                </p>
-                                            )}
                                             {errors.basic_salary && (
                                                 <p className="text-[11px] text-destructive mt-1">{errors.basic_salary}</p>
                                             )}
                                         </div>
                                         <div>
-                                            <Label className="text-[11px] font-semibold">Transport</Label>
                                             <Input
+                                                label="Transport"
                                                 type="number"
-                                                step="0.01"
                                                 value={data.transport_allowance}
-                                                onChange={(e) => setData('transport_allowance', e.target.value)}
-                                                className="h-9 rounded-lg text-xs mt-1"
+                                                onChange={(val) => setData('transport_allowance', val)}
+                                                fieldClassName="h-9"
                                             />
                                         </div>
                                         <div>
-                                            <Label className="text-[11px] font-semibold">Housing</Label>
                                             <Input
+                                                label="Housing"
                                                 type="number"
-                                                step="0.01"
                                                 value={data.house_allowance}
-                                                onChange={(e) => setData('house_allowance', e.target.value)}
-                                                className="h-9 rounded-lg text-xs mt-1"
+                                                onChange={(val) => setData('house_allowance', val)}
+                                                fieldClassName="h-9"
                                             />
                                         </div>
                                     </div>
@@ -526,87 +553,81 @@ export default function ReinstateEmployeeDialog({
 
                             {/* Statutory Policy Options */}
                             <div className="space-y-2 pt-1 text-xs">
-                                <label className="flex items-start gap-2 cursor-pointer">
-                                    <Checkbox
-                                        checked={data.reset_leave_balance}
-                                        onCheckedChange={(checked) => setData('reset_leave_balance', checked === true)}
-                                        className="mt-0.5"
-                                    />
-                                    <span className="text-foreground">
+                                <Checkbox
+                                    isSelected={data.reset_leave_balance}
+                                    onChange={(checked) => setData('reset_leave_balance', checked)}
+                                    className="items-start"
+                                >
+                                    <span className="text-text-primary">
                                         Reset current-year annual leave balance from rehire date
                                         <span className="block text-[11px] text-muted-foreground">
                                             Recommended when unused leave was already paid out under Art. 80(2).
                                         </span>
                                     </span>
-                                </label>
+                                </Checkbox>
 
-                                <label className="flex items-start gap-2 cursor-pointer">
-                                    <Checkbox
-                                        checked={data.bridge_prior_tenure}
-                                        onCheckedChange={(checked) => setData('bridge_prior_tenure', checked === true)}
-                                        className="mt-0.5"
-                                    />
-                                    <span className="text-foreground">
+                                <Checkbox
+                                    isSelected={data.bridge_prior_tenure}
+                                    onChange={(checked) => setData('bridge_prior_tenure', checked)}
+                                    className="items-start"
+                                >
+                                    <span className="text-text-primary">
                                         Bridge continuous seniority to original employment date
                                         <span className="block text-[11px] text-muted-foreground">
                                             Unchecked starts a fresh seniority &amp; severance clock from the rehire date.
                                         </span>
                                     </span>
-                                </label>
+                                </Checkbox>
                             </div>
                         </>
                     )}
 
                     {/* Common Options: User Account + Reason */}
-                    <label className="flex items-center gap-2 cursor-pointer text-xs text-foreground">
-                        <Checkbox
-                            checked={data.reactivate_user}
-                            onCheckedChange={(checked) => setData('reactivate_user', checked === true)}
-                        />
-                        <span>Re-enable employee portal login &amp; auto-enroll department chat channels</span>
-                    </label>
+                    <Checkbox
+                        isSelected={data.reactivate_user}
+                        onChange={(checked) => setData('reactivate_user', checked)}
+                    >
+                        <span className="text-text-primary">
+                            Re-enable employee portal login &amp; auto-enroll department chat channels
+                        </span>
+                    </Checkbox>
 
                     <div>
-                        <Label className="text-xs font-bold text-foreground mb-1 block">
-                            Reinstatement Reason / Reference Memo <span className="text-destructive">*</span>
-                        </Label>
                         <Textarea
-                            required
+                            label="Reinstatement Reason / Reference Memo"
+                            isRequired
                             rows={2}
                             value={data.reason}
-                            onChange={(e) => setData('reason', e.target.value)}
+                            onChange={(val) => setData('reason', val)}
                             placeholder="Enter recall letter number, project assignment approval, or reversal explanation..."
-                            className="rounded-xl bg-background text-xs"
                         />
                         {errors.reason && <p className="text-[11px] text-destructive mt-1">{errors.reason}</p>}
                     </div>
+                </ModalBody>
 
-                    <DialogFooter className="border-t border-border/60 pt-3 gap-2">
-                        <Button
-                            type="button"
-                            variant="outline"
-                            onClick={() => onOpenChange(false)}
-                            className="text-xs rounded-full"
-                        >
-                            Cancel
-                        </Button>
-                        <Button
-                            type="submit"
-                            disabled={processing}
-                            className="bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold rounded-full gap-1.5"
-                        >
-                            <UserCheck className="w-3.5 h-3.5" />
-                            <span>
-                                {processing
-                                    ? 'Processing...'
-                                    : data.mode === 'rescind'
-                                    ? 'Confirm Separation Reversal'
-                                    : 'Confirm Rehire & Reinstate'}
-                            </span>
-                        </Button>
-                    </DialogFooter>
-                </form>
-            </DialogContent>
-        </Dialog>
+                <ModalFooter className="border-t border-border/60 pt-3">
+                    <Button
+                        type="button"
+                        variant="secondary"
+                        onClick={() => onOpenChange(false)}
+                        className="rounded-full"
+                    >
+                        Cancel
+                    </Button>
+                    <Button
+                        type="submit"
+                        disabled={processing}
+                        leadingIcon={UserCheck}
+                        className="rounded-full"
+                    >
+                        {processing
+                            ? 'Processing...'
+                            : data.mode === 'rescind'
+                              ? 'Confirm Separation Reversal'
+                              : 'Confirm Rehire & Reinstate'}
+                    </Button>
+                </ModalFooter>
+            </form>
+        </Modal>
     );
 }

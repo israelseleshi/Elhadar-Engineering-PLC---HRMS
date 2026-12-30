@@ -204,25 +204,25 @@
 
 ### Commit 3 — `refactor(ui): migrate shared components and layouts to Board UI`
 
-- [ ] `Layouts/AuthenticatedLayout.tsx` — Board UI Button, Board UI `Toaster`, remove sonner/shadcn.
-- [ ] `Layouts/PortalLayout.tsx` — same.
-- [ ] `Layouts/GuestLayout.tsx` — review/align.
-- [ ] `Components/AnnouncementAnalyticsDrawer.tsx` — Board UI Modal + Table + Button + Chip.
-- [ ] `Components/AnnouncementReaderModal.tsx` — Board UI Modal + Chip + Button + Divider.
-- [ ] `Components/NotificationBell.tsx` — Board UI Popover/Dropdown + Button + Chip.
-- [ ] `Components/NoticeBoardWidget.tsx` — Board UI Chip + buttons.
-- [ ] `Components/ReinstateEmployeeDialog.tsx` — Board UI Modal/AlertDialog + Input/Textarea/Select/Checkbox/Chip.
-- [ ] `Components/InteractiveTour.tsx`, `PageTourButton.tsx` — Board UI Button.
-- [ ] `Components/WebPushBanner.tsx` — Board UI Button.
-- [ ] `Components/PasswordInput.tsx` — Board UI Input/TextField.
-- [ ] `Components/TextInput.tsx`, `Checkbox.tsx` — Board UI Input / Checkbox (keep thin compat wrapper if still imported).
-- [ ] `Components/ThemeToggle.tsx` — Board UI tokens/buttons, preserve `data-dark-tone` mechanism.
-- [ ] `Components/EthiopianDatePicker.tsx` — delegate to `EthiopianDateField`.
-- [ ] `Components/EmptyStateVisual.tsx`, `EmployeeAvatar.tsx`, `ApplicationLogo.tsx`, `AssignedVehicleCard.tsx`, `LeaveFoldEnvelopeStage.tsx` — remove shadcn/native UI usage if any.
-- [ ] Delete legacy unused native components: `Modal.tsx`, `Dropdown.tsx`, `NavLink.tsx`,
-      `ResponsiveNavLink.tsx`, `InputLabel.tsx`, `InputError.tsx`, `PrimaryButton.tsx`,
-      `SecondaryButton.tsx`, `DangerButton.tsx` once no imports remain.
-- [ ] Verify `npm run build` passes.
+- [x] `Layouts/AuthenticatedLayout.tsx` — Board UI Button, Board UI `Toaster`, remove sonner/shadcn.
+- [x] `Layouts/PortalLayout.tsx` — same.
+- [x] `Layouts/GuestLayout.tsx` — review/align (no shadcn imports; relies on ThemeToggle).
+- [x] `Components/AnnouncementAnalyticsDrawer.tsx` — Board UI Modal + Table + Button + Chip.
+- [x] `Components/AnnouncementReaderModal.tsx` — Board UI Modal + Chip + Button + Divider.
+- [x] `Components/NotificationBell.tsx` — Board UI Popover/Dropdown + Button + Chip.
+- [x] `Components/NoticeBoardWidget.tsx` — Board UI Chip + buttons.
+- [x] `Components/ReinstateEmployeeDialog.tsx` — Board UI Modal/AlertDialog + Input/Textarea/Select/Checkbox/Chip.
+- [x] `Components/InteractiveTour.tsx`, `PageTourButton.tsx` — Board UI Button.
+- [x] `Components/WebPushBanner.tsx` — Board UI Button.
+- [x] `Components/PasswordInput.tsx` — Board UI Input/TextField.
+- [x] `Components/TextInput.tsx`, `Checkbox.tsx` — Board UI Input / Checkbox (keep thin compat wrapper if still imported).
+- [x] `Components/ThemeToggle.tsx` — Board UI tokens/buttons, preserve `data-dark-tone` mechanism.
+- [x] `Components/EthiopianDatePicker.tsx` — delegate to `EthiopianDateField`.
+- [x] `Components/EmptyStateVisual.tsx`, `EmployeeAvatar.tsx`, `ApplicationLogo.tsx`, `AssignedVehicleCard.tsx`, `LeaveFoldEnvelopeStage.tsx` — reviewed, no shadcn usage (icons/motion deferred to commit 9).
+- [x] Delete legacy unused native components: `Modal.tsx`, `Dropdown.tsx`, `NavLink.tsx`,
+      `ResponsiveNavLink.tsx`, `PrimaryButton.tsx`, `SecondaryButton.tsx`, `DangerButton.tsx`
+      (`InputLabel.tsx`/`InputError.tsx` still used by Auth/Profile — deleted in commit 4).
+- [x] Verify `npm run build` passes.
 
 ### Commit 4 — `refactor(ui): migrate auth and profile screens to Board UI`
 
@@ -346,9 +346,9 @@
 
 | Commit | Status | Notes |
 | --- | --- | --- |
-| 1 | ⬜ Pending | |
-| 2 | ⬜ Pending | |
-| 3 | ⬜ Pending | |
+| 1 | ✅ Done | `a75c669` — Tailwind Board UI token bridge + react-aria-components verified. |
+| 2 | ✅ Done | `a39e6fb` — Board wrappers (`BoardCard`, `BoardDataTable`, `StatusChip`, `BoardChart`, `EthiopianDateField`, `toast`) + rebuilt `ViewToggle`/`ExcelColumnFilter`. |
+| 3 | ✅ Done | Shared components + layouts migrated to Board UI; legacy unused components removed. |
 | 4 | ⬜ Pending | |
 | 5 | ⬜ Pending | |
 | 6 | ⬜ Pending | |

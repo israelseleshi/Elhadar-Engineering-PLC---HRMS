@@ -1,14 +1,13 @@
-import { Link, usePage } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import { PropsWithChildren, useState, useEffect } from 'react';
 import { ShieldCheck, LogOut, Menu, X, UserCheck, LayoutDashboard, Megaphone, ChevronRight, Trash2, CalendarCheck, MessageSquare } from 'lucide-react';
-import { Button } from '@/Components/ui/button';
+import { Button } from '@/Components/boardui/components/base/buttons/button';
 import { ThemeToggle } from '@/Components/ThemeToggle';
 import PageTourButton from '@/Components/PageTourButton';
 import ApplicationLogo from '@/Components/ApplicationLogo';
 import EmployeeAvatar from '@/Components/EmployeeAvatar';
 import { formatEthPhone } from '@/lib/utils';
-import { Toaster } from '@/Components/ui/sonner';
-import { toast } from 'sonner';
+import { Toaster, toast } from '@/Components/board/toast';
 import { PageProps } from '@/types';
 
 interface Props { title?: string; subtitle?: string; }
@@ -28,21 +27,15 @@ export default function PortalLayout({ title, subtitle, children }: PropsWithChi
             const isDeletion = typeof flash.success === 'string' && /delet|remov/i.test(flash.success);
             if (isDeletion) {
                 toast(flash.success, {
-                    className: '!bg-[#dc2626] !text-white !border-red-700 !opacity-100 shadow-xl font-medium',
-                    style: {
-                        backgroundColor: '#dc2626',
-                        color: '#ffffff',
-                        opacity: 1,
-                        border: '1px solid #b91c1c',
-                    },
-                    icon: <Trash2 className="h-4 w-4 text-white shrink-0" strokeWidth={2.2} />,
+                    status: 'error',
+                    icon: Trash2,
                 });
             } else {
                 toast.success(flash.success);
             }
         }
         if (flash?.error) toast.error(flash.error);
-        if (flash?.warning) toast.warning(flash.warning);
+        if (flash?.warning) toast(flash.warning, { status: 'information' });
         if (flash?.info) toast.info(flash.info);
     }, [flash]);
 
@@ -246,15 +239,17 @@ export default function PortalLayout({ title, subtitle, children }: PropsWithChi
                                     </div>
                                 )}
                             </div>
-                            <Link
-                                href={route('logout')}
-                                method="post"
-                                as="button"
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="small"
+                                iconOnly
+                                leadingIcon={LogOut}
+                                onClick={() => router.post(route('logout'))}
+                                aria-label="Sign Out"
                                 title="Sign Out"
-                                className="p-1.5 text-muted-foreground hover:text-destructive rounded-lg hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer"
-                            >
-                                <LogOut className="w-4 h-4" />
-                            </Link>
+                                className="rounded-lg text-muted-foreground hover:text-destructive"
+                            />
                         </div>
                     </div>
                 </aside>
@@ -271,7 +266,16 @@ export default function PortalLayout({ title, subtitle, children }: PropsWithChi
                                         <p className="text-[10px] font-medium text-primary">Employee Self-Service</p>
                                     </div>
                                 </div>
-                                <button onClick={() => setSidebarOpen(false)} className="p-1.5 text-muted-foreground hover:text-foreground rounded-lg cursor-pointer" aria-label="Close menu"><X className="w-5 h-5" /></button>
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="small"
+                                    iconOnly
+                                    leadingIcon={X}
+                                    onClick={() => setSidebarOpen(false)}
+                                    aria-label="Close menu"
+                                    className="rounded-lg"
+                                />
                             </div>
                             <nav className="flex-1 mt-4 space-y-1 overflow-y-auto">
                                 <div className="px-2 text-xs font-semibold text-foreground/80 dark:text-muted-foreground tracking-tight pb-1">Self-Service Portal</div>
@@ -316,7 +320,16 @@ export default function PortalLayout({ title, subtitle, children }: PropsWithChi
                                         <p className="text-xs text-muted-foreground truncate mt-0.5">{displayPhone}</p>
                                     </div>
                                 </div>
-                                <Link href={route('logout')} method="post" as="button" className="w-full flex items-center justify-center gap-2 px-3 py-2 text-xs font-medium text-destructive bg-accent rounded-xl hover:bg-destructive/10 transition-colors cursor-pointer"><LogOut className="w-3.5 h-3.5" /> Sign Out</Link>
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="small"
+                                    leadingIcon={LogOut}
+                                    onClick={() => router.post(route('logout'))}
+                                    className="w-full rounded-xl text-destructive"
+                                >
+                                    Sign Out
+                                </Button>
                             </div>
                         </div>
                     </div>
@@ -325,15 +338,43 @@ export default function PortalLayout({ title, subtitle, children }: PropsWithChi
                 <div className="flex-1 flex flex-col min-w-0">
                     <header className="min-h-14 bg-background/80 backdrop-blur-xl border-b border-border/70 flex items-center justify-between gap-2 px-3 sm:px-4 lg:px-8 py-2 shrink-0 sticky top-0 z-20">
                         <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-                            <button onClick={toggleSidebar} className="p-2 -ml-1 sm:-ml-2 text-muted-foreground hover:text-foreground hover:bg-accent rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-primary/30 cursor-pointer shrink-0" aria-label="Toggle navigation menu"><Menu className="w-5 h-5" /></button>
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="medium"
+                                iconOnly
+                                leadingIcon={Menu}
+                                onClick={toggleSidebar}
+                                aria-label="Toggle navigation menu"
+                                className="-ml-1 shrink-0 rounded-xl sm:-ml-2"
+                            />
                             <Link href={route('portal.profile')} className={`${!sidebarCollapsed ? 'lg:hidden' : ''} flex items-center gap-2 min-w-0`}><ApplicationLogo className="w-8 h-8 shrink-0" /><div className="min-w-0"><span className="font-semibold text-foreground text-sm block leading-none truncate">El-Hadar Engineering</span><span className="text-[10px] font-medium text-primary block mt-0.5 truncate">Employee Portal</span></div></Link>
                         </div>
                         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
                             <ThemeToggle className="mr-0.5" />
                             <PageTourButton userId={user?.id} />
-                            {user.role !== 'Employee' && <Link href={route('dashboard')}><Button size="sm" variant="outline" className="text-xs font-medium gap-1.5 rounded-full border-border"><LayoutDashboard className="w-3.5 h-3.5 text-primary" /><span className="hidden md:inline">HR Admin Console</span></Button></Link>}
+                            {user.role !== 'Employee' && (
+                                <Button
+                                    size="small"
+                                    variant="secondary"
+                                    leadingIcon={LayoutDashboard}
+                                    onClick={() => router.visit(route('dashboard'))}
+                                    className="rounded-full"
+                                >
+                                    <span className="hidden md:inline">HR Admin Console</span>
+                                </Button>
+                            )}
                             <span className="text-xs text-muted-foreground hidden lg:inline truncate max-w-[180px]">Signed in as <strong className="text-foreground font-semibold">{user.name}</strong></span>
-                            <Link href={route('logout')} method="post" as="button" className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-muted-foreground hover:bg-accent border border-border rounded-full transition-colors cursor-pointer"><LogOut className="w-3.5 h-3.5" /><span className="hidden sm:inline">Sign Out</span></Link>
+                            <Button
+                                type="button"
+                                variant="secondary"
+                                size="small"
+                                leadingIcon={LogOut}
+                                onClick={() => router.post(route('logout'))}
+                                className="rounded-full"
+                            >
+                                <span className="hidden sm:inline">Sign Out</span>
+                            </Button>
                         </div>
                     </header>
 
@@ -345,7 +386,7 @@ export default function PortalLayout({ title, subtitle, children }: PropsWithChi
                 </div>
             </div>
 
-            <Toaster position="top-right" offset={16} />
+            <Toaster position="top-right" />
         </div>
     );
 }

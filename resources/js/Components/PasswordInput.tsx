@@ -7,54 +7,81 @@ import {
     useState,
 } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
-import { Input } from '@/Components/ui/input';
-import { cn } from '@/lib/utils';
+import { InputBase, TextField } from '@/Components/boardui/components/base/input/input';
+import { Button } from '@/Components/boardui/components/base/buttons/button';
+import { cx } from '@/Components/boardui/utils/cx';
 
-export default forwardRef(function PasswordInput(
+type PasswordInputProps = InputHTMLAttributes<HTMLInputElement> & {
+    isFocused?: boolean;
+};
+
+/**
+ * Compatibility wrapper around Board UI `TextField` + `InputBase` so auth
+ * forms keep their native input event contract while rendering Board UI fields.
+ */
+export default forwardRef<{ focus: () => void }, PasswordInputProps>(function PasswordInput(
     {
         className = '',
         isFocused = false,
-        type,
+        type: _type,
+        onChange,
+        value,
+        name,
+        size: _size,
         ...props
-    }: InputHTMLAttributes<HTMLInputElement> & { isFocused?: boolean },
+    },
     ref,
 ) {
     const [visible, setVisible] = useState(false);
-    const localRef = useRef<HTMLInputElement>(null);
+    const groupRef = useRef<HTMLDivElement>(null);
 
-    useImperativeHandle(ref, () => ({
-        focus: () => localRef.current?.focus(),
-    }));
+    const focusInput = () => {
+        groupRef.current?.querySelector('input')?.focus();
+    };
+
+    useImperativeHandle(ref, () => ({ focus: focusInput }));
 
     useEffect(() => {
         if (isFocused) {
-            localRef.current?.focus();
+            focusInput();
         }
     }, [isFocused]);
 
     return (
-        <div className="relative w-full">
-            <Input
-                {...props}
+        <TextField
+            {...(value !== undefined ? { value: String(value) } : {})}
+            onChange={(next) => {
+                if (!onChange) {
+                    return;
+                }
+                const synthetic = {
+                    target: { value: next, name },
+                } as unknown as React.ChangeEvent<HTMLInputElement>;
+                onChange(synthetic);
+            }}
+            className="w-full"
+        >
+            <InputBase
+                {...(props as Record<string, unknown>)}
                 type={visible ? 'text' : 'password'}
-                className={cn(
-                    'block w-full rounded-xl border border-input bg-background pr-10 text-sm text-foreground shadow-sm focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:border-ring',
-                    className
-                )}
-                ref={localRef}
+                name={name}
+                groupRef={groupRef}
+                fieldClassName={cx('w-full', className)}
+                trailingAddon={
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        size="xs"
+                        iconOnly
+                        leadingIcon={visible ? EyeOff : Eye}
+                        tabIndex={-1}
+                        onClick={() => setVisible((v) => !v)}
+                        aria-label={visible ? 'Hide password' : 'Show password'}
+                        title={visible ? 'Hide password' : 'Show password'}
+                        className="rounded-lg"
+                    />
+                }
             />
-            <button
-                type="button"
-                tabIndex={-1}
-                onClick={() => setVisible((v) => !v)}
-                aria-label={visible ? 'Hide password' : 'Show password'}
-                title={visible ? 'Hide password' : 'Show password'}
-                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-xl p-1.5 rounded-lg text-muted-foreground transition-colors hover:text-primary"
-            >
-                {visible ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-            </button>
-        </div>
+        </TextField>
     );
 });
-
-

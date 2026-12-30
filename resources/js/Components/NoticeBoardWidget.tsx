@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, usePage } from '@inertiajs/react';
+import { router, usePage } from '@inertiajs/react';
 import { useTheme } from 'next-themes';
 import axios from 'axios';
 import { motion } from 'framer-motion';
@@ -19,7 +19,12 @@ import {
     CheckCircle2,
     Paperclip,
 } from 'lucide-react';
-import { Badge } from '@/Components/ui/badge';
+import { Chip } from '@/Components/boardui/components/base/badges/chip';
+import { Button } from '@/Components/boardui/components/base/buttons/button';
+import {
+    SegmentedControl,
+    SegmentedControlItem,
+} from '@/Components/boardui/components/base/segmented-control/segmented-control';
 
 // Authentic sticky note palettes with enhanced contrast for both light & dark modes
 const STICKY_PALETTES = [
@@ -193,13 +198,15 @@ export default function NoticeBoardWidget() {
                             No active notices. New announcements and company updates will appear here.
                         </p>
                         {canCreate && (
-                            <Link
-                                href={route('announcements.create')}
-                                className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-white bg-[#0066cc] hover:bg-[#0071e3] px-4 py-2 rounded-full shadow-md transition-all active:scale-95"
+                            <Button
+                                type="button"
+                                size="small"
+                                leadingIcon={Plus}
+                                onClick={() => router.visit(route('announcements.create'))}
+                                className="mt-4 rounded-full shadow-md"
                             >
-                                <Plus className="w-3.5 h-3.5" />
-                                <span>New Announcement</span>
-                            </Link>
+                                New Announcement
+                            </Button>
                         )}
                     </div>
                 </div>
@@ -264,112 +271,90 @@ export default function NoticeBoardWidget() {
                             {/* Filter Pills & Interactive Controls with High Contrast */}
                             <div className="flex items-center gap-2 flex-wrap justify-between sm:justify-end">
                                 {/* Filters */}
-                                <div className="flex items-center gap-1 p-0.5 rounded-full bg-black/[0.05] dark:bg-white/[0.08] border border-black/[0.06] dark:border-white/[0.1] text-xs">
-                                    <button
-                                        type="button"
-                                        onClick={() => setActiveFilter('all')}
-                                        className={`px-2.5 py-1 rounded-full text-[11px] font-bold transition-all ${
-                                            activeFilter === 'all'
-                                                ? 'bg-white dark:bg-card text-[#1d1d1f] dark:text-white shadow-xs'
-                                                : 'text-[#48484a] dark:text-[#d1d1d6] hover:text-[#1d1d1f] dark:hover:text-white'
-                                        }`}
-                                    >
-                                        All
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={() => setActiveFilter('urgent')}
-                                        className={`px-2.5 py-1 rounded-full text-[11px] font-bold transition-all ${
-                                            activeFilter === 'urgent'
-                                                ? 'bg-red-600 text-white shadow-xs'
-                                                : 'text-red-700 dark:text-red-400 hover:text-red-800'
-                                        }`}
-                                    >
-                                        🔴 Urgent
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={() => setActiveFilter('unread')}
-                                        className={`px-2.5 py-1 rounded-full text-[11px] font-bold transition-all ${
-                                            activeFilter === 'unread'
-                                                ? 'bg-[#0066cc] text-white shadow-xs'
-                                                : 'text-[#0066cc] dark:text-[#38bdf8] hover:text-[#0052a3]'
-                                        }`}
-                                    >
-                                        Unread
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={() => setActiveFilter('pinned')}
-                                        className={`px-2.5 py-1 rounded-full text-[11px] font-bold transition-all ${
-                                            activeFilter === 'pinned'
-                                                ? 'bg-amber-700 text-white shadow-xs'
-                                                : 'text-amber-800 dark:text-amber-300 hover:text-amber-950'
-                                        }`}
-                                    >
-                                        📌 Pinned
-                                    </button>
-                                </div>
+                                <SegmentedControl
+                                    aria-label="Filter announcements"
+                                    selectedKeys={new Set([activeFilter])}
+                                    onSelectionChange={(keys) => {
+                                        const next = Array.from(keys)[0];
+                                        if (
+                                            next === 'all' ||
+                                            next === 'urgent' ||
+                                            next === 'unread' ||
+                                            next === 'pinned'
+                                        ) {
+                                            setActiveFilter(next);
+                                        }
+                                    }}
+                                >
+                                    <SegmentedControlItem id="all">All</SegmentedControlItem>
+                                    <SegmentedControlItem id="urgent">🔴 Urgent</SegmentedControlItem>
+                                    <SegmentedControlItem id="unread">Unread</SegmentedControlItem>
+                                    <SegmentedControlItem id="pinned">📌 Pinned</SegmentedControlItem>
+                                </SegmentedControl>
 
                                 {/* View Mode Toggle */}
-                                <div className="flex items-center gap-1 bg-black/[0.05] dark:bg-white/[0.08] p-0.5 rounded-full border border-black/[0.06] dark:border-white/[0.1]">
-                                    <button
-                                        type="button"
-                                        onClick={() => setViewMode('pinboard')}
-                                        title="Interactive Corkboard View"
-                                        className={`p-1.5 rounded-full transition-all ${
-                                            viewMode === 'pinboard'
-                                                ? 'bg-white dark:bg-card text-[#1d1d1f] dark:text-white shadow-xs'
-                                                : 'text-[#515154] dark:text-[#d1d1d6] hover:text-[#1d1d1f]'
-                                        }`}
+                                <SegmentedControl
+                                    aria-label="Choose notice view"
+                                    selectedKeys={new Set([viewMode])}
+                                    onSelectionChange={(keys) => {
+                                        const next = Array.from(keys)[0];
+                                        if (next === 'pinboard' || next === 'list') {
+                                            setViewMode(next);
+                                        }
+                                    }}
+                                >
+                                    <SegmentedControlItem
+                                        id="pinboard"
+                                        aria-label="Interactive Corkboard View"
                                     >
-                                        <LayoutGrid className="w-3.5 h-3.5" />
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={() => setViewMode('list')}
-                                        title="Compact List View"
-                                        className={`p-1.5 rounded-full transition-all ${
-                                            viewMode === 'list'
-                                                ? 'bg-white dark:bg-card text-[#1d1d1f] dark:text-white shadow-xs'
-                                                : 'text-[#515154] dark:text-[#d1d1d6] hover:text-[#1d1d1f]'
-                                        }`}
+                                        <LayoutGrid className="w-3.5 h-3.5" aria-hidden />
+                                    </SegmentedControlItem>
+                                    <SegmentedControlItem
+                                        id="list"
+                                        aria-label="Compact List View"
                                     >
-                                        <List className="w-3.5 h-3.5" />
-                                    </button>
-                                </div>
+                                        <List className="w-3.5 h-3.5" aria-hidden />
+                                    </SegmentedControlItem>
+                                </SegmentedControl>
 
                                 {/* Reset Pins */}
                                 {viewMode === 'pinboard' && (
-                                    <button
+                                    <Button
                                         type="button"
+                                        variant="ghost"
+                                        size="xs"
+                                        iconOnly
+                                        leadingIcon={RotateCcw}
                                         onClick={resetBoardPositions}
+                                        aria-label="Reset dragged sticky note positions"
                                         title="Reset dragged sticky note positions"
-                                        className="p-1.5 text-[#515154] dark:text-[#d1d1d6] hover:text-[#1d1d1f] hover:bg-black/5 dark:hover:bg-white/10 rounded-full transition-colors"
-                                    >
-                                        <RotateCcw className="w-3.5 h-3.5" />
-                                    </button>
+                                    />
                                 )}
 
                                 {/* Post Note (HR/Admin) */}
                                 {canCreate && (
-                                    <Link
-                                        href={route('announcements.create')}
-                                        className="inline-flex items-center gap-1 text-[11px] font-bold text-white bg-[#0066cc] hover:bg-[#0071e3] px-3.5 py-1.5 rounded-full shadow-sm transition-all active:scale-95"
+                                    <Button
+                                        type="button"
+                                        size="xs"
+                                        leadingIcon={Plus}
+                                        onClick={() => router.visit(route('announcements.create'))}
+                                        className="rounded-full"
                                     >
-                                        <Plus className="w-3.5 h-3.5" />
                                         <span className="hidden sm:inline">New Announcement</span>
-                                    </Link>
+                                    </Button>
                                 )}
 
                                 {/* Memo Archive Link */}
-                                <Link
-                                    href={route('announcements.index')}
-                                    className="inline-flex items-center gap-0.5 text-[11px] font-bold text-[#0066cc] dark:text-[#38bdf8] hover:underline px-2 py-1.5 shrink-0"
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="xs"
+                                    trailingIcon={ChevronRight}
+                                    onClick={() => router.visit(route('announcements.index'))}
+                                    className="shrink-0 text-primary"
                                 >
-                                    <span>Archive</span>
-                                    <ChevronRight className="w-3.5 h-3.5" />
-                                </Link>
+                                    Archive
+                                </Button>
                             </div>
                         </div>
 
@@ -381,13 +366,15 @@ export default function NoticeBoardWidget() {
                                         <p className="text-xs text-amber-950 dark:text-zinc-200 font-bold">
                                             No memos found under &ldquo;{activeFilter}&rdquo; filter.
                                         </p>
-                                        <button
+                                        <Button
                                             type="button"
+                                            variant="ghost"
+                                            size="xs"
                                             onClick={() => setActiveFilter('all')}
-                                            className="mt-2 text-xs text-[#0066cc] dark:text-[#38bdf8] font-semibold underline"
+                                            className="mt-2 text-primary underline"
                                         >
                                             Show All Notes
-                                        </button>
+                                        </Button>
                                     </div>
                                 ) : (
                                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 sm:gap-7 items-start">
@@ -616,12 +603,9 @@ export default function NoticeBoardWidget() {
                                                 </p>
 
                                                 <div className="flex items-center gap-2 mt-2 flex-wrap">
-                                                    <Badge
-                                                        variant="outline"
-                                                        className="text-[9px] uppercase font-bold px-1.5 py-0 border-amber-950/30 dark:border-white/20 text-amber-950 dark:text-zinc-300"
-                                                    >
+                                                    <Chip variant="caption" color="soft" className="uppercase">
                                                         {item.category}
-                                                    </Badge>
+                                                    </Chip>
                                                     {!item.is_read && (
                                                         <span className="text-[9px] font-black tracking-widest px-2 py-0.5 rounded-full bg-gradient-to-r from-[#0066cc] via-[#0071e3] to-[#2563eb] text-white shadow-[0_0_12px_rgba(0,113,227,0.85),0_0_4px_rgba(37,99,235,0.95)] ring-1 ring-white/70 uppercase animate-pulse select-none inline-flex items-center justify-center leading-none">
                                                             NEW

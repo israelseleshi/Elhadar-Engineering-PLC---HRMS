@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { Button } from '@/Components/ui/button';
+import { Button } from '@/Components/boardui/components/base/buttons/button';
+import { Chip } from '@/Components/boardui/components/base/badges/chip';
 import { 
     ChevronLeft, 
     ChevronRight, 
@@ -342,21 +343,25 @@ export default function InteractiveTour({
                         </span>
                     </div>
 
-                    <button
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        size="xs"
+                        iconOnly
+                        leadingIcon={X}
                         onClick={onClose}
-                        className="text-muted-foreground hover:text-foreground p-1 rounded-md hover:bg-muted transition-colors -mr-1"
+                        aria-label="Close tour (Esc)"
                         title="Close tour (Esc)"
-                    >
-                        <X className="w-3.5 h-3.5" />
-                    </button>
+                        className="-mr-1"
+                    />
                 </div>
 
                 {/* Popover Body */}
                 <div className="p-4 space-y-2">
                     {step.badge && (
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-primary/10 text-primary border border-primary/20">
+                        <Chip variant="caption" color="blue" className="uppercase">
                             {step.badge}
-                        </span>
+                        </Chip>
                     )}
                     <h3 className="text-sm font-semibold text-foreground tracking-tight leading-snug">
                         {step.title}
@@ -397,42 +402,45 @@ export default function InteractiveTour({
                     </div>
 
                     <div className="flex items-center gap-1.5">
-                        <button
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            size="xs"
                             onClick={onClose}
-                            className="text-xs font-medium text-muted-foreground hover:text-foreground px-2 py-1 transition-colors mr-1"
+                            className="mr-1"
                         >
                             Skip
-                        </button>
+                        </Button>
 
                         {!isFirstStep && (
                             <Button
-                                variant="outline"
-                                size="sm"
+                                type="button"
+                                variant="secondary"
+                                size="small"
+                                leadingIcon={ChevronLeft}
                                 onClick={() => setCurrentStepIndex((prev) => Math.max(0, prev - 1))}
-                                className="h-7 px-2.5 text-xs font-medium rounded-lg border-border bg-card hover:bg-muted text-foreground"
                             >
-                                <ChevronLeft className="w-3 h-3 mr-0.5" />
                                 Back
                             </Button>
                         )}
 
                         {isLastStep ? (
                             <Button
-                                size="sm"
+                                type="button"
+                                size="small"
+                                leadingIcon={Check}
                                 onClick={onClose}
-                                className="h-7 px-3 text-xs font-semibold bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg shadow-xs"
                             >
-                                <Check className="w-3 h-3 mr-1" />
                                 Done
                             </Button>
                         ) : (
                             <Button
-                                size="sm"
+                                type="button"
+                                size="small"
+                                trailingIcon={ChevronRight}
                                 onClick={() => setCurrentStepIndex((prev) => Math.min(steps.length - 1, prev + 1))}
-                                className="h-7 px-3 text-xs font-semibold bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg shadow-xs"
                             >
                                 Next
-                                <ChevronRight className="w-3 h-3 ml-0.5" />
                             </Button>
                         )}
                     </div>
