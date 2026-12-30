@@ -187,20 +187,20 @@
 
 ### Commit 2 — `feat(ui): add Board UI wrapper components (card, data table, status chip, chart, Ethiopian date field)`
 
-- [ ] Create `resources/js/Components/board/BoardCard.tsx` (BoardCard, BoardCardHeader,
+- [x] Create `resources/js/Components/board/BoardCard.tsx` (BoardCard, BoardCardHeader,
       BoardCardTitle, BoardCardDescription, BoardCardContent, BoardCardFooter).
-- [ ] Create `resources/js/Components/board/BoardDataTable.tsx` (generic TanStack + Board UI Table:
+- [x] Create `resources/js/Components/board/BoardDataTable.tsx` (generic TanStack + Board UI Table:
       sorting, column visibility/empty state, pagination controls, row actions).
-- [ ] Create `resources/js/Components/board/StatusChip.tsx` (status string → `Chip` color +
+- [x] Create `resources/js/Components/board/StatusChip.tsx` (status string → `Chip` color +
       `StatusDot`, covers Pending/Approved/Rejected/Active/Inactive/Expired/etc.).
-- [ ] Create `resources/js/Components/board/BoardChart.tsx` (Recharts container, tooltip, legend
+- [x] Create `resources/js/Components/board/BoardChart.tsx` (Recharts container, tooltip, legend
       styled with Board UI chart tokens; drop-in replacement for shadcn chart).
-- [ ] Create `resources/js/Components/board/EthiopianDateField.tsx` (Board UI `DatePicker` +
+- [x] Create `resources/js/Components/board/EthiopianDateField.tsx` (Board UI `DatePicker` +
       GC/EC adapter using `lib/ethiopianDate.ts`; supports string value/onChange and optional EC display).
-- [ ] Create `resources/js/Components/board/toast.ts` re-exporting Board UI `toast` + `Toaster`.
-- [ ] Create `resources/js/Components/board/index.ts` barrel export.
-- [ ] Rebuild `Components/ViewToggle.tsx` and `Components/ExcelColumnFilter.tsx` on Board UI.
-- [ ] Verify `npm run build` passes.
+- [x] Create `resources/js/Components/board/toast.ts` re-exporting Board UI `toast` + `Toaster`.
+- [x] Create `resources/js/Components/board/index.ts` barrel export.
+- [x] Rebuild `Components/ViewToggle.tsx` and `Components/ExcelColumnFilter.tsx` on Board UI.
+- [x] Verify `npm run build` passes.
 
 ### Commit 3 — `refactor(ui): migrate shared components and layouts to Board UI`
 

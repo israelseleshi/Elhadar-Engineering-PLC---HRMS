@@ -1,17 +1,17 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { Popover, PopoverContent, PopoverTrigger } from '@/Components/ui/popover';
-import { Checkbox } from '@/Components/ui/checkbox';
-import { Button } from '@/Components/ui/button';
-import { Input } from '@/Components/ui/input';
-import { 
-    Filter, 
-    ArrowUp, 
-    ArrowDown, 
-    Search, 
-    X, 
-    RotateCcw
-} from 'lucide-react';
-import { cn } from '@/lib/utils';
+import {
+    RiArrowDownLine,
+    RiArrowUpLine,
+    RiCloseLine,
+    RiFilterLine,
+    RiRefreshLine,
+    RiSearchLine,
+} from '@remixicon/react';
+import { Button } from '@/Components/boardui/components/base/buttons/button';
+import { Checkbox } from '@/Components/boardui/components/base/checkbox/checkbox';
+import { Input } from '@/Components/boardui/components/base/input/input';
+import { Popover, PopoverTrigger } from '@/Components/boardui/components/base/popover/popover';
+import { cx } from '@/Components/boardui/utils/cx';
 
 export interface FilterOption {
     label: string;
@@ -54,7 +54,6 @@ export default function ExcelColumnFilter({
     const [search, setSearch] = useState('');
     const [tempSelected, setTempSelected] = useState<string[]>(selectedValues);
 
-    // Sync temporary state whenever popover is opened or external selectedValues change
     useEffect(() => {
         setTempSelected(selectedValues);
         if (!open) {
@@ -65,12 +64,11 @@ export default function ExcelColumnFilter({
     const isSortedThisColumn = Boolean(enableSort && sortKey && currentSortBy === sortKey);
     const isFiltered = Boolean(selectedValues && selectedValues.length > 0);
 
-    // Filter options by internal search query
     const filteredOptions = useMemo(() => {
         if (!search.trim()) return options;
         const q = search.toLowerCase();
         return options.filter(
-            (opt) => opt.label.toLowerCase().includes(q) || opt.value.toLowerCase().includes(q)
+            (opt) => opt.label.toLowerCase().includes(q) || opt.value.toLowerCase().includes(q),
         );
     }, [options, search]);
 
@@ -86,11 +84,9 @@ export default function ExcelColumnFilter({
 
     const toggleSelectAll = () => {
         if (allVisibleSelected) {
-            // Uncheck visible options
             const visibleValues = new Set(filteredOptions.map((o) => o.value));
             setTempSelected((prev) => prev.filter((val) => !visibleValues.has(val)));
         } else {
-            // Check all visible options
             const newSet = new Set(tempSelected);
             filteredOptions.forEach((o) => newSet.add(o.value));
             setTempSelected(Array.from(newSet));
@@ -98,8 +94,8 @@ export default function ExcelColumnFilter({
     };
 
     const toggleOption = (val: string) => {
-        setTempSelected((prev) => 
-            prev.includes(val) ? prev.filter((v) => v !== val) : [...prev, val]
+        setTempSelected((prev) =>
+            prev.includes(val) ? prev.filter((v) => v !== val) : [...prev, val],
         );
     };
 
@@ -121,217 +117,196 @@ export default function ExcelColumnFilter({
         }
     };
 
+    const placement =
+        align === 'start' ? 'bottom start' : align === 'end' ? 'bottom end' : 'bottom';
+
     return (
-        <Popover open={open} onOpenChange={setOpen}>
-            <PopoverTrigger asChild>
-                <button
-                    type="button"
-                    className={cn(
-                        "group inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-[#0066cc] rounded-xs px-1 py-0.5 -mx-1",
-                        (isFiltered || isSortedThisColumn) && "text-foreground font-bold",
-                        className
-                    )}
-                    title={`Filter by ${title}`}
-                >
+        <PopoverTrigger isOpen={open} onOpenChange={setOpen}>
+            <Button
+                variant="ghost"
+                size="xs"
+                aria-label={`Filter by ${title}`}
+                title={`Filter by ${title}`}
+                className={cx(
+                    'group -mx-1 h-auto rounded-sm px-1 py-0.5 text-caption-1-semibold text-text-secondary hover:text-text-primary',
+                    (isFiltered || isSortedThisColumn) && 'font-bold text-text-primary',
+                    className,
+                )}
+                leadingIcon={RiFilterLine}
+            >
+                <span className="inline-flex items-center gap-1 truncate">
                     <span className="truncate">{title}</span>
+                    {isSortedThisColumn ? (
+                        currentSortDir === 'asc' ? (
+                            <RiArrowUpLine className="size-3 shrink-0 text-primary" aria-hidden />
+                        ) : (
+                            <RiArrowDownLine className="size-3 shrink-0 text-primary" aria-hidden />
+                        )
+                    ) : null}
+                    {isFiltered ? (
+                        <span className="inline-flex h-3.5 min-w-[15px] items-center justify-center rounded-full bg-primary px-1 text-[9px] font-bold text-white">
+                            {selectedValues.length}
+                        </span>
+                    ) : null}
+                </span>
+            </Button>
 
-                    <span className="inline-flex items-center gap-0.5 shrink-0">
-                        {isSortedThisColumn && (
-                            currentSortDir === 'asc' ? (
-                                <ArrowUp className="w-3 h-3 text-[#0066cc] shrink-0" />
-                            ) : (
-                                <ArrowDown className="w-3 h-3 text-[#0066cc] shrink-0" />
-                            )
-                        )}
-
-                        {options.length > 0 && (
-                            <span 
-                                className={cn(
-                                    "p-0.5 rounded transition-colors",
-                                    isFiltered 
-                                        ? "text-[#0066cc] bg-[#0066cc]/10 font-bold" 
-                                        : "text-muted-foreground/50 group-hover:text-muted-foreground group-hover:bg-muted/60"
-                                )}
-                            >
-                                <Filter className="w-3 h-3 shrink-0" />
-                            </span>
-                        )}
-
-                        {isFiltered && (
-                            <span className="inline-flex items-center justify-center min-w-[15px] h-3.5 px-1 rounded-full text-[9px] font-bold bg-[#0066cc] text-white">
-                                {selectedValues.length}
-                            </span>
-                        )}
-                    </span>
-                </button>
-            </PopoverTrigger>
-
-            <PopoverContent
-                align={align}
-                className="w-64 p-0 bg-background border border-border shadow-lg rounded-xl overflow-hidden text-foreground text-xs font-sans z-50"
+            <Popover
+                placement={placement}
+                aria-label={`Filter and sort ${title}`}
+                className="w-64"
+                dialogClassName="gap-0 p-0"
             >
                 {/* Header */}
-                <div className="px-3 py-2.5 border-b border-border bg-muted/30 flex items-center justify-between">
-                    <span className="font-semibold text-xs text-foreground tracking-tight">
+                <div className="flex items-center justify-between border-b border-border-table bg-background-secondary-default px-3 py-2.5">
+                    <span className="text-body-2-semibold tracking-tight text-text-primary">
                         Filter &amp; Sort: {title}
                     </span>
-                    {(isFiltered || tempSelected.length > 0) && (
-                        <button
-                            type="button"
+                    {isFiltered || tempSelected.length > 0 ? (
+                        <Button
+                            variant="ghost"
+                            size="xs"
                             onClick={handleClear}
-                            className="text-[11px] text-[#0066cc] hover:underline flex items-center gap-1 font-medium"
+                            leadingIcon={RiRefreshLine}
                         >
-                            <RotateCcw className="w-2.5 h-2.5" />
                             Reset
-                        </button>
-                    )}
+                        </Button>
+                    ) : null}
                 </div>
 
                 {/* Optional Sort Actions */}
-                {enableSort && sortKey && onSort && (
-                    <div className="p-1 border-b border-border/70 bg-background/50 space-y-0.5">
-                        <button
-                            type="button"
+                {enableSort && sortKey && onSort ? (
+                    <div className="space-y-0.5 border-b border-border-table bg-background-primary-default p-1">
+                        <Button
+                            variant="ghost"
+                            size="xs"
                             onClick={() => handleSortClick('asc')}
-                            className={cn(
-                                "w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs text-left transition-colors hover:bg-muted/60",
-                                isSortedThisColumn && currentSortDir === 'asc' && "bg-[#0066cc]/10 text-[#0066cc] font-semibold"
+                            leadingIcon={RiArrowUpLine}
+                            className={cx(
+                                'w-full justify-start',
+                                isSortedThisColumn && currentSortDir === 'asc' && 'bg-background-secondary-default text-primary',
                             )}
                         >
-                            <ArrowUp className="w-3.5 h-3.5 shrink-0 text-muted-foreground" />
-                            <span>Sort Ascending (A to Z / Low to High)</span>
-                        </button>
-                        <button
-                            type="button"
+                            Sort Ascending (A to Z / Low to High)
+                        </Button>
+                        <Button
+                            variant="ghost"
+                            size="xs"
                             onClick={() => handleSortClick('desc')}
-                            className={cn(
-                                "w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs text-left transition-colors hover:bg-muted/60",
-                                isSortedThisColumn && currentSortDir === 'desc' && "bg-[#0066cc]/10 text-[#0066cc] font-semibold"
+                            leadingIcon={RiArrowDownLine}
+                            className={cx(
+                                'w-full justify-start',
+                                isSortedThisColumn && currentSortDir === 'desc' && 'bg-background-secondary-default text-primary',
                             )}
                         >
-                            <ArrowDown className="w-3.5 h-3.5 shrink-0 text-muted-foreground" />
-                            <span>Sort Descending (Z to A / High to Low)</span>
-                        </button>
+                            Sort Descending (Z to A / High to Low)
+                        </Button>
                     </div>
-                )}
+                ) : null}
 
                 {/* Checkbox Options List */}
                 {options.length > 0 ? (
                     <div>
-                        {/* Search Input for values */}
-                        {options.length > 5 && (
-                            <div className="p-2 border-b border-border/60">
-                                <div className="relative">
-                                    <Search className="w-3 h-3 absolute left-2.5 top-2.5 text-muted-foreground" />
-                                    <Input
-                                        value={search}
-                                        onChange={(e) => setSearch(e.target.value)}
-                                        placeholder={`Search ${title}...`}
-                                        className="h-8 pl-7 pr-7 text-xs bg-muted/40 border-border/70 rounded-md focus-visible:ring-1 focus-visible:ring-[#0066cc]"
-                                    />
-                                    {search && (
-                                        <button
-                                            type="button"
-                                            onClick={() => setSearch('')}
-                                            className="absolute right-2 top-2 text-muted-foreground hover:text-foreground"
-                                        >
-                                            <X className="w-3 h-3" />
-                                        </button>
-                                    )}
-                                </div>
+                        {options.length > 5 ? (
+                            <div className="relative border-b border-border-table p-2">
+                                <Input
+                                    aria-label={`Search ${title}`}
+                                    value={search}
+                                    onChange={(value) => setSearch(value)}
+                                    placeholder={`Search ${title}...`}
+                                    leadingIcon={RiSearchLine}
+                                    fieldClassName="h-8 rounded-lg"
+                                    className="[&_input]:text-caption-1-regular"
+                                />
+                                {search ? (
+                                    <button
+                                        type="button"
+                                        onClick={() => setSearch('')}
+                                        aria-label="Clear search"
+                                        className="absolute end-4 top-1/2 -translate-y-1/2 text-text-tertiary hover:text-text-primary"
+                                    >
+                                        <RiCloseLine className="size-3.5" aria-hidden />
+                                    </button>
+                                ) : null}
                             </div>
-                        )}
+                        ) : null}
 
-                        {/* Select All Row */}
-                        <div className="px-3 py-1.5 border-b border-border/50 bg-muted/20 flex items-center gap-2">
+                        <div className="flex items-center gap-2 border-b border-border-table bg-background-secondary-default/50 px-3 py-1.5">
                             <Checkbox
                                 id={`${columnKey || title}-select-all`}
-                                checked={allVisibleSelected ? true : someVisibleSelected ? 'indeterminate' : false}
-                                onCheckedChange={toggleSelectAll}
-                                className="h-3.5 w-3.5 rounded-xs border-muted-foreground/40 data-[state=checked]:bg-[#0066cc] data-[state=checked]:border-[#0066cc]"
-                            />
-                            <label
-                                htmlFor={`${columnKey || title}-select-all`}
-                                className="text-[11px] font-medium text-muted-foreground cursor-pointer select-none"
+                                size="sm"
+                                isSelected={allVisibleSelected}
+                                isIndeterminate={someVisibleSelected}
+                                onChange={toggleSelectAll}
                             >
-                                (Select All {search ? 'Filtered' : ''})
-                            </label>
+                                <span className="text-caption-1-medium text-text-secondary">
+                                    (Select All {search ? 'Filtered' : ''})
+                                </span>
+                            </Checkbox>
                         </div>
 
-                        {/* Options List */}
-                        <div className="max-h-48 overflow-y-auto p-1 divide-y divide-border/20 custom-scrollbar">
+                        <div className="max-h-48 divide-y divide-border-table/40 overflow-y-auto p-1">
                             {filteredOptions.length === 0 ? (
-                                <div className="py-4 text-center text-xs text-muted-foreground">
+                                <div className="py-4 text-center text-caption-1-regular text-text-tertiary">
                                     No values match &ldquo;{search}&rdquo;
                                 </div>
                             ) : (
                                 filteredOptions.map((opt) => {
                                     const checked = tempSelected.includes(opt.value);
                                     return (
-                                        <label
+                                        <div
                                             key={opt.value}
-                                            className="flex items-center gap-2 px-2.5 py-1.5 rounded-md hover:bg-muted/50 cursor-pointer select-none text-xs text-foreground transition-colors"
+                                            className="flex items-center gap-2 rounded-md px-2.5 py-1.5 transition-colors hover:bg-background-secondary-default"
                                         >
                                             <Checkbox
-                                                checked={checked}
-                                                onCheckedChange={() => toggleOption(opt.value)}
-                                                className="h-3.5 w-3.5 rounded-xs border-muted-foreground/40 data-[state=checked]:bg-[#0066cc] data-[state=checked]:border-[#0066cc]"
-                                            />
-                                            <span className="truncate flex-1" title={opt.label}>
-                                                {opt.label}
-                                            </span>
-                                            {typeof opt.count === 'number' && (
-                                                <span className="text-[10px] text-muted-foreground/70 tabular-nums">
-                                                    {opt.count}
+                                                id={`${columnKey || title}-${opt.value}`}
+                                                size="sm"
+                                                isSelected={checked}
+                                                onChange={() => toggleOption(opt.value)}
+                                            >
+                                                <span className="flex min-w-0 flex-1 items-center justify-between gap-2 text-caption-1-regular text-text-primary">
+                                                    <span className="truncate" title={opt.label}>
+                                                        {opt.label}
+                                                    </span>
+                                                    {typeof opt.count === 'number' ? (
+                                                        <span className="text-caption-2-medium tabular-nums text-text-tertiary">
+                                                            {opt.count}
+                                                        </span>
+                                                    ) : null}
                                                 </span>
-                                            )}
-                                        </label>
+                                            </Checkbox>
+                                        </div>
                                     );
                                 })
                             )}
                         </div>
 
-                        {/* Footer Action Buttons */}
-                        <div className="p-2 border-t border-border bg-muted/30 flex items-center justify-between gap-2">
-                            <span className="text-[11px] text-muted-foreground">
+                        <div className="flex items-center justify-between gap-2 border-t border-border-table bg-background-secondary-default px-3 py-2">
+                            <span className="text-caption-2-medium text-text-tertiary">
                                 {tempSelected.length} of {options.length} selected
                             </span>
                             <div className="flex items-center gap-1.5">
                                 <Button
-                                    type="button"
                                     variant="ghost"
-                                    size="sm"
+                                    size="xs"
                                     onClick={() => setOpen(false)}
-                                    className="h-7 px-2.5 text-xs rounded-md text-muted-foreground hover:text-foreground"
                                 >
                                     Cancel
                                 </Button>
-                                <Button
-                                    type="button"
-                                    size="sm"
-                                    onClick={handleApply}
-                                    className="h-7 px-3 text-xs font-semibold rounded-md bg-[#0066cc] hover:bg-[#0071e3] text-white shadow-xs"
-                                >
+                                <Button variant="primary" size="xs" onClick={handleApply}>
                                     Apply
                                 </Button>
                             </div>
                         </div>
                     </div>
                 ) : (
-                    /* Sort-only column footer if no checkbox options */
-                    <div className="p-2 border-t border-border bg-muted/30 flex justify-end">
-                        <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => setOpen(false)}
-                            className="h-7 px-2.5 text-xs rounded-md text-muted-foreground hover:text-foreground"
-                        >
+                    <div className="flex justify-end border-t border-border-table bg-background-secondary-default p-2">
+                        <Button variant="ghost" size="xs" onClick={() => setOpen(false)}>
                             Close
                         </Button>
                     </div>
                 )}
-            </PopoverContent>
-        </Popover>
+            </Popover>
+        </PopoverTrigger>
     );
 }
