@@ -46,7 +46,8 @@ import {
     Check,
     Calendar,
     Users,
-    X
+    X,
+    Pencil,
 } from 'lucide-react';
 
 const leaveTourSteps: TourStep[] = [
@@ -89,8 +90,29 @@ interface StaffLeave {
     max_carryover?: number;
     carried_over_days: number;
     total_available: number;
+    display_entitlement?: number;
     display_taken: number;
     display_remaining: number;
+    balance_adjustments?: BalanceAdjustment[];
+}
+
+interface BalanceAdjustment {
+    id: number;
+    created_at: string | null;
+    adjusted_by: string;
+    reason: string;
+    old: {
+        entitled_days: number;
+        carried_over_days: number;
+        taken_days: number;
+        remaining_days: number;
+    };
+    new: {
+        entitled_days: number;
+        carried_over_days: number;
+        taken_days: number;
+        remaining_days: number;
+    };
 }
 
 interface LeaveRequest {
@@ -174,6 +196,7 @@ interface Props {
     };
     recentRequests?: LeaveRequest[];
     pendingCount?: number;
+    canManageBalances?: boolean;
 }
 
 export default function Index({
@@ -186,6 +209,7 @@ export default function Index({
     pendingRequests = { data: [], total: 0, current_page: 1, last_page: 1, prev_page_url: null, next_page_url: null },
     recentRequests = [],
     pendingCount = 0,
+    canManageBalances = false,
 }: Props) {
     const [search, setSearch] = useState(filters.search || '');
     const [departmentId, setDepartmentId] = useState<string[]>(
@@ -200,6 +224,7 @@ export default function Index({
     const [workPlace, setWorkPlace] = useState(filters.work_place || '__all__');
     const [statusFilter, setStatusFilter] = useState(filters.status || 'all');
     const [selectedStaff, setSelectedStaff] = useState<StaffLeave | null>(null);
+    const [selectedEditStaff, setSelectedEditStaff] = useState<StaffLeave | null>(null);
     const [selectedRequest, setSelectedRequest] = useState<LeaveRequest | null>(null);
     const [viewMode, setViewMode] = useViewMode('leave');
     const [isTourOpen, setIsTourOpen] = useState(false);
@@ -316,6 +341,61 @@ export default function Index({
                 toast.success('Leave deducted successfully.');
             },
         });
+    };
+
+    const {
+        data: editData,
+        setData: setEditData,
+        patch: patchEdit,
+        processing: editProcessing,
+        reset: resetEdit,
+        errors: editErrors,
+        clearErrors: clearEditErrors,
+    } = useForm({
+        entitled_days: '16',
+        carried_over_days: '0',
+        taken_days: '0',
+        reason: '',
+    });
+
+    const openEditModal = (staff: StaffLeave) => {
+        setSelectedEditStaff(staff);
+        clearEditErrors();
+        setEditData({
+            entitled_days: String(staff.display_entitlement ?? staff.statutory_entitlement ?? 16),
+            carried_over_days: String(staff.carried_over_days ?? 0),
+            taken_days: String(staff.display_taken ?? 0),
+            reason: '',
+        });
+    };
+
+    const handleEditSubmit = (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!selectedEditStaff) return;
+
+        patchEdit(route('leave.balance.update', selectedEditStaff.id), {
+            preserveScroll: true,
+            onSuccess: () => {
+                setSelectedEditStaff(null);
+                resetEdit();
+                toast.success('Leave balance updated successfully.');
+            },
+        });
+    };
+
+    const editPreviewRemaining = Math.max(
+        0,
+        Math.round(
+            ((parseFloat(editData.entitled_days) || 0) +
+                (parseFloat(editData.carried_over_days) || 0) -
+                (parseFloat(editData.taken_days) || 0)) *
+                2,
+        ) / 2,
+    );
+
+    const formatDays = (value: number | string | undefined) => {
+        const numeric = Number(value ?? 0);
+        return Number.isInteger(numeric) ? String(numeric) : numeric.toFixed(1);
     };
 
     const getBalanceClass = (remaining: number) => {
@@ -634,6 +714,17 @@ export default function Index({
                                                         <MinusCircle className="w-3.5 h-3.5 mr-1" />
                                                         Deduct Leave
                                                     </Button>
+                                                    {canManageBalances && (
+                                                        <Button
+                                                            onClick={() => openEditModal(emp)}
+                                                            variant="outline"
+                                                            size="sm"
+                                                            className="border-border bg-card hover:bg-muted text-foreground font-semibold text-xs h-8 px-2.5 rounded-xs"
+                                                        >
+                                                            <Pencil className="w-3.5 h-3.5 mr-1" />
+                                                            Edit
+                                                        </Button>
+                                                    )}
                                                     <Link href={route('employees.show', emp.id)}>
                                                         <Button 
                                                             data-tour={index === 0 ? "first-profile-btn" : undefined}
@@ -720,6 +811,18 @@ export default function Index({
                                                     <MinusCircle className="w-3.5 h-3.5" />
                                                     Deduct Leave
                                                 </Button>
+                                                {canManageBalances && (
+                                                    <Button
+                                                        onClick={() => openEditModal(emp)}
+                                                        variant="outline"
+                                                        size="sm"
+                                                        aria-label={`Edit leave balance for ${emp.full_name}`}
+                                                        className="border-border bg-card hover:bg-muted text-foreground font-semibold text-xs h-8 gap-1.5 rounded-xs"
+                                                    >
+                                                        <Pencil className="w-3.5 h-3.5" />
+                                                        Edit
+                                                    </Button>
+                                                )}
                                                 <Link href={route('employees.show', emp.id)}>
                                                     <Button
                                                         data-tour={index === 0 ? 'first-profile-btn' : undefined}
@@ -1310,6 +1413,192 @@ export default function Index({
                     </form>
                 </DialogContent>
             </Dialog>
+
+            {/* Edit Leave Balance Modal (HR/SysAdmin only) */}
+            {canManageBalances && (
+                <Dialog
+                    open={Boolean(selectedEditStaff)}
+                    onOpenChange={(open) => {
+                        if (!open) {
+                            setSelectedEditStaff(null);
+                            clearEditErrors();
+                        }
+                    }}
+                >
+                    <DialogContent className="max-w-xl bg-card border-border text-card-foreground p-6 max-h-[90vh] overflow-y-auto rounded-2xl shadow-lg">
+                        <DialogHeader>
+                            <DialogTitle className="text-base sm:text-lg font-bold text-foreground flex items-center gap-2">
+                                <Pencil className="w-4 h-4 text-primary" />
+                                Edit Leave Balance
+                            </DialogTitle>
+                            <DialogDescription className="text-xs sm:text-sm text-muted-foreground">
+                                {selectedEditStaff?.full_name} ({selectedEditStaff?.file_no})
+                                {selectedEditStaff?.department?.name ? ` · ${selectedEditStaff.department.name}` : ''}
+                                {` · ${currentYear} Leave Year`}
+                            </DialogDescription>
+                        </DialogHeader>
+
+                        <form onSubmit={handleEditSubmit} className="space-y-4 pt-2">
+                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <div>
+                                    <label htmlFor="edit-entitled-days" className="block text-xs font-bold text-foreground mb-1">
+                                        Statutory Entitlement <span className="text-destructive">*</span>
+                                    </label>
+                                    <Input
+                                        id="edit-entitled-days"
+                                        type="number"
+                                        step="0.5"
+                                        min="0"
+                                        max="100"
+                                        required
+                                        value={editData.entitled_days}
+                                        onChange={(e) => setEditData('entitled_days', e.target.value)}
+                                        className="bg-background border-input text-foreground text-xs h-10 tabular-nums"
+                                    />
+                                    {editErrors.entitled_days && (
+                                        <p className="text-xs text-destructive mt-1">{editErrors.entitled_days}</p>
+                                    )}
+                                </div>
+
+                                <div>
+                                    <label htmlFor="edit-carried-days" className="block text-xs font-bold text-foreground mb-1">
+                                        Carried Over <span className="text-destructive">*</span>
+                                    </label>
+                                    <Input
+                                        id="edit-carried-days"
+                                        type="number"
+                                        step="0.5"
+                                        min="0"
+                                        max="100"
+                                        required
+                                        value={editData.carried_over_days}
+                                        onChange={(e) => setEditData('carried_over_days', e.target.value)}
+                                        className="bg-background border-input text-foreground text-xs h-10 tabular-nums"
+                                    />
+                                    {selectedEditStaff?.max_carryover !== undefined && (
+                                        <p className="text-[11px] text-muted-foreground mt-1">
+                                            Statutory cap: {formatDays(selectedEditStaff.max_carryover)} days
+                                        </p>
+                                    )}
+                                    {editErrors.carried_over_days && (
+                                        <p className="text-xs text-destructive mt-1">{editErrors.carried_over_days}</p>
+                                    )}
+                                </div>
+
+                                <div>
+                                    <label htmlFor="edit-taken-days" className="block text-xs font-bold text-foreground mb-1">
+                                        Days Taken <span className="text-destructive">*</span>
+                                    </label>
+                                    <Input
+                                        id="edit-taken-days"
+                                        type="number"
+                                        step="0.5"
+                                        min="0"
+                                        max="100"
+                                        required
+                                        value={editData.taken_days}
+                                        onChange={(e) => setEditData('taken_days', e.target.value)}
+                                        className="bg-background border-input text-foreground text-xs h-10 tabular-nums"
+                                    />
+                                    {editErrors.taken_days && (
+                                        <p className="text-xs text-destructive mt-1">{editErrors.taken_days}</p>
+                                    )}
+                                </div>
+                            </div>
+
+                            <div className="flex items-center justify-between rounded-xl border border-border bg-muted/30 px-4 py-3">
+                                <div>
+                                    <p className="text-xs font-semibold text-muted-foreground">Computed Remaining Balance</p>
+                                    <p className="text-[11px] text-muted-foreground mt-0.5">
+                                        Entitlement + Carried Over − Days Taken
+                                    </p>
+                                </div>
+                                <span className={`inline-flex items-center rounded-md px-2.5 py-1 text-sm font-bold tabular-nums ${getBalanceClass(editPreviewRemaining)}`}>
+                                    {formatDays(editPreviewRemaining)} Days
+                                </span>
+                            </div>
+
+                            {((parseFloat(editData.entitled_days) || 0) > (selectedEditStaff?.statutory_entitlement ?? 0) ||
+                                (selectedEditStaff?.max_carryover !== undefined && (parseFloat(editData.carried_over_days) || 0) > selectedEditStaff.max_carryover)) && (
+                                <div className="flex items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-700 dark:text-amber-400">
+                                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                                    <span>
+                                        This entry exceeds the statutory entitlement or 2-year carryover cap. Saving is still allowed for authorized HR corrections and will be recorded in the audit history.
+                                    </span>
+                                </div>
+                            )}
+
+                            <div>
+                                <label htmlFor="edit-adjustment-reason" className="block text-xs font-bold text-foreground mb-1">
+                                    Reason for Adjustment <span className="text-destructive">*</span>
+                                </label>
+                                <Textarea
+                                    id="edit-adjustment-reason"
+                                    required
+                                    maxLength={500}
+                                    rows={3}
+                                    value={editData.reason}
+                                    onChange={(e) => setEditData('reason', e.target.value)}
+                                    placeholder="e.g. Correcting imported legacy balance, approved carryover correction, data entry fix..."
+                                    className="bg-background border-input text-foreground text-xs min-h-[84px]"
+                                />
+                                {editErrors.reason && (
+                                    <p className="text-xs text-destructive mt-1">{editErrors.reason}</p>
+                                )}
+                            </div>
+
+                            <DialogFooter className="flex justify-end gap-2 pt-2 border-t border-border/60">
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    onClick={() => {
+                                        setSelectedEditStaff(null);
+                                        clearEditErrors();
+                                    }}
+                                    className="text-xs border-border rounded-xs"
+                                >
+                                    Cancel
+                                </Button>
+                                <Button
+                                    type="submit"
+                                    disabled={editProcessing}
+                                    className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs text-xs font-bold uppercase rounded-xs"
+                                >
+                                    {editProcessing ? 'Saving...' : 'Save Balance'}
+                                </Button>
+                            </DialogFooter>
+                        </form>
+
+                        {selectedEditStaff?.balance_adjustments && selectedEditStaff.balance_adjustments.length > 0 && (
+                            <div className="border-t border-border/60 pt-4 mt-4">
+                                <div className="flex items-center gap-2 mb-2">
+                                    <History className="w-3.5 h-3.5 text-muted-foreground" />
+                                    <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                                        Recent Adjustment History
+                                    </h4>
+                                </div>
+                                <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
+                                    {selectedEditStaff.balance_adjustments.map((adj) => (
+                                        <div key={adj.id} className="rounded-lg border border-border/70 bg-muted/20 px-3 py-2 text-xs">
+                                            <div className="flex items-center justify-between gap-2">
+                                                <span className="font-semibold text-foreground">{adj.adjusted_by}</span>
+                                                <span className="text-[11px] text-muted-foreground">{adj.created_at}</span>
+                                            </div>
+                                            <p className="text-[11px] text-muted-foreground mt-1">
+                                                Entitled {formatDays(adj.old.entitled_days)} → {formatDays(adj.new.entitled_days)}
+                                                {' · '}Carried {formatDays(adj.old.carried_over_days)} → {formatDays(adj.new.carried_over_days)}
+                                                {' · '}Taken {formatDays(adj.old.taken_days)} → {formatDays(adj.new.taken_days)}
+                                                {' · '}Remaining {formatDays(adj.old.remaining_days)} → {formatDays(adj.new.remaining_days)}
+                                            </p>
+                                            <p className="text-[11px] text-foreground/80 mt-1">“{adj.reason}”</p>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+                    </DialogContent>
+                </Dialog>
+            )}
 
             {/* Interactive Element-Spotlight Joyride Tour */}
             <InteractiveTour

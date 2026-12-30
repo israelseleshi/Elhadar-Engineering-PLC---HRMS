@@ -7,6 +7,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * @property-read int $id
@@ -48,5 +49,13 @@ class LeaveBalance extends Model
     public function employee(): BelongsTo
     {
         return $this->belongsTo(Employee::class);
+    }
+
+    /**
+     * @return HasMany<LeaveBalanceAdjustment, $this>
+     */
+    public function adjustments(): HasMany
+    {
+        return $this->hasMany(LeaveBalanceAdjustment::class);
     }
 }

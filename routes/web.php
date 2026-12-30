@@ -97,6 +97,7 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
         Route::post('/contracts/{employee}/renew', [ContractController::class, 'renew'])->name('contracts.renew');
         Route::post('/training', [TrainingController::class, 'store'])->name('training.store');
         Route::post('/leave/{employee}/adjust', [LeaveBalanceController::class, 'adjust'])->name('leave.adjust');
+        Route::patch('/leave/{employee}/balance', [LeaveBalanceController::class, 'update'])->name('leave.balance.update');
 
         // Statutory Separations & Severance Estimator
         Route::get('/separations', [SeparationController::class, 'index'])->name('separations.index');

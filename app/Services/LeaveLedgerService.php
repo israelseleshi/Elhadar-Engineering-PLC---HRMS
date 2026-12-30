@@ -31,7 +31,10 @@ class LeaveLedgerService
         $year = (int) date('Y');
 
         $query = Employee::active()
-            ->with(['department', 'currentLeaveBalance']);
+            ->with([
+                'department',
+                'currentLeaveBalance.adjustments' => fn ($q) => $q->with('adjustedBy:id,name')->orderByDesc('created_at'),
+            ]);
 
         if ($search = $request->input('search')) {
             $query->where(function ($q) use ($search) {
@@ -105,6 +108,27 @@ class LeaveLedgerService
                 $emp->display_remaining = (float) $balance->remaining_days;
             }
 
+            $emp->balance_adjustments = $balance
+                ? $balance->adjustments->take(10)->map(fn ($adjustment) => [
+                    'id' => $adjustment->id,
+                    'created_at' => $adjustment->created_at?->toDateTimeString(),
+                    'adjusted_by' => $adjustment->adjustedBy?->name ?? 'System',
+                    'reason' => $adjustment->reason,
+                    'old' => [
+                        'entitled_days' => (float) $adjustment->old_entitled_days,
+                        'carried_over_days' => (float) $adjustment->old_carried_over_days,
+                        'taken_days' => (float) $adjustment->old_taken_days,
+                        'remaining_days' => (float) $adjustment->old_remaining_days,
+                    ],
+                    'new' => [
+                        'entitled_days' => (float) $adjustment->new_entitled_days,
+                        'carried_over_days' => (float) $adjustment->new_carried_over_days,
+                        'taken_days' => (float) $adjustment->new_taken_days,
+                        'remaining_days' => (float) $adjustment->new_remaining_days,
+                    ],
+                ])->values()->all()
+                : [];
+
             return $emp;
         });
 
@@ -140,6 +164,7 @@ class LeaveLedgerService
             'pendingRequests' => $pendingRequests,
             'recentRequests' => $recentRequests,
             'pendingCount' => $pendingRequests->total(),
+            'canManageBalances' => (bool) ($request->user()?->isHRAdmin() ?? false),
         ];
     }
 
