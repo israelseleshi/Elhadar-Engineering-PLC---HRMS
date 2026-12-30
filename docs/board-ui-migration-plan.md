@@ -239,23 +239,23 @@
 
 ### Commit 5 — `refactor(ui): migrate management tables to Board UI`
 
-- [ ] `Pages/Employees/Index.tsx` — `BoardDataTable` master table + Board UI Table import preview
-      dialog + Board UI Sheet→Drawer + Select/Input/Checkbox/Button/Chip.
-- [ ] `Pages/Import/Index.tsx` — both tables (`Table`), Input/Button/Chip.
-- [ ] `Pages/Leave/Index.tsx` — 3 tables + Dialogs (leave detail, edit balance, history),
-      Tabs, Checkbox, Select, Input, Textarea, Chip, Button.
-- [ ] `Pages/Audit/Index.tsx` — audit table + date filters (Popover/Calendar → Board UI
-      DatePicker/EthiopianDateField), Select, Input, Modal, Chip, Button.
-- [ ] `Pages/Contracts/Index.tsx` — contracts table + Modal/Textarea/Input/Chip/Button.
-- [ ] `Pages/Dashboard.tsx` — pending profile updates table, AlertDialog, BoardChart, chips,
+- [x] `Pages/Employees/Index.tsx` — `BoardDataTable` master table + Board UI Table import preview
+      dialog + Board UI Select/Input/Checkbox/Button/Chip/Dropdown.
+- [x] `Pages/Import/Index.tsx` — both tables (`Table`), Input/Button/Chip.
+- [x] `Pages/Leave/Index.tsx` — 3 tables + Modals (leave detail, edit balance, deduct),
+      Tabs, SegmentedControl, Checkbox, Select, Input, NumberField, Textarea, Chip, Button.
+- [x] `Pages/Audit/Index.tsx` — audit table + date filters (Board UI DatePicker),
+      Select, Input, Modal, Chip, Button.
+- [x] `Pages/Contracts/Index.tsx` — contracts table + Modal/Textarea/Input/Chip/Button.
+- [x] `Pages/Dashboard.tsx` — pending profile updates table, AlertDialog, BoardChart, chips,
       buttons; preserve dashboard widgets (NoticeBoardWidget, InteractiveTour).
-- [ ] `Pages/NewEmployees/Index.tsx` — new hires table + filters.
-- [ ] `Pages/Portal/Leave.tsx` — my leave requests table + shadcn form controls → Board UI.
-- [ ] `Pages/Probation/Index.tsx` — candidates table + AlertDialog.
-- [ ] `Pages/Promotions/Index.tsx` — promotions ledger table + form controls.
-- [ ] `Pages/Separations/Index.tsx` — separations table + dialogs/dropdowns/checkboxes/selects.
-- [ ] `Pages/Training/Index.tsx` — training registry table + dialog/select/input.
-- [ ] Verify `npm run build` passes.
+- [x] `Pages/NewEmployees/Index.tsx` — new hires table + filters.
+- [x] `Pages/Portal/Leave.tsx` — my leave requests table + Board UI Popover/Select/Input/Button/SegmentedControl/AlertDialog/StatusChip.
+- [x] `Pages/Probation/Index.tsx` — candidates table + AlertDialog.
+- [x] `Pages/Promotions/Index.tsx` — promotions ledger table + form controls.
+- [x] `Pages/Separations/Index.tsx` — separations table + Modal/AlertDialog/Dropdown/Checkbox/Select/DatePicker/Chip.
+- [x] `Pages/Training/Index.tsx` — training registry table + dialog/select/input.
+- [x] Verify `npm run build` passes.
 
 ### Commit 6 — `refactor(ui): migrate employee detail and portal profile tables to Board UI`
 
@@ -351,7 +351,7 @@
 | 2 | ✅ Done | `a39e6fb` — Board wrappers (`BoardCard`, `BoardDataTable`, `StatusChip`, `BoardChart`, `EthiopianDateField`, `toast`) + rebuilt `ViewToggle`/`ExcelColumnFilter`. |
 | 3 | ✅ Done | Shared components + layouts migrated to Board UI; legacy unused components removed. |
 | 4 | ✅ Done | Auth pages + profile partials on Board UI; legacy InputError/InputLabel/compat wrappers removed. |
-| 5 | ⬜ Pending | |
+| 5 | ✅ Done | All 12 management pages & 15+ tables migrated to Board UI (`BoardDataTable`, `Table`, `Modal`, `AlertDialog`, `Dropdown`, `Popover`, `Tabs`, `SegmentedControl`, `BoardChart`, `StatusChip`). |
 | 6 | ⬜ Pending | |
 | 7 | ⬜ Pending | |
 | 8 | ⬜ Pending | |

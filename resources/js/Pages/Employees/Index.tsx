@@ -1,47 +1,44 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
+import type { ColumnDef } from '@tanstack/react-table';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import InteractiveTour, { TourStep } from '@/Components/InteractiveTour';
-import { Card } from '@/Components/ui/card';
-import { Badge } from '@/Components/ui/badge';
-import { Button } from '@/Components/ui/button';
-import { Input } from '@/Components/ui/input';
-import { Checkbox } from '@/Components/ui/checkbox';
+import { BoardCard, BoardDataTable, StatusChip } from '@/Components/board';
+import { Chip } from '@/Components/boardui/components/base/badges/chip';
+import { Button } from '@/Components/boardui/components/base/buttons/button';
+import { Input } from '@/Components/boardui/components/base/input/input';
+import { Checkbox } from '@/Components/boardui/components/base/checkbox/checkbox';
 import {
-    Dialog,
-    DialogContent,
-    DialogHeader,
-    DialogTitle,
-    DialogDescription,
-    DialogFooter,
-} from '@/Components/ui/dialog';
+    Modal,
+    ModalBody,
+    ModalFooter,
+    ModalHeader,
+} from '@/Components/boardui/components/base/modal/modal';
 import {
-    Sheet,
-    SheetContent,
-    SheetHeader,
-    SheetTitle,
-    SheetDescription,
-} from '@/Components/ui/sheet';
-import { toast } from 'sonner';
+    Dropdown,
+    DropdownDivider,
+    DropdownItem,
+    DropdownPopover,
+    DropdownTrigger,
+} from '@/Components/boardui/components/base/dropdown/dropdown';
+import { toast } from '@/Components/board/toast';
 import EmployeeAvatar from '@/Components/EmployeeAvatar';
 import ViewToggle, { useViewMode } from '@/Components/ViewToggle';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
-import { 
-    Table, 
-    TableBody, 
-    TableCell, 
-    TableHead, 
-    TableHeader, 
-    TableRow 
-} from '@/Components/ui/table';
+import { Select, SelectItem } from '@/Components/boardui/components/base/select/select';
+import {
+    Table,
+    TableBody,
+    TableCell,
+    TableColumn,
+    TableHeader,
+    TableRow,
+} from '@/Components/boardui/components/base/table/table';
 import ExcelColumnFilter, { FilterOption } from '@/Components/ExcelColumnFilter';
-import { 
-    MapPin, 
-    Search, 
-    CheckCircle2, 
+import {
+    MapPin,
+    Search,
+    CheckCircle2,
     Calendar,
-    ChevronLeft,
-    ChevronRight,
     Download,
     FileSpreadsheet,
     UploadCloud,
@@ -51,11 +48,6 @@ import {
     Copy,
     Check,
     ArrowUpRight,
-    Briefcase,
-    Building2,
-    CreditCard,
-    Sparkles,
-    Eye
 } from 'lucide-react';
 
 interface EmployeeItem {
@@ -154,9 +146,9 @@ export default function Index({ employees, filters, stats, departments, workplac
     const [isTourOpen, setIsTourOpen] = useState(false);
     const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
     const [copiedFileNo, setCopiedFileNo] = useState<string | null>(null);
-    const [peekEmployee, setPeekEmployee] = useState<EmployeeItem | null>(null);
     const searchDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-    const searchInputRef = useRef<HTMLInputElement>(null);
+    const searchWrapperRef = useRef<HTMLDivElement>(null);
+    const importFileInputRef = useRef<HTMLInputElement>(null);
 
     // Sync filters state from Inertia query props
     useEffect(() => {
@@ -225,9 +217,10 @@ export default function Index({ employees, filters, stats, departments, workplac
     // Keyboard Shortcuts: '/' to focus search, 'Escape' to clear
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
-            if (e.key === '/' && document.activeElement !== searchInputRef.current && !(document.activeElement instanceof HTMLInputElement) && !(document.activeElement instanceof HTMLTextAreaElement)) {
+            const searchEl = searchWrapperRef.current?.querySelector('input');
+            if (e.key === '/' && document.activeElement !== searchEl && !(document.activeElement instanceof HTMLInputElement) && !(document.activeElement instanceof HTMLTextAreaElement)) {
                 e.preventDefault();
-                searchInputRef.current?.focus();
+                searchEl?.focus();
             } else if (e.key === 'Escape') {
                 if (search) {
                     setSearch('');
@@ -413,6 +406,242 @@ export default function Index({ employees, filters, stats, departments, workplac
 
     const activeFilterCount = (departmentId.length > 0 ? 1 : 0) + (workPlace.length > 0 ? 1 : 0) + (position.length > 0 ? 1 : 0) + (search ? 1 : 0);
 
+    const columns = useMemo<ColumnDef<EmployeeItem>[]>(
+        () => [
+            {
+                id: 'select',
+                header: () => (
+                    <Checkbox
+                        aria-label="Select all staff on page"
+                        isSelected={employees.data.length > 0 && employees.data.every((e) => selectedIds.has(e.id))}
+                        isIndeterminate={
+                            selectedIds.size > 0 &&
+                            employees.data.some((e) => selectedIds.has(e.id)) &&
+                            !employees.data.every((e) => selectedIds.has(e.id))
+                        }
+                        onChange={() => selectAllOnPage()}
+                    />
+                ),
+                cell: ({ row }) => {
+                    const emp = row.original;
+                    return (
+                        <div className="flex items-center justify-center" onClick={(e) => e.stopPropagation()}>
+                            <Checkbox
+                                aria-label={`Select ${emp.full_name}`}
+                                isSelected={selectedIds.has(emp.id)}
+                                onChange={() => toggleSelect(emp.id)}
+                            />
+                        </div>
+                    );
+                },
+            },
+            {
+                accessorKey: 'file_no',
+                header: () => (
+                    <ExcelColumnFilter
+                        title="File no"
+                        enableSort
+                        sortKey="file_no"
+                        currentSortBy={sortBy}
+                        currentSortDir={sortDirection}
+                        onSort={handleSort}
+                    />
+                ),
+                cell: ({ row }) => {
+                    const emp = row.original;
+                    return (
+                        <div onClick={(e) => e.stopPropagation()}>
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="xs"
+                                onClick={(e) => copyFileNo(emp.file_no, e)}
+                                title="Click to copy file number"
+                                trailingIcon={copiedFileNo === emp.file_no ? Check : Copy}
+                                className="font-mono text-xs font-semibold text-primary px-1.5"
+                            >
+                                {emp.file_no}
+                            </Button>
+                        </div>
+                    );
+                },
+            },
+            {
+                accessorKey: 'full_name',
+                header: () => (
+                    <ExcelColumnFilter
+                        title="Staff name"
+                        enableSort
+                        sortKey="full_name"
+                        currentSortBy={sortBy}
+                        currentSortDir={sortDirection}
+                        onSort={handleSort}
+                    />
+                ),
+                cell: ({ row }) => {
+                    const emp = row.original;
+                    return (
+                        <div className="flex items-center gap-2">
+                            <EmployeeAvatar name={emp.full_name} src={emp.profile_photo_url} size="sm" className="shrink-0" />
+                            <div className="min-w-0">
+                                <div className="font-medium text-foreground text-xs truncate max-w-[160px] sm:max-w-[200px]">
+                                    {emp.full_name}
+                                </div>
+                            </div>
+                        </div>
+                    );
+                },
+            },
+            {
+                id: 'department',
+                header: () => (
+                    <ExcelColumnFilter
+                        title="Department"
+                        columnKey="department_id"
+                        options={departmentOptions}
+                        selectedValues={departmentId}
+                        onApply={(vals) => handleFilterUpdate({ department_id: vals })}
+                        onReset={() => handleFilterUpdate({ department_id: [] })}
+                        enableSort
+                        sortKey="department_id"
+                        currentSortBy={sortBy}
+                        currentSortDir={sortDirection}
+                        onSort={handleSort}
+                    />
+                ),
+                cell: ({ row }) => (
+                    <span className="text-xs text-foreground/80 truncate block max-w-[150px]">
+                        {row.original.department?.name || 'General Operations'}
+                    </span>
+                ),
+            },
+            {
+                accessorKey: 'position',
+                header: () => (
+                    <ExcelColumnFilter
+                        title="Position"
+                        columnKey="position"
+                        options={positionOptions}
+                        selectedValues={position}
+                        onApply={(vals) => handleFilterUpdate({ position: vals })}
+                        onReset={() => handleFilterUpdate({ position: [] })}
+                        enableSort
+                        sortKey="position"
+                        currentSortBy={sortBy}
+                        currentSortDir={sortDirection}
+                        onSort={handleSort}
+                    />
+                ),
+                cell: ({ row }) => (
+                    <span className="text-xs text-foreground font-normal truncate block max-w-[150px]">
+                        {row.original.position}
+                    </span>
+                ),
+            },
+            {
+                accessorKey: 'work_place',
+                header: () => (
+                    <ExcelColumnFilter
+                        title="Workplace"
+                        columnKey="work_place"
+                        options={workplaceOptions}
+                        selectedValues={workPlace}
+                        onApply={(vals) => handleFilterUpdate({ work_place: vals })}
+                        onReset={() => handleFilterUpdate({ work_place: [] })}
+                        enableSort
+                        sortKey="work_place"
+                        currentSortBy={sortBy}
+                        currentSortDir={sortDirection}
+                        onSort={handleSort}
+                    />
+                ),
+                cell: ({ row }) => {
+                    const emp = row.original;
+                    return (
+                        <span className="inline-flex items-center gap-1.5 text-xs text-foreground/90">
+                            <span
+                                className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                                    emp.work_place.toLowerCase().includes('head') || emp.work_place.includes('H.O')
+                                        ? 'bg-purple-600 dark:bg-purple-400'
+                                        : 'bg-sky-600 dark:bg-sky-400'
+                                }`}
+                            />
+                            <span className="truncate max-w-[110px]">{emp.work_place}</span>
+                        </span>
+                    );
+                },
+            },
+            {
+                accessorKey: 'employment_date_ec',
+                header: () => (
+                    <ExcelColumnFilter
+                        title="Hired (E.C)"
+                        enableSort
+                        sortKey="employment_date_ec"
+                        currentSortBy={sortBy}
+                        currentSortDir={sortDirection}
+                        onSort={handleSort}
+                    />
+                ),
+                cell: ({ row }) => (
+                    <span className="text-xs font-mono text-muted-foreground">
+                        {row.original.employment_date_ec}
+                    </span>
+                ),
+            },
+            {
+                id: 'total_salary',
+                header: () => <span className="block text-right font-medium">Total salary</span>,
+                cell: ({ row }) => (
+                    <span className="block text-right font-mono text-xs font-semibold text-foreground tabular-nums">
+                        {formatCurrency(row.original.current_salary?.total_salary || row.original.current_salary?.basic_salary)}
+                    </span>
+                ),
+            },
+            {
+                accessorKey: 'status',
+                header: () => <span className="text-xs font-semibold text-muted-foreground">Status</span>,
+                cell: ({ row }) => <StatusChip status={row.original.status} />,
+            },
+            {
+                id: 'actions',
+                header: () => <span className="sr-only">Actions</span>,
+                cell: ({ row }) => {
+                    const emp = row.original;
+                    return (
+                        <div className="flex items-center justify-end" onClick={(e) => e.stopPropagation()}>
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="xs"
+                                trailingIcon={ArrowUpRight}
+                                {...(row.index === 0 ? { 'data-tour': 'first-dossier-btn' } : {})}
+                                title="Open full employee profile"
+                                onClick={() => router.visit(route('employees.show', emp.id))}
+                                className="text-primary hover:text-primary"
+                            >
+                                View Profile
+                            </Button>
+                        </div>
+                    );
+                },
+            },
+        ],
+        [
+            employees.data,
+            selectedIds,
+            copiedFileNo,
+            sortBy,
+            sortDirection,
+            departmentOptions,
+            departmentId,
+            positionOptions,
+            position,
+            workplaceOptions,
+            workPlace,
+        ],
+    );
+
     return (
         <AuthenticatedLayout
             title="Staff Directory"
@@ -423,10 +652,10 @@ export default function Index({ employees, filters, stats, departments, workplac
             {/* Top Workspace Command Strip: Unified Info & Utility Tools */}
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3.5 mb-5">
                 <div className="flex items-center gap-2.5">
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 shadow-2xs">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                        Permanent Staff Directory
-                    </span>
+                    <Chip variant="subtle" color="lime" className="gap-1.5 rounded-full px-3 py-1 text-xs font-semibold">
+                        <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden />
+                        <span>Permanent Staff Directory</span>
+                    </Chip>
                     <span className="text-xs text-muted-foreground font-mono">
                         ({employees.total} active permanent staff)
                     </span>
@@ -435,59 +664,58 @@ export default function Index({ employees, filters, stats, departments, workplac
                 {/* Utility Actions: Export, Excel Sync, Table/Grid View Switcher */}
                 <div className="flex items-center gap-2 self-end sm:self-auto">
                     {/* Excel Export Menu */}
-                    <div className="relative">
-                        <Button
-                            type="button"
-                            onClick={() => setExportMenuOpen(!exportMenuOpen)}
-                            variant="outline"
-                            size="sm"
-                            className="border-border bg-card text-foreground hover:bg-muted font-medium text-xs gap-1.5 rounded-lg shadow-xs h-9 px-3"
-                        >
-                            <Download className="w-3.5 h-3.5 text-muted-foreground" />
+                    <Dropdown isOpen={exportMenuOpen} onOpenChange={setExportMenuOpen}>
+                        <DropdownTrigger className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border-button-default bg-background-primary-default px-3 text-xs font-medium text-text-primary shadow-xs transition-colors hover:bg-background-primary-hover">
+                            <Download className="w-3.5 h-3.5 text-text-secondary" aria-hidden />
                             <span>Export</span>
-                            <ChevronDown className="w-3 h-3 text-muted-foreground" />
-                        </Button>
-                        {exportMenuOpen && (
-                            <div className="absolute right-0 mt-1 w-60 bg-card border border-border rounded-xl shadow-xl py-1 z-50 animate-in fade-in zoom-in-95 duration-100">
-                                <a
-                                    href={route('export.employees', { search, department_id: departmentId, work_place: workPlace, position })}
-                                    className="flex items-center gap-2 px-3 py-2 text-xs text-foreground hover:bg-muted"
-                                    onClick={() => setExportMenuOpen(false)}
-                                >
-                                    <Download className="w-3.5 h-3.5 text-primary" />
-                                    <span>Export Filtered View (Excel)</span>
-                                </a>
-                                <a
-                                    href={route('export.employees')}
-                                    className="flex items-center gap-2 px-3 py-2 text-xs text-foreground hover:bg-muted"
-                                    onClick={() => setExportMenuOpen(false)}
-                                >
-                                    <CheckCircle2 className="w-3.5 h-3.5 text-primary" />
-                                    <span>Export Active Roster (Excel)</span>
-                                </a>
-                                <div className="border-t border-border my-1" />
-                                <a
-                                    href={route('import.template')}
-                                    className="flex items-center gap-2 px-3 py-2 text-xs text-foreground hover:bg-muted"
-                                    onClick={() => setExportMenuOpen(false)}
-                                >
-                                    <FileSpreadsheet className="w-3.5 h-3.5 text-primary" />
-                                    <span>Blank Excel Template</span>
-                                </a>
-                            </div>
-                        )}
-                    </div>
+                            <ChevronDown className="w-3 h-3 text-text-secondary" aria-hidden />
+                        </DropdownTrigger>
+                        <DropdownPopover aria-label="Export employee records" placement="bottom end" className="w-60">
+                            <DropdownItem
+                                onSelect={() => {
+                                    setExportMenuOpen(false);
+                                    window.location.href = route('export.employees', {
+                                        search,
+                                        department_id: departmentId,
+                                        work_place: workPlace,
+                                        position,
+                                    });
+                                }}
+                            >
+                                <Download className="w-3.5 h-3.5 text-primary" aria-hidden />
+                                <span>Export Filtered View (Excel)</span>
+                            </DropdownItem>
+                            <DropdownItem
+                                onSelect={() => {
+                                    setExportMenuOpen(false);
+                                    window.location.href = route('export.employees');
+                                }}
+                            >
+                                <CheckCircle2 className="w-3.5 h-3.5 text-primary" aria-hidden />
+                                <span>Export Active Roster (Excel)</span>
+                            </DropdownItem>
+                            <DropdownDivider />
+                            <DropdownItem
+                                onSelect={() => {
+                                    setExportMenuOpen(false);
+                                    window.location.href = route('import.template');
+                                }}
+                            >
+                                <FileSpreadsheet className="w-3.5 h-3.5 text-primary" aria-hidden />
+                                <span>Blank Excel Template</span>
+                            </DropdownItem>
+                        </DropdownPopover>
+                    </Dropdown>
 
                     {/* Excel Master Sync */}
                     <Button
                         type="button"
                         onClick={() => setShowImportModal(true)}
-                        variant="outline"
-                        size="sm"
-                        className="border-border bg-card text-foreground hover:bg-muted font-medium text-xs gap-1.5 rounded-lg shadow-xs h-9 px-3"
+                        variant="secondary"
+                        size="small"
+                        leadingIcon={FileSpreadsheet}
                     >
-                        <FileSpreadsheet className="w-3.5 h-3.5 text-muted-foreground" />
-                        <span>Excel Sync</span>
+                        Excel Sync
                     </Button>
 
                     {/* Table / Grid Mode Switcher */}
@@ -499,100 +727,101 @@ export default function Index({ employees, filters, stats, departments, workplac
             <div data-tour="filters-bar" className="mb-4 space-y-2">
                 <div className="flex flex-wrap items-center gap-2.5">
                     {/* Instant Search with Keyboard Shortcut Indicator */}
-                    <div className="relative flex-1 min-w-[240px] max-w-md">
-                        <Search className="w-4 h-4 absolute left-3 top-2.5 text-muted-foreground" />
+                    <div ref={searchWrapperRef} className="relative flex-1 min-w-[240px] max-w-md flex items-center gap-1.5">
                         <Input
-                            ref={searchInputRef}
+                            aria-label="Search employees"
                             placeholder="Search name, file no, phone, TIN, POESSA..."
                             value={search}
-                            onChange={(e) => {
-                                setSearch(e.target.value);
-                                debouncedFilter({ search: e.target.value });
+                            onChange={(val) => {
+                                setSearch(val);
+                                debouncedFilter({ search: val });
                             }}
-                            className="pl-9 pr-14 bg-card text-foreground border-border text-xs h-9 rounded-lg focus-visible:ring-1 focus-visible:ring-primary shadow-2xs placeholder:text-muted-foreground/70"
+                            leadingIcon={Search}
+                            className="flex-1"
+                            fieldClassName="h-9 rounded-lg"
                         />
-                        <div className="absolute right-2.5 top-2 flex items-center gap-1">
-                            {search ? (
-                                <button
-                                    type="button"
-                                    onClick={() => {
-                                        setSearch('');
-                                        debouncedFilter({ search: '' });
-                                    }}
-                                    className="text-muted-foreground hover:text-foreground p-0.5"
-                                    title="Clear search"
-                                >
-                                    <X className="w-3.5 h-3.5" />
-                                </button>
-                            ) : (
-                                <kbd className="hidden sm:inline-flex text-[10px] font-mono px-1.5 py-0.5 rounded bg-muted border border-border text-muted-foreground select-none pointer-events-none">
-                                    /
-                                </kbd>
-                            )}
-                        </div>
+                        {search ? (
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="xs"
+                                iconOnly
+                                leadingIcon={X}
+                                aria-label="Clear search"
+                                title="Clear search"
+                                onClick={() => {
+                                    setSearch('');
+                                    debouncedFilter({ search: '' });
+                                }}
+                            />
+                        ) : (
+                            <kbd className="hidden sm:inline-flex text-[10px] font-mono px-1.5 py-0.5 rounded bg-muted border border-border text-muted-foreground select-none pointer-events-none">
+                                /
+                            </kbd>
+                        )}
                     </div>
 
                     {/* Department Dropdown */}
                     <div className="w-44 sm:w-48">
-                        <Select 
-                            value={departmentId.length === 1 ? departmentId[0] : (departmentId.length > 1 ? '__multi__' : '__all__')} 
-                            onValueChange={(v) => { 
-                                const next = v === '__all__' ? [] : [v]; 
-                                handleFilterUpdate({ department_id: next }); 
+                        <Select
+                            aria-label="Filter by department"
+                            selectedKey={departmentId.length === 1 ? departmentId[0] : departmentId.length > 1 ? '__multi__' : '__all__'}
+                            onSelectionChange={(key) => {
+                                const v = key == null ? '__all__' : String(key);
+                                if (v === '__multi__') return;
+                                const next = v === '__all__' ? [] : [v];
+                                handleFilterUpdate({ department_id: next });
                             }}
+                            triggerClassName="h-9 rounded-lg text-xs"
                         >
-                            <SelectTrigger className="w-full h-9 rounded-lg border-border bg-card text-foreground text-xs shadow-2xs">
-                                <SelectValue placeholder={`All Departments (${departments.length})`}>
-                                    {departmentId.length === 0 && `All Departments (${departments.length})`}
-                                    {departmentId.length === 1 && (departments.find(d => String(d.id) === departmentId[0])?.name || departmentId[0])}
-                                    {departmentId.length > 1 && `${departmentId.length} Depts Selected`}
-                                </SelectValue>
-                            </SelectTrigger>
-                            <SelectContent className="bg-card border-border">
-                                <SelectItem value="__all__">All Departments ({departments.length})</SelectItem>
-                                {departments.map((d) => (
-                                    <SelectItem key={d.id} value={String(d.id)}>{d.name}</SelectItem>
-                                ))}
-                            </SelectContent>
+                            <SelectItem id="__all__">All Departments ({departments.length})</SelectItem>
+                            {departmentId.length > 1 ? (
+                                <SelectItem id="__multi__">{departmentId.length} Depts Selected</SelectItem>
+                            ) : null}
+                            {departments.map((d) => (
+                                <SelectItem key={d.id} id={String(d.id)}>{d.name}</SelectItem>
+                            ))}
                         </Select>
                     </div>
 
                     {/* Workplace Dropdown */}
                     <div className="w-40 sm:w-44">
-                        <Select 
-                            value={workPlace.length === 1 ? workPlace[0] : (workPlace.length > 1 ? '__multi__' : '__all__')} 
-                            onValueChange={(v) => { 
-                                const next = v === '__all__' ? [] : [v]; 
-                                handleFilterUpdate({ work_place: next }); 
+                        <Select
+                            aria-label="Filter by workplace"
+                            selectedKey={workPlace.length === 1 ? workPlace[0] : workPlace.length > 1 ? '__multi__' : '__all__'}
+                            onSelectionChange={(key) => {
+                                const v = key == null ? '__all__' : String(key);
+                                if (v === '__multi__') return;
+                                const next = v === '__all__' ? [] : [v];
+                                handleFilterUpdate({ work_place: next });
                             }}
+                            triggerClassName="h-9 rounded-lg text-xs"
                         >
-                            <SelectTrigger className="w-full h-9 rounded-lg border-border bg-card text-foreground text-xs shadow-2xs">
-                                <SelectValue placeholder="All Workplaces">
-                                    {workPlace.length === 0 && `All Workplaces (${workplaces.length > 0 ? workplaces.length : 'All'})`}
-                                    {workPlace.length === 1 && (workPlace[0] === 'H.O' ? 'Head Office' : workPlace[0])}
-                                    {workPlace.length > 1 && `${workPlace.length} Sites Selected`}
-                                </SelectValue>
-                            </SelectTrigger>
-                            <SelectContent className="bg-card border-border">
-                                <SelectItem value="__all__">All Workplaces ({workplaces.length > 0 ? workplaces.length : 'All'})</SelectItem>
-                                <SelectItem value="Head Office">Head Office (H.O)</SelectItem>
-                                <SelectItem value="Project">All Project Sites</SelectItem>
-                                {workplaces.filter(w => w !== 'H.O' && w !== 'Head Office').map((w) => (
-                                    <SelectItem key={w} value={w}>{w}</SelectItem>
-                                ))}
-                            </SelectContent>
+                            <SelectItem id="__all__">
+                                All Workplaces ({workplaces.length > 0 ? workplaces.length : 'All'})
+                            </SelectItem>
+                            {workPlace.length > 1 ? (
+                                <SelectItem id="__multi__">{workPlace.length} Sites Selected</SelectItem>
+                            ) : null}
+                            <SelectItem id="Head Office">Head Office (H.O)</SelectItem>
+                            <SelectItem id="Project">All Project Sites</SelectItem>
+                            {workplaces.filter(w => w !== 'H.O' && w !== 'Head Office').map((w) => (
+                                <SelectItem key={w} id={w}>{w}</SelectItem>
+                            ))}
                         </Select>
                     </div>
 
                     {/* Active Filters Clear Shortcut */}
                     {activeFilterCount > 0 && (
-                        <button
+                        <Button
                             type="button"
+                            variant="ghost"
+                            size="small"
                             onClick={resetAllFilters}
-                            className="text-xs text-muted-foreground hover:text-foreground font-medium px-2 py-1 transition-colors"
+                            className="text-xs text-muted-foreground hover:text-foreground"
                         >
                             Reset filters
-                        </button>
+                        </Button>
                     )}
                 </div>
 
@@ -601,262 +830,94 @@ export default function Index({ employees, filters, stats, departments, workplac
                     <div className="flex flex-wrap items-center gap-1.5 pt-1 text-xs">
                         <span className="text-xs font-medium text-muted-foreground">Filtered by:</span>
                         {departmentId.length > 0 && (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-muted border border-border text-foreground text-xs">
-                                Department: {departmentId.length === 1 ? departments.find(d => String(d.id) === departmentId[0])?.name : `${departmentId.length} selected`}
-                                <button type="button" onClick={() => handleFilterUpdate({ department_id: [] })} className="hover:text-foreground text-muted-foreground"><X className="w-3 h-3" /></button>
-                            </span>
+                            <Chip variant="caption" color="neutral" className="gap-1 pr-1">
+                                <span>
+                                    Department: {departmentId.length === 1 ? departments.find(d => String(d.id) === departmentId[0])?.name : `${departmentId.length} selected`}
+                                </span>
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="xs"
+                                    iconOnly
+                                    leadingIcon={X}
+                                    aria-label="Clear department filter"
+                                    onClick={() => handleFilterUpdate({ department_id: [] })}
+                                    className="size-4 p-0"
+                                />
+                            </Chip>
                         )}
                         {workPlace.length > 0 && (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-muted border border-border text-foreground text-xs">
-                                Workplace: {workPlace.join(', ')}
-                                <button type="button" onClick={() => handleFilterUpdate({ work_place: [] })} className="hover:text-foreground text-muted-foreground"><X className="w-3 h-3" /></button>
-                            </span>
+                            <Chip variant="caption" color="neutral" className="gap-1 pr-1">
+                                <span>Workplace: {workPlace.join(', ')}</span>
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="xs"
+                                    iconOnly
+                                    leadingIcon={X}
+                                    aria-label="Clear workplace filter"
+                                    onClick={() => handleFilterUpdate({ work_place: [] })}
+                                    className="size-4 p-0"
+                                />
+                            </Chip>
                         )}
                         {position.length > 0 && (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-muted border border-border text-foreground text-xs">
-                                Position: {position.length} selected
-                                <button type="button" onClick={() => handleFilterUpdate({ position: [] })} className="hover:text-foreground text-muted-foreground"><X className="w-3 h-3" /></button>
-                            </span>
+                            <Chip variant="caption" color="neutral" className="gap-1 pr-1">
+                                <span>Position: {position.length} selected</span>
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="xs"
+                                    iconOnly
+                                    leadingIcon={X}
+                                    aria-label="Clear position filter"
+                                    onClick={() => handleFilterUpdate({ position: [] })}
+                                    className="size-4 p-0"
+                                />
+                            </Chip>
                         )}
                     </div>
                 )}
             </div>
 
-            {/* High-Scannability Master Data Table (Strictly Optimized per Impeccable Operate Mode) */}
-            <Card data-tour="data-table" className="border-border bg-card shadow-xs rounded-xl overflow-hidden">
+            {/* High-Scannability Master Data Table */}
+            <BoardCard data-tour="data-table" className="border-border bg-card shadow-xs rounded-xl overflow-hidden">
                 {viewMode === 'table' ? (
-                <div className="overflow-x-auto">
-                    <Table className="w-full">
-                        <TableHeader>
-                            <TableRow className="border-b border-border/80 bg-muted/30 hover:bg-muted/30">
-                                <TableHead className="w-10 text-center px-3 py-3">
-                                    <Checkbox
-                                        checked={selectedIds.size > 0 && [...selectedIds].every((id) => employees.data.some((e) => e.id === id))}
-                                        onCheckedChange={() => selectAllOnPage()}
-                                        className="rounded border-border data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground"
-                                    />
-                                </TableHead>
-                                
-                                <TableHead className="w-24">
-                                    <ExcelColumnFilter
-                                        title="File no"
-                                        enableSort
-                                        sortKey="file_no"
-                                        currentSortBy={sortBy}
-                                        currentSortDir={sortDirection}
-                                        onSort={handleSort}
-                                    />
-                                </TableHead>
-
-                                <TableHead className="min-w-[190px]">
-                                    <ExcelColumnFilter
-                                        title="Staff name"
-                                        enableSort
-                                        sortKey="full_name"
-                                        currentSortBy={sortBy}
-                                        currentSortDir={sortDirection}
-                                        onSort={handleSort}
-                                    />
-                                </TableHead>
-
-                                <TableHead className="min-w-[150px]">
-                                    <ExcelColumnFilter
-                                        title="Department"
-                                        columnKey="department_id"
-                                        options={departmentOptions}
-                                        selectedValues={departmentId}
-                                        onApply={(vals) => handleFilterUpdate({ department_id: vals })}
-                                        onReset={() => handleFilterUpdate({ department_id: [] })}
-                                        enableSort
-                                        sortKey="department_id"
-                                        currentSortBy={sortBy}
-                                        currentSortDir={sortDirection}
-                                        onSort={handleSort}
-                                    />
-                                </TableHead>
-
-                                <TableHead className="min-w-[150px]">
-                                    <ExcelColumnFilter
-                                        title="Position"
-                                        columnKey="position"
-                                        options={positionOptions}
-                                        selectedValues={position}
-                                        onApply={(vals) => handleFilterUpdate({ position: vals })}
-                                        onReset={() => handleFilterUpdate({ position: [] })}
-                                        enableSort
-                                        sortKey="position"
-                                        currentSortBy={sortBy}
-                                        currentSortDir={sortDirection}
-                                        onSort={handleSort}
-                                    />
-                                </TableHead>
-
-                                <TableHead className="min-w-[130px]">
-                                    <ExcelColumnFilter
-                                        title="Workplace"
-                                        columnKey="work_place"
-                                        options={workplaceOptions}
-                                        selectedValues={workPlace}
-                                        onApply={(vals) => handleFilterUpdate({ work_place: vals })}
-                                        onReset={() => handleFilterUpdate({ work_place: [] })}
-                                        enableSort
-                                        sortKey="work_place"
-                                        currentSortBy={sortBy}
-                                        currentSortDir={sortDirection}
-                                        onSort={handleSort}
-                                    />
-                                </TableHead>
-
-                                <TableHead className="w-28">
-                                    <ExcelColumnFilter
-                                        title="Hired (E.C)"
-                                        enableSort
-                                        sortKey="employment_date_ec"
-                                        currentSortBy={sortBy}
-                                        currentSortDir={sortDirection}
-                                        onSort={handleSort}
-                                    />
-                                </TableHead>
-
-                                <TableHead className="text-right w-28 font-medium">Total salary</TableHead>
-
-                                <TableHead className="w-28 text-xs font-semibold text-muted-foreground">
-                                    Status
-                                </TableHead>
-
-                                <TableHead className="text-right w-20 px-4"><span className="sr-only">Actions</span></TableHead>
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {employees.data.length === 0 ? (
-                                <TableRow>
-                                    <TableCell colSpan={10} className="text-center py-16">
-                                        <div className="flex flex-col items-center gap-3">
-                                            <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center text-muted-foreground">
-                                                <Search className="w-6 h-6" />
-                                            </div>
-                                            <h4 className="text-sm font-semibold text-foreground">No personnel records match filters</h4>
-                                            <p className="text-xs text-muted-foreground max-w-xs">
-                                                Try broadening your search keywords or resetting specific filters.
-                                            </p>
-                                            <Button
-                                                size="sm"
-                                                variant="outline"
-                                                onClick={resetAllFilters}
-                                                className="text-xs border-border text-foreground hover:bg-muted"
-                                            >
-                                                Reset all filters
-                                            </Button>
-                                        </div>
-                                    </TableCell>
-                                </TableRow>
-                            ) : (
-                                employees.data.map((emp, idx) => (
-                                    <TableRow 
-                                        key={emp.id} 
-                                        onClick={() => router.visit(route('employees.show', emp.id))}
-                                        className={`group cursor-pointer hover:bg-muted/40 transition-colors border-b border-border/60 ${
-                                            emp.status === 'Separated' ? 'opacity-60 bg-muted/10' : ''
-                                        } ${isSelected(emp.id) ? 'bg-primary/5' : ''}`}
-                                    >
-                                        {/* Checkbox */}
-                                        <TableCell className="text-center px-3 py-2.5" onClick={(e) => e.stopPropagation()}>
-                                            <Checkbox
-                                                checked={isSelected(emp.id)}
-                                                onCheckedChange={() => toggleSelect(emp.id)}
-                                                className="rounded border-border data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground"
-                                            />
-                                        </TableCell>
-
-                                        {/* File No with 1-Click Copy */}
-                                        <TableCell className="py-2.5">
-                                            <button
-                                                type="button"
-                                                onClick={(e) => copyFileNo(emp.file_no, e)}
-                                                title="Click to copy file number"
-                                                className="font-mono text-xs font-semibold text-primary hover:underline inline-flex items-center gap-1 group/btn"
-                                            >
-                                                <span>{emp.file_no}</span>
-                                                {copiedFileNo === emp.file_no ? (
-                                                    <Check className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
-                                                ) : (
-                                                    <Copy className="w-2.5 h-2.5 opacity-0 group-hover/btn:opacity-100 transition-opacity text-muted-foreground" />
-                                                )}
-                                            </button>
-                                        </TableCell>
-
-                                        {/* Staff Name with compact avatar */}
-                                        <TableCell className="py-2.5">
-                                            <div className="flex items-center gap-2">
-                                                <EmployeeAvatar name={emp.full_name} src={emp.profile_photo_url} size="sm" className="shrink-0" />
-                                                <div className="min-w-0">
-                                                    <div className="font-medium text-foreground text-xs truncate max-w-[160px] sm:max-w-[200px]">
-                                                        {emp.full_name}
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </TableCell>
-
-                                        {/* Department */}
-                                        <TableCell className="text-xs text-foreground/80 py-2.5 truncate max-w-[150px]">
-                                            {emp.department?.name || 'General Operations'}
-                                        </TableCell>
-
-                                        {/* Position */}
-                                        <TableCell className="text-xs text-foreground font-normal py-2.5 truncate max-w-[150px]">
-                                            {emp.position}
-                                        </TableCell>
-
-                                        {/* Workplace */}
-                                        <TableCell className="py-2.5">
-                                            <span className="inline-flex items-center gap-1.5 text-xs text-foreground/90">
-                                                <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                                                    emp.work_place.toLowerCase().includes('head') || emp.work_place.includes('H.O') 
-                                                        ? 'bg-purple-600 dark:bg-purple-400' 
-                                                        : 'bg-sky-600 dark:bg-sky-400'
-                                                }`} />
-                                                <span className="truncate max-w-[110px]">{emp.work_place}</span>
-                                            </span>
-                                        </TableCell>
-
-                                        {/* Employment Date E.C */}
-                                        <TableCell className="text-xs font-mono text-muted-foreground py-2.5">
-                                            {emp.employment_date_ec}
-                                        </TableCell>
-
-                                        {/* Total Salary (Right-aligned, tabular monospace) */}
-                                        <TableCell className="text-right font-mono text-xs font-semibold text-foreground py-2.5 tabular-nums">
-                                            {formatCurrency(emp.current_salary?.total_salary || emp.current_salary?.basic_salary)}
-                                        </TableCell>
-
-                                        {/* Status */}
-                                        <TableCell className="py-2.5">
-                                            {getStatusBadge(emp.status)}
-                                        </TableCell>
-
-                                        {/* Quick Actions */}
-                                        <TableCell className="text-right py-2.5 px-3" onClick={(e) => e.stopPropagation()}>
-                                            <div className="flex items-center justify-end">
-                                                <Link href={route('employees.show', emp.id)}>
-                                                    <Button 
-                                                        variant="ghost" 
-                                                        size="sm"
-                                                        {...(idx === 0 ? { 'data-tour': 'first-dossier-btn' } : {})}
-                                                        title="Open full employee profile"
-                                                        className="h-7 px-2 text-xs font-medium text-primary hover:text-primary hover:bg-primary/10 rounded-md inline-flex items-center gap-1 cursor-pointer"
-                                                    >
-                                                        <span>View Profile</span>
-                                                        <ArrowUpRight className="w-3.5 h-3.5" />
-                                                    </Button>
-                                                </Link>
-                                            </div>
-                                        </TableCell>
-                                    </TableRow>
-                                ))
-                            )}
-                        </TableBody>
-                    </Table>
-                </div>
+                    <BoardDataTable
+                        data={employees.data}
+                        columns={columns}
+                        ariaLabel="Staff directory"
+                        size="sm"
+                        getRowId={(emp) => String(emp.id)}
+                        onRowClick={(emp) => router.visit(route('employees.show', emp.id))}
+                        rowClassName={(row) =>
+                            [
+                                'group cursor-pointer transition-colors',
+                                row.original.status === 'Separated' ? 'opacity-60 bg-muted/10' : '',
+                                isSelected(row.original.id) ? 'bg-primary/5' : '',
+                            ]
+                                .filter(Boolean)
+                                .join(' ')
+                        }
+                        emptyMessage={
+                            <div className="flex flex-col items-center gap-3 py-10">
+                                <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center text-muted-foreground">
+                                    <Search className="w-6 h-6" />
+                                </div>
+                                <h4 className="text-sm font-semibold text-foreground">No personnel records match filters</h4>
+                                <p className="text-xs text-muted-foreground max-w-xs text-center">
+                                    Try broadening your search keywords or resetting specific filters.
+                                </p>
+                                <Button
+                                    size="small"
+                                    variant="secondary"
+                                    onClick={resetAllFilters}
+                                >
+                                    Reset all filters
+                                </Button>
+                            </div>
+                        }
+                    />
                 ) : (
                     /* Grid Card View */
                     <div className="grid grid-cols-1 gap-3.5 p-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -870,10 +931,9 @@ export default function Index({ employees, filters, stats, departments, workplac
                                     Try broadening your search keywords or resetting specific filters.
                                 </p>
                                 <Button
-                                    size="sm"
-                                    variant="outline"
+                                    size="small"
+                                    variant="secondary"
                                     onClick={resetAllFilters}
-                                    className="text-xs border-border text-foreground hover:bg-muted"
                                 >
                                     Reset all filters
                                 </Button>
@@ -894,7 +954,7 @@ export default function Index({ employees, filters, stats, departments, workplac
                                                     <span className="font-mono text-[11px] font-medium text-primary">{emp.file_no} &bull; {emp.gender}</span>
                                                 </div>
                                             </div>
-                                            {getStatusBadge(emp.status)}
+                                            <StatusChip status={emp.status} />
                                         </div>
 
                                         <div className="space-y-1 text-xs text-muted-foreground pt-1">
@@ -917,7 +977,7 @@ export default function Index({ employees, filters, stats, departments, workplac
                                         <span className="font-mono text-xs font-semibold text-foreground">
                                             {formatCurrency(emp.current_salary?.total_salary || emp.current_salary?.basic_salary)}
                                         </span>
-                                        <Link 
+                                        <Link
                                             href={route('employees.show', emp.id)}
                                             onClick={(e) => e.stopPropagation()}
                                             className="text-xs font-medium text-primary inline-flex items-center gap-1 hover:underline cursor-pointer"
@@ -980,23 +1040,19 @@ export default function Index({ employees, filters, stats, departments, workplac
                         </div>
                     </div>
                 )}
-            </Card>
+            </BoardCard>
 
             {/* Excel Sync & Ingestion Modal */}
-            <Dialog open={showImportModal} onOpenChange={setShowImportModal}>
-                <DialogContent className="max-w-2xl bg-card border-border text-card-foreground p-6 max-h-[90vh] overflow-y-auto">
-                    <DialogHeader>
-                        <DialogTitle className="text-base font-semibold text-foreground flex items-center gap-2">
-                            <FileSpreadsheet className="w-5 h-5 text-primary" />
-                            Excel Master List Sync &amp; Ingestion
-                        </DialogTitle>
-                        <DialogDescription className="text-xs text-muted-foreground">
-                            Ingest or update staff records directly from official master spreadsheet with automated column mapping.
-                        </DialogDescription>
-                    </DialogHeader>
+            <Modal isOpen={showImportModal} onOpenChange={setShowImportModal} size="xl" className="max-h-[90vh]">
+                <ModalHeader
+                    title="Excel Master List Sync & Ingestion"
+                    description="Ingest or update staff records directly from official master spreadsheet with automated column mapping."
+                    icon={FileSpreadsheet}
+                />
 
+                <ModalBody className="space-y-4">
                     {!previewData ? (
-                        <div className="space-y-4 pt-2">
+                        <div className="space-y-4">
                             <div className="border-2 border-dashed border-input bg-muted/20 rounded-xl p-6 text-center hover:border-primary transition-colors">
                                 <UploadCloud className="w-10 h-10 text-primary mx-auto mb-2" />
                                 <p className="text-xs font-semibold text-foreground mb-1">
@@ -1005,12 +1061,22 @@ export default function Index({ employees, filters, stats, departments, workplac
                                 <p className="text-[11px] text-muted-foreground mb-4">
                                     Accepts 2019/2025 E.C. Master List formats with column mapping.
                                 </p>
-                                <Input
+                                <input
+                                    ref={importFileInputRef}
                                     type="file"
                                     accept=".xlsx,.xls,.csv"
+                                    className="sr-only"
                                     onChange={(e) => setImportFile(e.target.files?.[0] || null)}
-                                    className="text-xs text-foreground/90 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-primary file:text-white hover:file:bg-primary/90 cursor-pointer h-auto py-1"
                                 />
+                                <Button
+                                    type="button"
+                                    variant="secondary"
+                                    size="small"
+                                    leadingIcon={UploadCloud}
+                                    onClick={() => importFileInputRef.current?.click()}
+                                >
+                                    {importFile ? 'Change Spreadsheet' : 'Choose Spreadsheet'}
+                                </Button>
                                 {importFile && (
                                     <p className="mt-3 text-xs font-semibold text-primary">
                                         Selected: {importFile.name} ({(importFile.size / 1024).toFixed(1)} KB)
@@ -1023,47 +1089,9 @@ export default function Index({ employees, filters, stats, departments, workplac
                                     {importError}
                                 </div>
                             )}
-
-                            <DialogFooter className="flex justify-between items-center pt-3 border-t border-border">
-                                <a
-                                    href={route('import.template')}
-                                    className="text-xs font-medium text-primary hover:underline flex items-center gap-1"
-                                >
-                                    <Download className="w-3.5 h-3.5" />
-                                    Download Sample Template
-                                </a>
-                                <div className="flex gap-2">
-                                    <Button
-                                        type="button"
-                                        variant="outline"
-                                        onClick={() => setShowImportModal(false)}
-                                        className="text-xs border-border"
-                                    >
-                                        Cancel
-                                    </Button>
-                                    <Button
-                                        type="button"
-                                        disabled={!importFile || isUploading}
-                                        onClick={handleUploadPreview}
-                                        className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs text-xs font-semibold gap-1.5"
-                                    >
-                                        {isUploading ? (
-                                            <>
-                                                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                                                Validating...
-                                            </>
-                                        ) : (
-                                            <>
-                                                <CheckCircle2 className="w-3.5 h-3.5" />
-                                                Upload &amp; Preview
-                                            </>
-                                        )}
-                                    </Button>
-                                </div>
-                            </DialogFooter>
                         </div>
                     ) : (
-                        <div className="space-y-4 pt-2">
+                        <div className="space-y-4">
                             {/* Summary Stats */}
                             <div className="grid grid-cols-4 gap-2 text-center">
                                 <div className="p-2.5 bg-muted/40 border border-border rounded-lg">
@@ -1087,53 +1115,84 @@ export default function Index({ employees, filters, stats, departments, workplac
                             </div>
 
                             {/* Preview Samples Table */}
-                            <div className="border border-border rounded-lg overflow-hidden max-h-56 overflow-x-auto overflow-y-auto">
-                                <table className="w-full min-w-[500px] text-left text-xs">
-                                    <thead className="bg-muted/50 text-muted-foreground border-b border-border">
-                                        <tr>
-                                            <th className="p-2 font-semibold">File no</th>
-                                            <th className="p-2 font-semibold">Full name</th>
-                                            <th className="p-2 font-semibold">Department</th>
-                                            <th className="p-2 font-semibold">Position</th>
-                                            <th className="p-2 font-semibold text-right">Salary</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody className="divide-y divide-border">
+                            <div className="border border-border rounded-lg overflow-hidden max-h-56 overflow-y-auto">
+                                <Table aria-label="Import preview samples" size="sm" selectionMode="none">
+                                    <TableHeader>
+                                        <TableColumn isRowHeader={false}>File no</TableColumn>
+                                        <TableColumn isRowHeader={false}>Full name</TableColumn>
+                                        <TableColumn isRowHeader={false}>Department</TableColumn>
+                                        <TableColumn isRowHeader={false}>Position</TableColumn>
+                                        <TableColumn isRowHeader={false} className="text-right">Salary</TableColumn>
+                                    </TableHeader>
+                                    <TableBody>
                                         {previewData.all_valid_payload.slice(0, 8).map((r: any, i: number) => (
-                                            <tr key={i} className="hover:bg-muted/30">
-                                                <td className="p-2 font-mono font-semibold text-primary">{r.file_no}</td>
-                                                <td className="p-2 font-medium text-foreground">{r.full_name}</td>
-                                                <td className="p-2 text-foreground/80">{r.department_name}</td>
-                                                <td className="p-2 text-muted-foreground">{r.position}</td>
-                                                <td className="p-2 font-mono font-semibold text-foreground text-right">{formatCurrency(r.basic_salary)}</td>
-                                            </tr>
+                                            <TableRow key={i} id={String(i)}>
+                                                <TableCell className="font-mono font-semibold text-primary">{r.file_no}</TableCell>
+                                                <TableCell className="font-medium text-foreground">{r.full_name}</TableCell>
+                                                <TableCell className="text-foreground/80">{r.department_name}</TableCell>
+                                                <TableCell className="text-muted-foreground">{r.position}</TableCell>
+                                                <TableCell className="font-mono font-semibold text-foreground text-right">{formatCurrency(r.basic_salary)}</TableCell>
+                                            </TableRow>
                                         ))}
-                                    </tbody>
-                                </table>
+                                    </TableBody>
+                                </Table>
                             </div>
-
-                            <DialogFooter className="flex justify-between items-center pt-3 border-t border-border">
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    onClick={() => setPreviewData(null)}
-                                    className="text-xs border-border"
-                                >
-                                    Re-upload File
-                                </Button>
-                                <Button
-                                    type="button"
-                                    onClick={handleExecuteImport}
-                                    className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs text-xs font-semibold gap-1.5"
-                                >
-                                    <CheckCircle2 className="w-3.5 h-3.5" />
-                                    Confirm &amp; Sync {previewData.all_valid_payload.length} Records
-                                </Button>
-                            </DialogFooter>
                         </div>
                     )}
-                </DialogContent>
-            </Dialog>
+                </ModalBody>
+
+                <ModalFooter className="border-t border-border pt-3 sm:justify-between">
+                    {!previewData ? (
+                        <>
+                            <a
+                                href={route('import.template')}
+                                className="text-xs font-medium text-primary hover:underline flex items-center gap-1"
+                            >
+                                <Download className="w-3.5 h-3.5" />
+                                Download Sample Template
+                            </a>
+                            <div className="flex gap-2">
+                                <Button
+                                    type="button"
+                                    variant="secondary"
+                                    size="small"
+                                    onClick={() => setShowImportModal(false)}
+                                >
+                                    Cancel
+                                </Button>
+                                <Button
+                                    type="button"
+                                    size="small"
+                                    disabled={!importFile || isUploading}
+                                    onClick={handleUploadPreview}
+                                    leadingIcon={isUploading ? Loader2 : CheckCircle2}
+                                >
+                                    {isUploading ? 'Validating...' : 'Upload & Preview'}
+                                </Button>
+                            </div>
+                        </>
+                    ) : (
+                        <>
+                            <Button
+                                type="button"
+                                variant="secondary"
+                                size="small"
+                                onClick={() => setPreviewData(null)}
+                            >
+                                Re-upload File
+                            </Button>
+                            <Button
+                                type="button"
+                                size="small"
+                                onClick={handleExecuteImport}
+                                leadingIcon={CheckCircle2}
+                            >
+                                Confirm &amp; Sync {previewData.all_valid_payload.length} Records
+                            </Button>
+                        </>
+                    )}
+                </ModalFooter>
+            </Modal>
 
             {/* Bottom Multi-Select Floating Command Bar */}
             {selectedIds.size > 0 && (
@@ -1154,13 +1213,15 @@ export default function Index({ employees, filters, stats, departments, workplac
                         <Download className="w-3.5 h-3.5" />
                         <span>Export Excel</span>
                     </a>
-                    <button
+                    <Button
                         type="button"
+                        variant="ghost"
+                        size="xs"
                         onClick={() => setSelectedIds(new Set())}
-                        className="text-xs text-zinc-400 hover:text-white ml-2 transition-colors cursor-pointer"
+                        className="text-zinc-300 hover:text-white hover:bg-white/10 ml-1"
                     >
                         Clear
-                    </button>
+                    </Button>
                 </div>
             )}
 

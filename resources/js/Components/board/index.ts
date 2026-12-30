@@ -14,6 +14,14 @@ export {
     type BoardDataTableProps,
 } from './BoardDataTable';
 export {
+    BoardSpecTable,
+    BoardLedgerTable,
+    type BoardSpecRow,
+    type BoardSpecTableProps,
+    type BoardLedgerRow,
+    type BoardLedgerTableProps,
+} from './BoardDetailTable';
+export {
     ChartContainer,
     ChartLegend,
     ChartLegendContent,

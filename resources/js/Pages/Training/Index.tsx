@@ -2,35 +2,27 @@ import { useState } from 'react';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { usePageTour } from '@/Components/TourProvider';
-import { Card, CardContent } from '@/Components/ui/card';
-import { Badge } from '@/Components/ui/badge';
-import { Button } from '@/Components/ui/button';
-import { Input } from '@/Components/ui/input';
-import {
-    Dialog,
-    DialogContent,
-    DialogHeader,
-    DialogTitle,
-    DialogDescription,
-    DialogFooter,
-} from '@/Components/ui/dialog';
+import { BoardCard, BoardCardContent } from '@/Components/board';
+import { Button, ButtonLink } from '@/Components/boardui/components/base/buttons/button';
+import { Input } from '@/Components/boardui/components/base/input/input';
+import { Modal, ModalBody, ModalFooter, ModalHeader } from '@/Components/boardui/components/base/modal/modal';
 import ViewToggle, { useViewMode } from '@/Components/ViewToggle';
 import EmptyStateVisual from '@/Components/EmptyStateVisual';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
-import { 
-    Table, 
-    TableBody, 
-    TableCell, 
-    TableHead, 
-    TableHeader, 
-    TableRow 
-} from '@/Components/ui/table';
+import { Select, SelectItem } from '@/Components/boardui/components/base/select/select';
+import {
+    Table,
+    TableBody,
+    TableCell,
+    TableColumn,
+    TableHeader,
+    TableRow,
+} from '@/Components/boardui/components/base/table/table';
 import ExcelColumnFilter from '@/Components/ExcelColumnFilter';
-import { 
-    Star, 
-    Search, 
-    Eye, 
-    Plus, 
+import {
+    Star,
+    Search,
+    Eye,
+    Plus,
 } from 'lucide-react';
 
 interface TrainingItem {
@@ -148,30 +140,42 @@ export default function Index({ records, filters, stats, employees, institutions
             <Head title="Training Registry - Elhadar Engineering HRMS" />
 
             {/* Filter and Action Bar */}
-            <Card data-tour="training-filters" className="border-border bg-card shadow-xs mb-6">
-                <CardContent className="p-4">
+            <BoardCard data-tour="training-filters" className="border-border bg-card shadow-xs mb-6">
+                <BoardCardContent className="p-4">
                     <div className="flex flex-col sm:flex-row gap-3 items-center justify-between">
                         <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto flex-1">
-                            <div className="relative w-full sm:w-80">
-                                <Search className="w-4 h-4 absolute left-3 top-3 text-muted-foreground" />
+                            <div className="w-full sm:w-80">
                                 <Input
                                     placeholder="Search course, institution, staff..."
                                     value={search}
-                                    onChange={(e) => setSearch(e.target.value)}
+                                    onChange={(value) => setSearch(value)}
                                     onKeyDown={(e) => {
                                         if (e.key === 'Enter') handleFilter({ search });
                                     }}
-                                    className="pl-9 bg-background border-input text-foreground text-xs h-10"
+                                    leadingIcon={Search}
+                                    className="text-xs"
                                 />
                             </div>
 
-                            <Select value={impactScore.length === 1 ? impactScore[0] : '__all__'} onValueChange={(v) => { const next = v === '__all__' ? [] : [v]; setImpactScore(next); handleFilter({ impact_score: next }); }}><SelectTrigger className="h-10 rounded-xl border-input bg-background text-foreground text-xs text-foreground/90"><SelectValue placeholder="All Impact Ratings" /></SelectTrigger><SelectContent><SelectItem value="__all__">All Impact Ratings</SelectItem><option value="">All Impact Ratings</option>
-                                <SelectItem value="5">Score 5: Exceptional Impact</SelectItem>
-                                <SelectItem value="4">Score 4: High Impact</SelectItem>
-                                <SelectItem value="3">Score 3: Moderate Impact</SelectItem>
-                                <SelectItem value="2">Score 2: Minimal Impact</SelectItem>
-                                <SelectItem value="1">Score 1: Low Impact</SelectItem>
-                            </SelectContent></Select>
+                            <Select
+                                className="w-full sm:w-auto"
+                                selectedKey={impactScore.length === 1 ? impactScore[0] : '__all__'}
+                                onSelectionChange={(key) => {
+                                    const v = key == null ? '__all__' : String(key);
+                                    const next = v === '__all__' ? [] : [v];
+                                    setImpactScore(next);
+                                    handleFilter({ impact_score: next });
+                                }}
+                                aria-label="Filter by impact rating"
+                                size="sm"
+                            >
+                                <SelectItem id="__all__">All Impact Ratings</SelectItem>
+                                <SelectItem id="5">Score 5: Exceptional Impact</SelectItem>
+                                <SelectItem id="4">Score 4: High Impact</SelectItem>
+                                <SelectItem id="3">Score 3: Moderate Impact</SelectItem>
+                                <SelectItem id="2">Score 2: Minimal Impact</SelectItem>
+                                <SelectItem id="1">Score 1: Low Impact</SelectItem>
+                            </Select>
                         </div>
 
                         <div className="flex items-center gap-2 shrink-0">
@@ -179,23 +183,23 @@ export default function Index({ records, filters, stats, employees, institutions
                             <Button
                                 data-tour="training-log-btn"
                                 onClick={() => setShowModal(true)}
-                                className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs text-xs font-bold uppercase rounded-xl h-10 px-4 gap-2 shrink-0"
+                                leadingIcon={Plus}
+                                className="text-xs font-bold uppercase shrink-0"
                             >
-                                <Plus className="w-4 h-4" />
                                 Log Training Record
                             </Button>
                         </div>
                     </div>
-                </CardContent>
-            </Card>
+                </BoardCardContent>
+            </BoardCard>
 
             {/* Training Table */}
-            <Card data-tour="training-ledger" className="border-border bg-card shadow-xs overflow-hidden shadow-sm">
+            <BoardCard data-tour="training-ledger" className="border-border bg-card shadow-xs overflow-hidden shadow-sm">
                 {viewMode === 'table' ? (
-                <Table>
+                <Table aria-label="Training records">
                     <TableHeader>
                         <TableRow>
-                            <TableHead className="w-24">
+                            <TableColumn className="w-24">
                                 <ExcelColumnFilter
                                     title="File no"
                                     enableSort
@@ -204,8 +208,8 @@ export default function Index({ records, filters, stats, employees, institutions
                                     currentSortDir={sortDirection}
                                     onSort={handleSort}
                                 />
-                            </TableHead>
-                            <TableHead>
+                            </TableColumn>
+                            <TableColumn>
                                 <ExcelColumnFilter
                                     title="Staff name"
                                     enableSort
@@ -214,8 +218,8 @@ export default function Index({ records, filters, stats, employees, institutions
                                     currentSortDir={sortDirection}
                                     onSort={handleSort}
                                 />
-                            </TableHead>
-                            <TableHead>
+                            </TableColumn>
+                            <TableColumn>
                                 <ExcelColumnFilter
                                     title="Course / certificate"
                                     enableSort
@@ -224,8 +228,8 @@ export default function Index({ records, filters, stats, employees, institutions
                                     currentSortDir={sortDirection}
                                     onSort={handleSort}
                                 />
-                            </TableHead>
-                            <TableHead>
+                            </TableColumn>
+                            <TableColumn>
                                 <ExcelColumnFilter
                                     title="Institution"
                                     columnKey="institution"
@@ -239,8 +243,8 @@ export default function Index({ records, filters, stats, employees, institutions
                                     currentSortDir={sortDirection}
                                     onSort={handleSort}
                                 />
-                            </TableHead>
-                            <TableHead className="text-center">
+                            </TableColumn>
+                            <TableColumn className="text-center">
                                 <ExcelColumnFilter
                                     title="Impact score"
                                     columnKey="impact_score"
@@ -261,8 +265,8 @@ export default function Index({ records, filters, stats, employees, institutions
                                     currentSortDir={sortDirection}
                                     onSort={handleSort}
                                 />
-                            </TableHead>
-                            <TableHead>
+                            </TableColumn>
+                            <TableColumn>
                                 <ExcelColumnFilter
                                     title="Date / period"
                                     enableSort
@@ -271,65 +275,62 @@ export default function Index({ records, filters, stats, employees, institutions
                                     currentSortDir={sortDirection}
                                     onSort={handleSort}
                                 />
-                            </TableHead>
-                            <TableHead className="text-right"><span className="sr-only">Actions</span></TableHead>
+                            </TableColumn>
+                            <TableColumn className="text-right"><span className="sr-only">Actions</span></TableColumn>
                         </TableRow>
                     </TableHeader>
-                    <TableBody>
-                        {records.data.length === 0 ? (
-                            <TableRow>
-                                <TableCell colSpan={7} className="py-12">
-                                    <EmptyStateVisual
-                                        src="/images/illustrations/empty-training.png"
-                                        alt="Engineering certificate, graduation cap, and clipboard"
-                                        title="No training certifications logged"
-                                        description="No training certifications logged yet matching your filters."
-                                    />
+                    <TableBody
+                        renderEmptyState={() => (
+                            <div className="py-12">
+                                <EmptyStateVisual
+                                    src="/images/illustrations/empty-training.png"
+                                    alt="Engineering certificate, graduation cap, and clipboard"
+                                    title="No training certifications logged"
+                                    description="No training certifications logged yet matching your filters."
+                                />
+                            </div>
+                        )}
+                    >
+                        {records.data.map((record) => (
+                            <TableRow key={record.id} className="hover:bg-muted/40/50">
+                                <TableCell className="font-bold text-primary text-xs">
+                                    {record.employee.file_no}
+                                </TableCell>
+                                <TableCell>
+                                    <div className="font-bold text-foreground text-sm">{record.employee.full_name}</div>
+                                    <div className="text-xs text-muted-foreground">{record.employee.department?.name || 'Operations'}</div>
+                                </TableCell>
+                                <TableCell>
+                                    <div className="font-semibold text-foreground text-xs">{record.training_name}</div>
+                                    {record.certificate_number && (
+                                        <div className="text-[11px] text-muted-foreground">Cert #: {record.certificate_number}</div>
+                                    )}
+                                </TableCell>
+                                <TableCell className="text-xs text-foreground/90">
+                                    {record.institution}
+                                </TableCell>
+                                <TableCell className="text-center">
+                                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-xl bg-primary/10 text-primary border border-primary/25 font-semibold text-xs">
+                                        <Star className="w-3 h-3 fill-primary" />
+                                        {record.performance_impact_score} / 5
+                                    </span>
+                                </TableCell>
+                                <TableCell className="text-xs text-muted-foreground">
+                                    {record.end_date || record.start_date || 'Certified'}
+                                </TableCell>
+                                <TableCell className="text-right">
+                                    <ButtonLink
+                                        href={route('employees.show', record.employee.id)}
+                                        variant="secondary"
+                                        size="small"
+                                        leadingIcon={Eye}
+                                        className="text-xs"
+                                    >
+                                        Profile
+                                    </ButtonLink>
                                 </TableCell>
                             </TableRow>
-                        ) : (
-                            records.data.map((record) => (
-                                <TableRow key={record.id} className="hover:bg-muted/40/50">
-                                    <TableCell className="font-bold text-primary text-xs">
-                                        {record.employee.file_no}
-                                    </TableCell>
-                                    <TableCell>
-                                        <div className="font-bold text-foreground text-sm">{record.employee.full_name}</div>
-                                        <div className="text-xs text-muted-foreground">{record.employee.department?.name || 'Operations'}</div>
-                                    </TableCell>
-                                    <TableCell>
-                                        <div className="font-semibold text-foreground text-xs">{record.training_name}</div>
-                                        {record.certificate_number && (
-                                            <div className="text-[11px] text-muted-foreground">Cert #: {record.certificate_number}</div>
-                                        )}
-                                    </TableCell>
-                                    <TableCell className="text-xs text-foreground/90">
-                                        {record.institution}
-                                    </TableCell>
-                                    <TableCell className="text-center">
-                                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-xl bg-primary/10 text-primary border border-primary/25 font-semibold text-xs">
-                                            <Star className="w-3 h-3 fill-primary" />
-                                            {record.performance_impact_score} / 5
-                                        </span>
-                                    </TableCell>
-                                    <TableCell className="text-xs text-muted-foreground">
-                                        {record.end_date || record.start_date || 'Certified'}
-                                    </TableCell>
-                                    <TableCell className="text-right">
-                                        <Link href={route('employees.show', record.employee.id)}>
-                                            <Button 
-                                                variant="outline" 
-                                                size="sm"
-                                                className="border-border bg-card hover:bg-muted text-primary font-semibold text-xs h-8 px-2.5 rounded-xl"
-                                            >
-                                                <Eye className="w-3.5 h-3.5 mr-1" />
-                                                Profile
-                                            </Button>
-                                        </Link>
-                                    </TableCell>
-                                </TableRow>
-                            ))
-                        )}
+                        ))}
                     </TableBody>
                 </Table>
                 ) : (
@@ -380,16 +381,15 @@ export default function Index({ records, filters, stats, employees, institutions
                                         </p>
                                     </div>
 
-                                    <Link href={route('employees.show', record.employee.id)} className="mt-3 block">
-                                        <Button
-                                            variant="outline"
-                                            size="sm"
-                                            className="w-full border-border bg-card hover:bg-muted text-primary font-semibold text-xs h-8 gap-1.5 rounded-xl"
-                                        >
-                                            <Eye className="w-3.5 h-3.5" />
-                                            View Profile
-                                        </Button>
-                                    </Link>
+                                    <ButtonLink
+                                        href={route('employees.show', record.employee.id)}
+                                        variant="secondary"
+                                        size="small"
+                                        leadingIcon={Eye}
+                                        className="mt-3 w-full text-xs"
+                                    >
+                                        View Profile
+                                    </ButtonLink>
                                 </div>
                             ))
                         )}
@@ -421,102 +421,99 @@ export default function Index({ records, filters, stats, employees, institutions
                         </div>
                     </div>
                 )}
-            </Card>
+            </BoardCard>
 
-            {/* Log Training Modal (Shadcn Dialog) */}
-            <Dialog open={showModal} onOpenChange={setShowModal}>
-                <DialogContent className="max-w-md bg-card border-border text-card-foreground p-6 max-h-[90vh] overflow-y-auto">
-                    <DialogHeader>
-                        <DialogTitle className="text-base font-bold text-foreground flex items-center gap-2">
+            {/* Log Training Modal */}
+            <Modal isOpen={showModal} onOpenChange={setShowModal} size="md" aria-label="Log Certified Training Record">
+                <ModalHeader
+                    title={
+                        <span className="flex items-center gap-2">
                             <Plus className="w-4 h-4 text-primary" />
                             Log Certified Training Record
-                        </DialogTitle>
-                        <DialogDescription className="text-xs text-muted-foreground">
-                            Register formal vocational, engineering, or safety accreditation for staff.
-                        </DialogDescription>
-                    </DialogHeader>
+                        </span>
+                    }
+                    description="Register formal vocational, engineering, or safety accreditation for staff."
+                />
 
+                <ModalBody>
                     <form onSubmit={handleSubmit} className="space-y-4 pt-2">
-                        <div>
-                            <label className="block text-xs font-bold text-foreground mb-1">
-                                Employee Candidate <span className="text-[#de2828]">*</span>
-                            </label>
-                            <Select value={String(data.employee_id)} onValueChange={(v) => setData('employee_id', v)}><SelectTrigger className="w-full h-10 rounded-xl border-input bg-background text-foreground text-xs text-foreground/90"><SelectValue placeholder="Select employee" /></SelectTrigger><SelectContent>{employees.map((emp) => (<SelectItem key={emp.id} value={String(emp.id)}>{emp.file_no} â€” {emp.full_name}</SelectItem>))}</SelectContent></Select>
-                        </div>
+                        <Select
+                            label="Employee Candidate"
+                            isRequired
+                            selectedKey={data.employee_id ? String(data.employee_id) : null}
+                            onSelectionChange={(key) => setData('employee_id', key == null ? '' : String(key))}
+                            placeholder="Select employee"
+                            className="w-full"
+                            size="sm"
+                        >
+                            {employees.map((emp) => (
+                                <SelectItem key={emp.id} id={String(emp.id)}>
+                                    {emp.file_no} â€” {emp.full_name}
+                                </SelectItem>
+                            ))}
+                        </Select>
 
-                        <div>
-                            <label className="block text-xs font-bold text-foreground mb-1">
-                                Training Course / Certificate Title <span className="text-[#de2828]">*</span>
-                            </label>
-                            <Input
-                                required
-                                value={data.training_name}
-                                onChange={(e) => setData('training_name', e.target.value)}
-                                placeholder="e.g. Structural Concrete Safety Certification"
-                                className="bg-background border-input text-foreground text-xs h-10"
-                            />
-                        </div>
+                        <Input
+                            label="Training Course / Certificate Title"
+                            isRequired
+                            value={data.training_name}
+                            onChange={(value) => setData('training_name', value)}
+                            placeholder="e.g. Structural Concrete Safety Certification"
+                            className="text-xs"
+                        />
 
-                        <div>
-                            <label className="block text-xs font-bold text-foreground mb-1">
-                                Training Institution / Provider <span className="text-[#de2828]">*</span>
-                            </label>
-                            <Input
-                                required
-                                value={data.institution}
-                                onChange={(e) => setData('institution', e.target.value)}
-                                placeholder="e.g. Ethiopian Institute of Architecture, Building & Construction"
-                                className="bg-background border-input text-foreground text-xs h-10"
-                            />
-                        </div>
+                        <Input
+                            label="Training Institution / Provider"
+                            isRequired
+                            value={data.institution}
+                            onChange={(value) => setData('institution', value)}
+                            placeholder="e.g. Ethiopian Institute of Architecture, Building & Construction"
+                            className="text-xs"
+                        />
 
                         <div className="grid grid-cols-2 gap-3">
-                            <div>
-                                <label className="block text-xs font-bold text-foreground mb-1">
-                                    Certificate Number
-                                </label>
-                                <Input
-                                    value={data.certificate_number}
-                                    onChange={(e) => setData('certificate_number', e.target.value)}
-                                    placeholder="CERT-2025-081"
-                                    className="bg-background border-input text-foreground text-xs h-10"
-                                />
-                            </div>
-                            <div>
-                                <label className="block text-xs font-bold text-foreground mb-1">
-                                    Performance Impact (1-5)
-                                </label>
-                                <Select value={String(data.performance_impact_score)} onValueChange={(v) => setData('performance_impact_score', v)}><SelectTrigger className="w-full h-10 rounded-xl border-input bg-background text-foreground text-xs text-foreground/90"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="5">5 - Transformational</SelectItem>
-                                    <SelectItem value="4">4 - High Productivity Gain</SelectItem>
-                                    <SelectItem value="3">3 - Moderate Standard</SelectItem>
-                                    <SelectItem value="2">2 - Basic Compliance</SelectItem>
-                                    <SelectItem value="1">1 - Minimal Impact</SelectItem>
-                                </SelectContent></Select>
-                            </div>
+                            <Input
+                                label="Certificate Number"
+                                value={data.certificate_number}
+                                onChange={(value) => setData('certificate_number', value)}
+                                placeholder="CERT-2025-081"
+                                className="text-xs"
+                            />
+                            <Select
+                                label="Performance Impact (1-5)"
+                                selectedKey={String(data.performance_impact_score)}
+                                onSelectionChange={(key) => setData('performance_impact_score', key == null ? '' : String(key))}
+                                className="w-full"
+                                size="sm"
+                            >
+                                <SelectItem id="5">5 - Transformational</SelectItem>
+                                <SelectItem id="4">4 - High Productivity Gain</SelectItem>
+                                <SelectItem id="3">3 - Moderate Standard</SelectItem>
+                                <SelectItem id="2">2 - Basic Compliance</SelectItem>
+                                <SelectItem id="1">1 - Minimal Impact</SelectItem>
+                            </Select>
                         </div>
 
-                        <DialogFooter className="flex justify-end gap-2 pt-2 border-t border-border/60">
+                        <ModalFooter className="px-0 sm:px-0 border-t border-border/60 pt-2">
                             <Button
                                 type="button"
-                                variant="outline"
+                                variant="secondary"
                                 onClick={() => setShowModal(false)}
-                                className="text-xs border-border rounded-xl"
+                                className="text-xs"
                             >
                                 Cancel
                             </Button>
                             <Button
                                 type="submit"
                                 disabled={processing}
-                                className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs text-xs font-bold uppercase rounded-xl"
+                                className="text-xs font-bold uppercase"
                             >
                                 {processing ? 'Registering...' : 'Register Certificate'}
                             </Button>
-                        </DialogFooter>
+                        </ModalFooter>
                     </form>
-                </DialogContent>
-            </Dialog>
+                </ModalBody>
+            </Modal>
         </AuthenticatedLayout>
     );
 }
-
-

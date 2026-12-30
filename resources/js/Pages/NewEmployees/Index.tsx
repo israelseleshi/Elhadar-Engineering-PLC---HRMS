@@ -1,23 +1,22 @@
 import { useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { Card, CardContent } from '@/Components/ui/card';
-import { Badge } from '@/Components/ui/badge';
-import { Button } from '@/Components/ui/button';
-import { Input } from '@/Components/ui/input';
+import { BoardCard, BoardCardContent, StatusChip } from '@/Components/board';
+import { Button } from '@/Components/boardui/components/base/buttons/button';
+import { Input } from '@/Components/boardui/components/base/input/input';
 import EmployeeAvatar from '@/Components/EmployeeAvatar';
 import ViewToggle, { useViewMode } from '@/Components/ViewToggle';
 import ExcelColumnFilter from '@/Components/ExcelColumnFilter';
 import { formatDate } from '@/lib/utils';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
+import { Select, SelectItem } from '@/Components/boardui/components/base/select/select';
 import {
     Table,
     TableBody,
     TableCell,
-    TableHead,
+    TableColumn,
     TableHeader,
     TableRow
-} from '@/Components/ui/table';
+} from '@/Components/boardui/components/base/table/table';
 import {
     Users,
     MapPin,
@@ -155,15 +154,23 @@ export default function Index({ newHires, filters, stats, departments, workplace
     const getStatusBadge = (empStatus: string) => {
         switch (empStatus) {
             case 'Permanent':
-                return <Badge className="gap-1 font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25 hover:bg-emerald-500/20"><CheckCircle2 className="w-3 h-3" /> Permanent</Badge>;
+                return (
+                    <StatusChip
+                        status="Permanent"
+                        color="lime"
+                        variant="subtle"
+                        showDot={false}
+                        label={<span className="inline-flex items-center gap-1"><CheckCircle2 className="w-3 h-3" /> Permanent</span>}
+                    />
+                );
             case 'Contract':
-                return <Badge variant="secondary">Contract</Badge>;
+                return <StatusChip status="Contract" color="gray" variant="subtle" showDot={false} />;
             case 'Probation':
-                return <Badge className="font-medium bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/25 hover:bg-amber-500/20">Under Probation</Badge>;
+                return <StatusChip status="Probation" color="yellow" variant="subtle" showDot={false} label="Under Probation" />;
             case 'Separated':
-                return <Badge variant="destructive">Separated</Badge>;
+                return <StatusChip status="Separated" color="rose" variant="subtle" showDot={false} />;
             default:
-                return <Badge variant="outline">{empStatus}</Badge>;
+                return <StatusChip status={empStatus} color="neutral" variant="subtle" showDot={false} />;
         }
     };
 
@@ -186,18 +193,22 @@ export default function Index({ newHires, filters, stats, departments, workplace
                         <Button
                             type="button"
                             onClick={clearFilters}
-                            variant="outline"
-                            size="sm"
-                            className="border-border bg-card text-foreground hover:bg-muted font-medium text-xs gap-1.5 rounded-md"
+                            variant="secondary"
+                            size="small"
+                            leadingIcon={X}
+                            className="gap-1.5 rounded-md text-xs font-medium"
                         >
-                            <X className="w-3.5 h-3.5 text-muted-foreground" />
-                            <span>Clear Filters</span>
+                            Clear Filters
                         </Button>
                     )}
                     <Link href={route('employees.index')}>
-                        <Button size="sm" variant="outline" className="border-border bg-card text-foreground hover:bg-muted font-medium text-xs gap-1.5 rounded-md">
-                            <Users className="w-3.5 h-3.5 text-primary" />
-                            <span>Full Staff Directory</span>
+                        <Button
+                            size="small"
+                            variant="secondary"
+                            leadingIcon={Users}
+                            className="gap-1.5 rounded-md text-xs font-medium"
+                        >
+                            Full Staff Directory
                         </Button>
                     </Link>
                 </div>
@@ -242,60 +253,104 @@ export default function Index({ newHires, filters, stats, departments, workplace
             </div>
 
             {/* Filter and Search Bar */}
-            <Card className="border-border bg-card shadow-xs mb-6">
-                <CardContent className="p-4">
+            <BoardCard className="border-border bg-card shadow-xs mb-6">
+                <BoardCardContent className="p-4">
                     <div className="grid grid-cols-1 md:grid-cols-4 gap-3 items-center">
-                        <div className="relative md:col-span-1">
-                            <Search className="w-4 h-4 absolute left-3 top-3 text-muted-foreground" />
-                            <Input
-                                placeholder="Search name, file no, phone, position..."
-                                value={search}
-                                onChange={(e) => setSearch(e.target.value)}
-                                onKeyDown={(e) => {
-                                    if (e.key === 'Enter') handleFilter({ search });
-                                }}
-                                className="pl-9 bg-background border-input text-foreground text-xs h-10"
-                            />
-                        </div>
+                        <Input
+                            placeholder="Search name, file no, phone, position..."
+                            value={search}
+                            onChange={(value) => setSearch(value)}
+                            onKeyDown={(e) => {
+                                if (e.key === 'Enter') handleFilter({ search });
+                            }}
+                            leadingIcon={Search}
+                            className="md:col-span-1"
+                            fieldClassName="h-10 bg-background border-input text-foreground"
+                        />
 
-                        <div>
-                            <Select value={departmentId.length === 1 ? departmentId[0] : '__all__'} onValueChange={(v) => { const next = v === '__all__' ? [] : [v]; setDepartmentId(next); handleFilter({ department_id: next }); }}><SelectTrigger className="w-full h-10 rounded-xl border-input bg-background text-foreground text-xs text-foreground/90"><SelectValue placeholder={`All Departments (${departments.length})`} /></SelectTrigger><SelectContent><SelectItem value="__all__">All Departments ({departments.length})</SelectItem>{departments.map((d) => (<SelectItem key={d.id} value={String(d.id)}>{d.name}</SelectItem>))}</SelectContent></Select>
-                        </div>
+                        <Select
+                            aria-label="Filter by department"
+                            selectedKey={departmentId.length === 1 ? departmentId[0] : '__all__'}
+                            onSelectionChange={(key) => {
+                                const v = key == null ? '__all__' : String(key);
+                                const next = v === '__all__' ? [] : [v];
+                                setDepartmentId(next);
+                                handleFilter({ department_id: next });
+                            }}
+                            placeholder={`All Departments (${departments.length})`}
+                            className="w-full"
+                            size="sm"
+                            triggerClassName="h-10 rounded-xl bg-background"
+                        >
+                            <SelectItem id="__all__">All Departments ({departments.length})</SelectItem>
+                            {departments.map((d) => (
+                                <SelectItem key={d.id} id={String(d.id)}>{d.name}</SelectItem>
+                            ))}
+                        </Select>
 
-                        <div>
-                            <Select value={workPlace.length === 1 ? workPlace[0] : '__all__'} onValueChange={(v) => { const next = v === '__all__' ? [] : [v]; setWorkPlace(next); handleFilter({ work_place: next }); }}><SelectTrigger className="w-full h-10 rounded-xl border-input bg-background text-foreground text-xs text-foreground/90"><SelectValue placeholder="All Workplaces" /></SelectTrigger><SelectContent><SelectItem value="__all__">All Workplaces ({workplaces.length > 0 ? workplaces.length : 'All'})</SelectItem><SelectItem value="H.O">Head Office (H.O)</SelectItem><SelectItem value="Project">All Project Sites</SelectItem>{workplaces.filter(w => w !== 'H.O' && w !== 'Head Office').map((w) => (<SelectItem key={w} value={w}>{w}</SelectItem>))}</SelectContent></Select>
-                        </div>
+                        <Select
+                            aria-label="Filter by workplace"
+                            selectedKey={workPlace.length === 1 ? workPlace[0] : '__all__'}
+                            onSelectionChange={(key) => {
+                                const v = key == null ? '__all__' : String(key);
+                                const next = v === '__all__' ? [] : [v];
+                                setWorkPlace(next);
+                                handleFilter({ work_place: next });
+                            }}
+                            placeholder="All Workplaces"
+                            className="w-full"
+                            size="sm"
+                            triggerClassName="h-10 rounded-xl bg-background"
+                        >
+                            <SelectItem id="__all__">All Workplaces ({workplaces.length > 0 ? workplaces.length : 'All'})</SelectItem>
+                            <SelectItem id="H.O">Head Office (H.O)</SelectItem>
+                            <SelectItem id="Project">All Project Sites</SelectItem>
+                            {workplaces.filter((w) => w !== 'H.O' && w !== 'Head Office').map((w) => (
+                                <SelectItem key={w} id={w}>{w}</SelectItem>
+                            ))}
+                        </Select>
 
                         <div className="flex flex-wrap gap-2">
-                            <Select value={status.length === 1 ? status[0] : '__all__'} onValueChange={(v) => { const next = v === '__all__' ? [] : [v]; setStatus(next); handleFilter({ status: next }); }}>
-                                <SelectTrigger className="w-full h-10 rounded-xl border-input bg-background text-foreground text-xs text-foreground/90"><SelectValue placeholder="All Statuses" /></SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="__all__">All Statuses</SelectItem>
-                                    <SelectItem value="Permanent">Permanent</SelectItem>
-                                    <SelectItem value="Contract">Contract</SelectItem>
-                                    <SelectItem value="Probation">Probation</SelectItem>
-                                </SelectContent>
+                            <Select
+                                aria-label="Filter by status"
+                                selectedKey={status.length === 1 ? status[0] : '__all__'}
+                                onSelectionChange={(key) => {
+                                    const v = key == null ? '__all__' : String(key);
+                                    const next = v === '__all__' ? [] : [v];
+                                    setStatus(next);
+                                    handleFilter({ status: next });
+                                }}
+                                placeholder="All Statuses"
+                                className="w-full"
+                                size="sm"
+                                triggerClassName="h-10 rounded-xl bg-background"
+                            >
+                                <SelectItem id="__all__">All Statuses</SelectItem>
+                                <SelectItem id="Permanent">Permanent</SelectItem>
+                                <SelectItem id="Contract">Contract</SelectItem>
+                                <SelectItem id="Probation">Probation</SelectItem>
                             </Select>
 
                             <Button
                                 onClick={() => handleFilter({ search })}
-                                className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs h-10 px-4 text-xs font-bold uppercase rounded-xl"
+                                variant="primary"
+                                size="small"
+                                className="h-10 px-4 text-xs font-bold uppercase rounded-xl"
                             >
                                 Filter
                             </Button>
                         </div>
                     </div>
-                </CardContent>
-            </Card>
+                </BoardCardContent>
+            </BoardCard>
 
             {/* New Hires Table */}
-            <Card className="border-border bg-card shadow-xs overflow-hidden shadow-sm">
+            <BoardCard className="border-border bg-card shadow-xs overflow-hidden shadow-sm">
                 {viewMode === 'table' ? (
-                <Table>
+                <Table aria-label="New employees">
                     <TableHeader>
-                        <TableRow>
-                            <TableHead className="w-14 text-center">Photo</TableHead>
-                            <TableHead className="w-24">
+                            <TableColumn isRowHeader={false} className="w-14 text-center">Photo</TableColumn>
+                            <TableColumn isRowHeader={false} className="w-24">
                                 <ExcelColumnFilter
                                     title="File no"
                                     enableSort
@@ -304,8 +359,8 @@ export default function Index({ newHires, filters, stats, departments, workplace
                                     currentSortDir={sortDirection}
                                     onSort={handleSort}
                                 />
-                            </TableHead>
-                            <TableHead>
+                            </TableColumn>
+                            <TableColumn isRowHeader>
                                 <ExcelColumnFilter
                                     title="Staff name"
                                     enableSort
@@ -314,8 +369,8 @@ export default function Index({ newHires, filters, stats, departments, workplace
                                     currentSortDir={sortDirection}
                                     onSort={handleSort}
                                 />
-                            </TableHead>
-                            <TableHead>
+                            </TableColumn>
+                            <TableColumn>
                                 <ExcelColumnFilter
                                     title="Department"
                                     columnKey="department_id"
@@ -329,8 +384,8 @@ export default function Index({ newHires, filters, stats, departments, workplace
                                     currentSortDir={sortDirection}
                                     onSort={handleSort}
                                 />
-                            </TableHead>
-                            <TableHead>
+                            </TableColumn>
+                            <TableColumn>
                                 <ExcelColumnFilter
                                     title="Position"
                                     columnKey="position"
@@ -344,8 +399,8 @@ export default function Index({ newHires, filters, stats, departments, workplace
                                     currentSortDir={sortDirection}
                                     onSort={handleSort}
                                 />
-                            </TableHead>
-                            <TableHead>
+                            </TableColumn>
+                            <TableColumn>
                                 <ExcelColumnFilter
                                     title="Work place"
                                     columnKey="work_place"
@@ -365,8 +420,8 @@ export default function Index({ newHires, filters, stats, departments, workplace
                                     currentSortDir={sortDirection}
                                     onSort={handleSort}
                                 />
-                            </TableHead>
-                            <TableHead>
+                            </TableColumn>
+                            <TableColumn>
                                 <ExcelColumnFilter
                                     title="Joined (G.C)"
                                     enableSort
@@ -375,8 +430,8 @@ export default function Index({ newHires, filters, stats, departments, workplace
                                     currentSortDir={sortDirection}
                                     onSort={handleSort}
                                 />
-                            </TableHead>
-                            <TableHead>
+                            </TableColumn>
+                            <TableColumn>
                                 <ExcelColumnFilter
                                     title="Joined (E.C)"
                                     enableSort
@@ -385,10 +440,10 @@ export default function Index({ newHires, filters, stats, departments, workplace
                                     currentSortDir={sortDirection}
                                     onSort={handleSort}
                                 />
-                            </TableHead>
-                            <TableHead className="text-center">Tenure</TableHead>
-                            <TableHead className="text-right">Total salary</TableHead>
-                            <TableHead>
+                            </TableColumn>
+                            <TableColumn className="text-center">Tenure</TableColumn>
+                            <TableColumn className="text-right">Total salary</TableColumn>
+                            <TableColumn>
                                 <ExcelColumnFilter
                                     title="Status"
                                     columnKey="status"
@@ -406,78 +461,75 @@ export default function Index({ newHires, filters, stats, departments, workplace
                                     currentSortDir={sortDirection}
                                     onSort={handleSort}
                                 />
-                            </TableHead>
-                            <TableHead className="text-right"><span className="sr-only">Actions</span></TableHead>
-                        </TableRow>
+                            </TableColumn>
+                            <TableColumn isRowHeader={false} className="text-right"><span className="sr-only">Actions</span></TableColumn>
                     </TableHeader>
-                    <TableBody>
-                        {newHires.data.length === 0 ? (
-                            <TableRow>
-                                <TableCell colSpan={12} className="text-center py-12 text-muted-foreground">
-                                    No new employees found on or after {formatDate(cutoff)} matching your filter criteria.
+                    <TableBody
+                        renderEmptyState={() => (
+                            <div className="py-12 text-center text-muted-foreground">
+                                No new employees found on or after {formatDate(cutoff)} matching your filter criteria.
+                            </div>
+                        )}
+                    >
+                        {newHires.data.map((emp) => (
+                            <TableRow key={emp.id} id={String(emp.id)} className="hover:bg-muted/40/50">
+                                <TableCell className="w-14 text-center py-2.5">
+                                    <EmployeeAvatar name={emp.full_name} src={emp.profile_photo_url} size="sm" className="mx-auto" />
+                                </TableCell>
+                                <TableCell className="font-bold text-primary text-xs">
+                                    {emp.file_no}
+                                </TableCell>
+                                <TableCell>
+                                    <div>
+                                        <div className="font-bold text-foreground text-sm">{emp.full_name}</div>
+                                        <div className="text-xs text-muted-foreground">{emp.gender}</div>
+                                    </div>
+                                </TableCell>
+                                <TableCell className="text-xs text-foreground/90">
+                                    {emp.department?.name || 'General Operations'}
+                                </TableCell>
+                                <TableCell className="text-xs font-medium text-foreground">
+                                    {emp.position}
+                                </TableCell>
+                                <TableCell>
+                                    <span className={`inline-flex items-center gap-1 text-xs font-semibold ${
+                                        emp.work_place === 'Project' ? 'text-primary' : 'text-foreground/90'
+                                    }`}>
+                                        <MapPin className="w-3 h-3" />
+                                        {emp.work_place}
+                                    </span>
+                                </TableCell>
+                                <TableCell className="text-xs font-semibold text-foreground">
+                                    {formatDate(emp.employment_date)}
+                                </TableCell>
+                                <TableCell className="text-xs text-muted-foreground">
+                                    {emp.employment_date_ec}
+                                </TableCell>
+                                <TableCell className="text-center">
+                                    <span className="inline-flex items-center px-2 py-0.5 rounded-xl bg-muted/40 text-primary border border-border font-bold text-[11px] whitespace-nowrap">
+                                        {formatTenure(emp.days_since_joining)}
+                                    </span>
+                                </TableCell>
+                                <TableCell className="text-right font-bold text-foreground text-sm">
+                                    {formatCurrency(emp.current_salary?.total_salary || emp.current_salary?.basic_salary)}
+                                </TableCell>
+                                <TableCell>
+                                    {getStatusBadge(emp.status)}
+                                </TableCell>
+                                <TableCell className="text-right">
+                                    <Link href={route('employees.show', emp.id)}>
+                                        <Button
+                                            variant="secondary"
+                                            size="small"
+                                            leadingIcon={Eye}
+                                            className="gap-1.5 rounded-xl text-xs font-semibold"
+                                        >
+                                            View Profile
+                                        </Button>
+                                    </Link>
                                 </TableCell>
                             </TableRow>
-                        ) : (
-                            newHires.data.map((emp) => (
-                                <TableRow key={emp.id} className="hover:bg-muted/40/50">
-                                    <TableCell className="w-14 text-center py-2.5">
-                                        <EmployeeAvatar name={emp.full_name} src={emp.profile_photo_url} size="sm" className="mx-auto" />
-                                    </TableCell>
-                                    <TableCell className="font-bold text-primary text-xs">
-                                        {emp.file_no}
-                                    </TableCell>
-                                    <TableCell>
-                                        <div>
-                                            <div className="font-bold text-foreground text-sm">{emp.full_name}</div>
-                                            <div className="text-xs text-muted-foreground">{emp.gender}</div>
-                                        </div>
-                                    </TableCell>
-                                    <TableCell className="text-xs text-foreground/90">
-                                        {emp.department?.name || 'General Operations'}
-                                    </TableCell>
-                                    <TableCell className="text-xs font-medium text-foreground">
-                                        {emp.position}
-                                    </TableCell>
-                                    <TableCell>
-                                        <span className={`inline-flex items-center gap-1 text-xs font-semibold ${
-                                            emp.work_place === 'Project' ? 'text-primary' : 'text-foreground/90'
-                                        }`}>
-                                            <MapPin className="w-3 h-3" />
-                                            {emp.work_place}
-                                        </span>
-                                    </TableCell>
-                                    <TableCell className="text-xs font-semibold text-foreground">
-                                        {formatDate(emp.employment_date)}
-                                    </TableCell>
-                                    <TableCell className="text-xs text-muted-foreground">
-                                        {emp.employment_date_ec}
-                                    </TableCell>
-                                    <TableCell className="text-center">
-                                        <span className="inline-flex items-center px-2 py-0.5 rounded-xl bg-muted/40 text-primary border border-border font-bold text-[11px] whitespace-nowrap">
-                                            {formatTenure(emp.days_since_joining)}
-                                        </span>
-                                    </TableCell>
-                                    <TableCell className="text-right font-bold text-foreground text-sm">
-                                        {formatCurrency(emp.current_salary?.total_salary || emp.current_salary?.basic_salary)}
-                                    </TableCell>
-                                    <TableCell>
-                                        {getStatusBadge(emp.status)}
-                                    </TableCell>
-                                    <TableCell className="text-right">
-                                        <Link href={route('employees.show', emp.id)}>
-                                            <Button
-                                                variant="outline"
-                                                size="sm"
-                                                className="border-border bg-card hover:bg-muted text-primary font-semibold text-xs h-8 gap-1.5 rounded-xl"
-                                            >
-                                                <Eye className="w-3.5 h-3.5" />
-                                                <span>View Profile</span>
-                                            </Button>
-                                        </Link>
-                                    </TableCell>
-                                </TableRow>
-                            ))
-                        )}
+                        ))}
                     </TableBody>
                 </Table>
                 ) : (
@@ -530,11 +582,11 @@ export default function Index({ newHires, filters, stats, departments, workplace
 
                                     <Link href={route('employees.show', emp.id)} className="mt-3 block">
                                         <Button
-                                            variant="outline"
-                                            size="sm"
-                                            className="w-full border-border bg-card hover:bg-muted text-primary font-semibold text-xs h-8 gap-1.5 rounded-xl"
+                                            variant="secondary"
+                                            size="small"
+                                            leadingIcon={Eye}
+                                            className="w-full gap-1.5 rounded-xl text-xs font-semibold"
                                         >
-                                            <Eye className="w-3.5 h-3.5" />
                                             View Profile
                                         </Button>
                                     </Link>
@@ -569,7 +621,7 @@ export default function Index({ newHires, filters, stats, departments, workplace
                         </div>
                     </div>
                 )}
-            </Card>
+            </BoardCard>
 
             {/* Cutoff Notice */}
             <div className="mt-4 flex items-start gap-2 text-[11px] text-muted-foreground">

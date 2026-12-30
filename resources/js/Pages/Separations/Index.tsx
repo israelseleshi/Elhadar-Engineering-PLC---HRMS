@@ -1,40 +1,30 @@
 ﻿import { useState, useEffect } from 'react';
-import { Head, Link, router, useForm } from '@inertiajs/react';
+import { Head, router, useForm } from '@inertiajs/react';
+import { parseDate } from '@internationalized/date';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { usePageTour } from '@/Components/TourProvider';
-import { Card, CardContent } from '@/Components/ui/card';
-import { cn } from '@/lib/utils';
-import { Badge } from '@/Components/ui/badge';
-import { Button } from '@/Components/ui/button';
-import { Textarea } from '@/Components/ui/textarea';
-import {
-    Dialog,
-    DialogContent,
-    DialogHeader,
-    DialogTitle,
-    DialogDescription,
-    DialogFooter,
-} from '@/Components/ui/dialog';
+import { BoardCard, BoardCardContent } from '@/Components/board';
+import { Chip, type ChipColor } from '@/Components/boardui/components/base/badges/chip';
+import { Button } from '@/Components/boardui/components/base/buttons/button';
+import { DatePicker } from '@/Components/boardui/components/base/date-picker/date-picker';
+import { Textarea } from '@/Components/boardui/components/base/textarea/textarea';
 import {
     AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-} from '@/Components/ui/alert-dialog';
+    Modal,
+    ModalBody,
+    ModalFooter,
+    ModalHeader,
+} from '@/Components/boardui/components/base/modal/modal';
 import ViewToggle, { useViewMode } from '@/Components/ViewToggle';
 import ExcelColumnFilter from '@/Components/ExcelColumnFilter';
-import { 
-    Table, 
-    TableBody, 
-    TableCell, 
-    TableHead, 
-    TableHeader, 
-    TableRow 
-} from '@/Components/ui/table';
+import {
+    Table,
+    TableBody,
+    TableCell,
+    TableColumn,
+    TableHeader,
+    TableRow,
+} from '@/Components/boardui/components/base/table/table';
 import {
     Search,
     Eye,
@@ -51,14 +41,15 @@ import ReinstateEmployeeDialog, {
 } from '@/Components/ReinstateEmployeeDialog';
 
 import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuTrigger,
-} from '@/Components/ui/dropdown-menu';
-import { Checkbox } from '@/Components/ui/checkbox';
-import { Input } from '@/Components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
+    Dropdown,
+    DropdownItem,
+    DropdownPopover,
+    DropdownTrigger,
+} from '@/Components/boardui/components/base/dropdown/dropdown';
+import { Checkbox } from '@/Components/boardui/components/base/checkbox/checkbox';
+import { Input } from '@/Components/boardui/components/base/input/input';
+import { Label } from '@/Components/boardui/components/base/input/label';
+import { Select, SelectItem } from '@/Components/boardui/components/base/select/select';
 interface SeparationItem {
     id: number;
     separation_type: string;
@@ -282,24 +273,24 @@ export default function Index({
         return typeStr.replace(/_/g, ' ');
     };
 
-    const getSeparationBadgeClass = (typeStr: string) => {
+    const getSeparationChipColor = (typeStr: string): ChipColor => {
         switch (typeStr) {
             case 'Resignation':
-                return 'border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-300';
+                return 'cyan';
             case 'Termination_Without_Cause':
-                return 'border-destructive/25 bg-destructive/10 text-destructive';
+                return 'rose';
             case 'Termination_With_Cause':
-                return 'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300';
+                return 'yellow';
             case 'Layoff':
-                return 'border-violet-500/30 bg-violet-500/10 text-violet-700 dark:text-violet-300';
+                return 'purple';
             case 'Retirement':
-                return 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300';
+                return 'lime';
             case 'Probation_Failed':
-                return 'border-fuchsia-500/30 bg-fuchsia-500/10 text-fuchsia-700 dark:text-fuchsia-300';
+                return 'orange';
             case 'Contract_Expired':
-                return 'border-slate-500/30 bg-slate-500/10 text-slate-700 dark:text-slate-300';
+                return 'gray';
             default:
-                return 'border-border bg-muted/80 text-foreground';
+                return 'neutral';
         }
     };
 
@@ -311,32 +302,43 @@ export default function Index({
             <Head title="Separations & Severance - Elhadar Engineering HRMS" />
 
             {/* Filter and Action Bar */}
-            <Card data-tour="separations-filters" className="border-border bg-card shadow-xs mb-6">
-                <CardContent className="p-4">
+            <BoardCard data-tour="separations-filters" className="border-border bg-card shadow-xs mb-6">
+                <BoardCardContent className="p-4">
                     <div className="flex flex-col sm:flex-row gap-3 items-center justify-between">
                         <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto flex-1">
-                            <div className="relative w-full sm:w-80">
-                                <Search className="w-4 h-4 absolute left-3 top-3 text-muted-foreground" />
-                                <Input
-                                    placeholder="Search by name, file no..."
-                                    value={search}
-                                    onChange={(e) => setSearch(e.target.value)}
-                                    onKeyDown={(e) => {
-                                        if (e.key === 'Enter') handleFilter({ search });
-                                    }}
-                                    className="pl-9 bg-background border-input text-foreground text-xs h-11"
-                                />
-                            </div>
+                            <Input
+                                placeholder="Search by name, file no..."
+                                value={search}
+                                onChange={(value) => setSearch(value)}
+                                onKeyDown={(e) => {
+                                    if (e.key === 'Enter') handleFilter({ search });
+                                }}
+                                leadingIcon={Search}
+                                className="w-full sm:w-80"
+                                fieldClassName="h-11"
+                            />
 
-                            <Select value={separationType.length === 1 ? separationType[0] : '__all__'} onValueChange={(v) => { const next = v === '__all__' ? [] : [v]; setSeparationType(next); handleFilter({ separation_type: next }); }}><SelectTrigger className="h-11 rounded-xl border-input bg-background text-foreground text-xs text-foreground/90"><SelectValue placeholder="All Separation Types" /></SelectTrigger><SelectContent><SelectItem value="__all__">All Separation Types</SelectItem>
-                                <SelectItem value="Resignation">Resignation</SelectItem>
-                                <SelectItem value="Termination_Without_Cause">Termination Without Cause</SelectItem>
-                                <SelectItem value="Termination_With_Cause">Termination With Cause</SelectItem>
-                                <SelectItem value="Layoff">Workforce Layoff</SelectItem>
-                                <SelectItem value="Retirement">Statutory Retirement</SelectItem>
-                                <SelectItem value="Probation_Failed">Probation Failed</SelectItem>
-                                <SelectItem value="Contract_Expired">Contract Expired</SelectItem>
-                            </SelectContent></Select>
+                            <Select
+                                aria-label="Separation type filter"
+                                selectedKey={separationType.length === 1 ? separationType[0] : '__all__'}
+                                onSelectionChange={(key) => {
+                                    const v = key == null ? '__all__' : String(key);
+                                    const next = v === '__all__' ? [] : [v];
+                                    setSeparationType(next);
+                                    handleFilter({ separation_type: next });
+                                }}
+                                className="w-full sm:w-auto"
+                                triggerClassName="h-11 min-w-[200px] rounded-xl text-xs"
+                            >
+                                <SelectItem id="__all__">All Separation Types</SelectItem>
+                                <SelectItem id="Resignation">Resignation</SelectItem>
+                                <SelectItem id="Termination_Without_Cause">Termination Without Cause</SelectItem>
+                                <SelectItem id="Termination_With_Cause">Termination With Cause</SelectItem>
+                                <SelectItem id="Layoff">Workforce Layoff</SelectItem>
+                                <SelectItem id="Retirement">Statutory Retirement</SelectItem>
+                                <SelectItem id="Probation_Failed">Probation Failed</SelectItem>
+                                <SelectItem id="Contract_Expired">Contract Expired</SelectItem>
+                            </Select>
                         </div>
 
                         <div className="flex items-center gap-2 shrink-0">
@@ -344,221 +346,216 @@ export default function Index({
                             <Button
                                 data-tour="separations-calculator-btn"
                                 onClick={() => setShowModal(true)}
+                                leadingIcon={Calculator}
                                 className="shrink-0"
                             >
-                                <Calculator className="w-4 h-4" />
                                 Record Exit &amp; Estimate Severance
                             </Button>
                         </div>
                     </div>
-                </CardContent>
-            </Card>
+                </BoardCardContent>
+            </BoardCard>
 
             {/* Separations Table */}
-            <Card data-tour="separations-ledger" className="overflow-hidden border-border bg-card shadow-xs">
+            <BoardCard data-tour="separations-ledger" className="overflow-hidden border-border bg-card shadow-xs">
                 {viewMode === 'table' ? (
-                <Table className="[&_td]:px-3 [&_th]:px-3">
+                <Table aria-label="Separations and severance ledger" selectionMode="none" className="[&_td]:px-3 [&_th]:px-3">
                     <TableHeader>
-                        <TableRow className="bg-muted/40 hover:bg-muted/40">
-                            <TableHead className="whitespace-nowrap">
-                                <ExcelColumnFilter
-                                    title="File no"
-                                    enableSort
-                                    sortKey="file_no"
-                                    currentSortBy={sortBy}
-                                    currentSortDir={sortDirection}
-                                    onSort={handleSort}
-                                />
-                            </TableHead>
-                            <TableHead className="min-w-[170px]">
-                                <ExcelColumnFilter
-                                    title="Staff name"
-                                    enableSort
-                                    sortKey="full_name"
-                                    currentSortBy={sortBy}
-                                    currentSortDir={sortDirection}
-                                    onSort={handleSort}
-                                />
-                            </TableHead>
-                            <TableHead className="min-w-[120px]">
-                                <ExcelColumnFilter
-                                    title="Department"
-                                    columnKey="department_id"
-                                    options={departments.map((d) => ({ label: d.name, value: String(d.id) }))}
-                                    selectedValues={departmentId}
-                                    onApply={(vals) => { setDepartmentId(vals); handleFilter({ department_id: vals }); }}
-                                    onReset={() => { setDepartmentId([]); handleFilter({ department_id: [] }); }}
-                                    enableSort
-                                    sortKey="department_id"
-                                    currentSortBy={sortBy}
-                                    currentSortDir={sortDirection}
-                                    onSort={handleSort}
-                                />
-                            </TableHead>
-                            <TableHead className="min-w-[120px] whitespace-nowrap">
-                                <ExcelColumnFilter
-                                    title="Separation type"
-                                    columnKey="separation_type"
-                                    options={separationTypes.map((type) => ({ label: formatType(type), value: type }))}
-                                    selectedValues={separationType}
-                                    onApply={(vals) => { setSeparationType(vals); handleFilter({ separation_type: vals }); }}
-                                    onReset={() => { setSeparationType([]); handleFilter({ separation_type: [] }); }}
-                                    enableSort
-                                    sortKey="separation_type"
-                                    currentSortBy={sortBy}
-                                    currentSortDir={sortDirection}
-                                    onSort={handleSort}
-                                />
-                            </TableHead>
-                            <TableHead className="whitespace-nowrap">
-                                <ExcelColumnFilter
-                                    title="Effective date"
-                                    enableSort
-                                    sortKey="effective_date"
-                                    currentSortBy={sortBy}
-                                    currentSortDir={sortDirection}
-                                    onSort={handleSort}
-                                />
-                            </TableHead>
-                            <TableHead className="text-center whitespace-nowrap">Service</TableHead>
-                            <TableHead className="text-right whitespace-nowrap">Severance pay</TableHead>
-                            <TableHead className="text-right whitespace-nowrap">Leave payout</TableHead>
-                            <TableHead className="text-right whitespace-nowrap">Total settlement</TableHead>
-                            <TableHead>
-                                <ExcelColumnFilter
-                                    title="Status"
-                                    columnKey="payment_status"
-                                    options={[
-                                        { label: 'Disbursed', value: 'paid' },
-                                        { label: 'Unpaid', value: 'unpaid' },
-                                    ]}
-                                    selectedValues={paymentStatus}
-                                    onApply={(vals) => { setPaymentStatus(vals); handleFilter({ payment_status: vals }); }}
-                                    onReset={() => { setPaymentStatus([]); handleFilter({ payment_status: [] }); }}
-                                    enableSort
-                                    sortKey="payment_status"
-                                    currentSortBy={sortBy}
-                                    currentSortDir={sortDirection}
-                                    onSort={handleSort}
-                                />
-                            </TableHead>
-                            <TableHead className="w-24 text-right"><span className="sr-only">Actions</span></TableHead>
-                        </TableRow>
+                        <TableColumn isRowHeader={false} className="whitespace-nowrap">
+                            <ExcelColumnFilter
+                                title="File no"
+                                enableSort
+                                sortKey="file_no"
+                                currentSortBy={sortBy}
+                                currentSortDir={sortDirection}
+                                onSort={handleSort}
+                            />
+                        </TableColumn>
+                        <TableColumn isRowHeader={false} className="min-w-[170px]">
+                            <ExcelColumnFilter
+                                title="Staff name"
+                                enableSort
+                                sortKey="full_name"
+                                currentSortBy={sortBy}
+                                currentSortDir={sortDirection}
+                                onSort={handleSort}
+                            />
+                        </TableColumn>
+                        <TableColumn isRowHeader={false} className="min-w-[120px]">
+                            <ExcelColumnFilter
+                                title="Department"
+                                columnKey="department_id"
+                                options={departments.map((d) => ({ label: d.name, value: String(d.id) }))}
+                                selectedValues={departmentId}
+                                onApply={(vals) => { setDepartmentId(vals); handleFilter({ department_id: vals }); }}
+                                onReset={() => { setDepartmentId([]); handleFilter({ department_id: [] }); }}
+                                enableSort
+                                sortKey="department_id"
+                                currentSortBy={sortBy}
+                                currentSortDir={sortDirection}
+                                onSort={handleSort}
+                            />
+                        </TableColumn>
+                        <TableColumn isRowHeader={false} className="min-w-[120px] whitespace-nowrap">
+                            <ExcelColumnFilter
+                                title="Separation type"
+                                columnKey="separation_type"
+                                options={separationTypes.map((type) => ({ label: formatType(type), value: type }))}
+                                selectedValues={separationType}
+                                onApply={(vals) => { setSeparationType(vals); handleFilter({ separation_type: vals }); }}
+                                onReset={() => { setSeparationType([]); handleFilter({ separation_type: [] }); }}
+                                enableSort
+                                sortKey="separation_type"
+                                currentSortBy={sortBy}
+                                currentSortDir={sortDirection}
+                                onSort={handleSort}
+                            />
+                        </TableColumn>
+                        <TableColumn isRowHeader={false} className="whitespace-nowrap">
+                            <ExcelColumnFilter
+                                title="Effective date"
+                                enableSort
+                                sortKey="effective_date"
+                                currentSortBy={sortBy}
+                                currentSortDir={sortDirection}
+                                onSort={handleSort}
+                            />
+                        </TableColumn>
+                        <TableColumn isRowHeader={false} className="text-center whitespace-nowrap">Service</TableColumn>
+                        <TableColumn isRowHeader={false} className="text-right whitespace-nowrap">Severance pay</TableColumn>
+                        <TableColumn isRowHeader={false} className="text-right whitespace-nowrap">Leave payout</TableColumn>
+                        <TableColumn isRowHeader={false} className="text-right whitespace-nowrap">Total settlement</TableColumn>
+                        <TableColumn isRowHeader={false}>
+                            <ExcelColumnFilter
+                                title="Status"
+                                columnKey="payment_status"
+                                options={[
+                                    { label: 'Disbursed', value: 'paid' },
+                                    { label: 'Unpaid', value: 'unpaid' },
+                                ]}
+                                selectedValues={paymentStatus}
+                                onApply={(vals) => { setPaymentStatus(vals); handleFilter({ payment_status: vals }); }}
+                                onReset={() => { setPaymentStatus([]); handleFilter({ payment_status: [] }); }}
+                                enableSort
+                                sortKey="payment_status"
+                                currentSortBy={sortBy}
+                                currentSortDir={sortDirection}
+                                onSort={handleSort}
+                            />
+                        </TableColumn>
+                        <TableColumn isRowHeader={false} className="w-24 text-right"><span className="sr-only">Actions</span></TableColumn>
                     </TableHeader>
-                    <TableBody>
-                        {separations.data.length === 0 ? (
-                            <TableRow>
-                                <TableCell colSpan={11} className="py-16 text-center">
-                                    <div className="flex flex-col items-center gap-2">
-                                        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-muted text-muted-foreground">
-                                            <Search className="h-5 w-5" />
-                                        </div>
-                                        <p className="text-sm font-medium text-foreground">No separation records found</p>
-                                        <p className="text-xs text-muted-foreground">Try a different name, file number or separation type.</p>
+                    <TableBody
+                        renderEmptyState={() => (
+                            <div className="py-16 text-center">
+                                <div className="flex flex-col items-center gap-2">
+                                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-muted text-muted-foreground">
+                                        <Search className="h-5 w-5" />
+                                    </div>
+                                    <p className="text-sm font-medium text-foreground">No separation records found</p>
+                                    <p className="text-xs text-muted-foreground">Try a different name, file number or separation type.</p>
+                                </div>
+                            </div>
+                        )}
+                    >
+                        {separations.data.map((item) => {
+                            const leavePay = Number(item.leave_payout_amount || 0);
+                            const totalSettlement = Number(item.severance_amount || 0) + leavePay;
+
+                            return (
+                            <TableRow key={item.id} id={String(item.id)} className="align-middle">
+                                <TableCell className="whitespace-nowrap font-mono text-xs font-medium text-primary">
+                                    {item.employee.file_no}
+                                </TableCell>
+                                <TableCell>
+                                    <div className="text-sm font-medium text-foreground">{item.employee.full_name}</div>
+                                    <div className="max-w-[220px] truncate text-xs text-muted-foreground">{item.reason || 'No exit notes'}</div>
+                                </TableCell>
+                                <TableCell className="text-xs text-foreground/90">
+                                    {item.employee.department?.name || 'Operations'}
+                                </TableCell>
+                                <TableCell>
+                                    <Chip
+                                        variant="caption"
+                                        color={getSeparationChipColor(item.separation_type)}
+                                        className="whitespace-nowrap"
+                                    >
+                                        {formatType(item.separation_type)}
+                                    </Chip>
+                                </TableCell>
+                                <TableCell className="whitespace-nowrap text-xs tabular-nums text-foreground/90">
+                                    {item.effective_date}
+                                </TableCell>
+                                <TableCell className="whitespace-nowrap text-center text-xs tabular-nums text-foreground/90">
+                                    {item.completed_years_service} yrs
+                                </TableCell>
+                                <TableCell className="whitespace-nowrap text-right text-xs tabular-nums text-foreground">
+                                    {formatAmount(item.severance_amount)}
+                                </TableCell>
+                                <TableCell className="whitespace-nowrap text-right text-xs tabular-nums text-foreground">
+                                    {formatAmount(leavePay)}
+                                    {leavePay > 0 && item.unused_leave_days !== undefined && (
+                                        <span className="block text-[11px] text-muted-foreground">
+                                            {item.unused_leave_days} days
+                                        </span>
+                                    )}
+                                </TableCell>
+                                <TableCell className="whitespace-nowrap text-right text-sm font-semibold tabular-nums text-foreground">
+                                    {formatAmount(totalSettlement)}
+                                </TableCell>
+                                <TableCell>
+                                    <div className="flex flex-wrap items-center gap-1.5">
+                                        <Chip variant="caption" color={item.severance_paid ? 'lime' : 'neutral'}>
+                                            {item.severance_paid ? 'Disbursed' : 'Unpaid'}
+                                        </Chip>
+                                        {item.reinstated_at && (
+                                            <Chip variant="caption" color="cyan">
+                                                {item.reinstatement_type === 'Rescinded' ? 'Rescinded' : 'Rehired'}
+                                            </Chip>
+                                        )}
+                                    </div>
+                                </TableCell>
+                                <TableCell className="text-right">
+                                    <div className="flex items-center justify-end gap-1.5">
+                                        {!item.severance_paid && totalSettlement > 0 && (
+                                            <Button
+                                                data-tour={item.id === firstDisbursableId ? 'separations-disburse-btn' : undefined}
+                                                onClick={() => handleMarkPaid(item.id)}
+                                                size="xs"
+                                                className="px-3 text-xs"
+                                            >
+                                                Disburse
+                                            </Button>
+                                        )}
+                                        <Dropdown>
+                                            <DropdownTrigger
+                                                className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-text-secondary transition-colors hover:bg-background-secondary-hover hover:text-text-primary"
+                                                aria-label={`Actions for ${item.employee.full_name}`}
+                                            >
+                                                <MoreHorizontal className="h-4 w-4" aria-hidden />
+                                            </DropdownTrigger>
+                                            <DropdownPopover
+                                                aria-label={`Actions for ${item.employee.full_name}`}
+                                                placement="bottom end"
+                                                className="w-48"
+                                            >
+                                                {item.employee.status === 'Separated' && !item.reinstated_at && (
+                                                    <DropdownItem onSelect={() => openReinstate(item)}>
+                                                        <UserCheck className="h-4 w-4 text-text-secondary" aria-hidden />
+                                                        <span>Reinstate</span>
+                                                    </DropdownItem>
+                                                )}
+                                                <DropdownItem onSelect={() => router.visit(route('employees.show', item.employee.id))}>
+                                                    <Eye className="h-4 w-4 text-text-secondary" aria-hidden />
+                                                    <span>View profile</span>
+                                                </DropdownItem>
+                                            </DropdownPopover>
+                                        </Dropdown>
                                     </div>
                                 </TableCell>
                             </TableRow>
-                        ) : (
-                            separations.data.map((item) => {
-                                const leavePay = Number(item.leave_payout_amount || 0);
-                                const totalSettlement = Number(item.severance_amount || 0) + leavePay;
-
-                                return (
-                                <TableRow key={item.id} className="align-middle">
-                                    <TableCell className="whitespace-nowrap font-mono text-xs font-medium text-primary">
-                                        {item.employee.file_no}
-                                    </TableCell>
-                                    <TableCell>
-                                        <div className="text-sm font-medium text-foreground">{item.employee.full_name}</div>
-                                        <div className="max-w-[220px] truncate text-xs text-muted-foreground">{item.reason || 'No exit notes'}</div>
-                                    </TableCell>
-                                    <TableCell className="text-xs text-foreground/90">
-                                        {item.employee.department?.name || 'Operations'}
-                                    </TableCell>
-                                    <TableCell>
-                                        <Badge
-                                            variant="outline"
-                                            className={cn('whitespace-nowrap', getSeparationBadgeClass(item.separation_type))}
-                                        >
-                                            {formatType(item.separation_type)}
-                                        </Badge>
-                                    </TableCell>
-                                    <TableCell className="whitespace-nowrap text-xs tabular-nums text-foreground/90">
-                                        {item.effective_date}
-                                    </TableCell>
-                                    <TableCell className="whitespace-nowrap text-center text-xs tabular-nums text-foreground/90">
-                                        {item.completed_years_service} yrs
-                                    </TableCell>
-                                    <TableCell className="whitespace-nowrap text-right text-xs tabular-nums text-foreground">
-                                        {formatAmount(item.severance_amount)}
-                                    </TableCell>
-                                    <TableCell className="whitespace-nowrap text-right text-xs tabular-nums text-foreground">
-                                        {formatAmount(leavePay)}
-                                        {leavePay > 0 && item.unused_leave_days !== undefined && (
-                                            <span className="block text-[11px] text-muted-foreground">
-                                                {item.unused_leave_days} days
-                                            </span>
-                                        )}
-                                    </TableCell>
-                                    <TableCell className="whitespace-nowrap text-right text-sm font-semibold tabular-nums text-foreground">
-                                        {formatAmount(totalSettlement)}
-                                    </TableCell>
-                                    <TableCell>
-                                        <div className="flex flex-wrap items-center gap-1.5">
-                                            <Badge variant={item.severance_paid ? 'lime' : 'outline'}>
-                                                {item.severance_paid ? 'Disbursed' : 'Unpaid'}
-                                            </Badge>
-                                            {item.reinstated_at && (
-                                                <Badge variant="mint">
-                                                    {item.reinstatement_type === 'Rescinded' ? 'Rescinded' : 'Rehired'}
-                                                </Badge>
-                                            )}
-                                        </div>
-                                    </TableCell>
-                                    <TableCell className="text-right">
-                                        <div className="flex items-center justify-end gap-1.5">
-                                            {!item.severance_paid && totalSettlement > 0 && (
-                                                <Button
-                                                    data-tour={item.id === firstDisbursableId ? 'separations-disburse-btn' : undefined}
-                                                    onClick={() => handleMarkPaid(item.id)}
-                                                    size="sm"
-                                                    className="h-8 px-3 text-xs"
-                                                >
-                                                    Disburse
-                                                </Button>
-                                            )}
-                                            <DropdownMenu>
-                                                <DropdownMenuTrigger asChild>
-                                                    <Button
-                                                        variant="ghost"
-                                                        size="icon"
-                                                        className="h-8 w-8 rounded-lg"
-                                                        aria-label={`Actions for ${item.employee.full_name}`}
-                                                    >
-                                                        <MoreHorizontal className="h-4 w-4" />
-                                                    </Button>
-                                                </DropdownMenuTrigger>
-                                                <DropdownMenuContent align="end" className="w-48">
-                                                    {item.employee.status === 'Separated' && !item.reinstated_at && (
-                                                        <DropdownMenuItem onClick={() => openReinstate(item)}>
-                                                            <UserCheck className="mr-2 h-4 w-4" />
-                                                            Reinstate
-                                                        </DropdownMenuItem>
-                                                    )}
-                                                    <DropdownMenuItem asChild>
-                                                        <Link href={route('employees.show', item.employee.id)}>
-                                                            <Eye className="mr-2 h-4 w-4" />
-                                                            View profile
-                                                        </Link>
-                                                    </DropdownMenuItem>
-                                                </DropdownMenuContent>
-                                            </DropdownMenu>
-                                        </div>
-                                    </TableCell>
-                                </TableRow>
-                                );
-                            })
-                        )}
+                            );
+                        })}
                     </TableBody>
                 </Table>
                 ) : (
@@ -575,7 +572,7 @@ export default function Index({
                                 return (
                                 <div
                                     key={item.id}
-                                    className="rounded-xl border border-border/60 bg-muted/40 p-4 transition-colors hover:border-border hover:bg-white"
+                                    className="rounded-xl border border-border/60 bg-muted/40 p-4 transition-colors hover:border-border hover:bg-background-primary-default"
                                 >
                                     <div className="flex items-start justify-between gap-2">
                                         <div className="min-w-0">
@@ -584,12 +581,13 @@ export default function Index({
                                                 {item.employee.file_no} · {item.employee.department?.name || 'Operations'}
                                             </p>
                                         </div>
-                                        <Badge
-                                            variant="outline"
-                                            className={cn('shrink-0', getSeparationBadgeClass(item.separation_type))}
+                                        <Chip
+                                            variant="caption"
+                                            color={getSeparationChipColor(item.separation_type)}
+                                            className="shrink-0"
                                         >
                                             {formatType(item.separation_type)}
-                                        </Badge>
+                                        </Chip>
                                     </div>
 
                                     <div className="mt-3 grid grid-cols-3 gap-2 border-t border-border/60 pt-3 text-center">
@@ -620,18 +618,15 @@ export default function Index({
                                     )}
 
                                     <div className="mt-3 flex items-center justify-between gap-2 border-t border-border/60 pt-3 flex-wrap">
-                                        <Badge variant={item.severance_paid ? 'secondary' : 'outline'}>
+                                        <Chip variant="caption" color={item.severance_paid ? 'lime' : 'neutral'}>
                                             {item.severance_paid ? 'Disbursed' : 'Unpaid / Accrued'}
-                                        </Badge>
+                                        </Chip>
                                         {item.reinstated_at && (
-                                            <Badge
-                                                variant="outline"
-                                                className="text-[10px] border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
-                                            >
+                                            <Chip variant="caption" color="lime">
                                                 {item.reinstatement_type === 'Rescinded'
                                                     ? 'Rescinded'
                                                     : `Rehired${item.reinstatement_effective_date ? ` · ${item.reinstatement_effective_date}` : ''}`}
-                                            </Badge>
+                                            </Chip>
                                         )}
                                     </div>
 
@@ -640,58 +635,32 @@ export default function Index({
                                             <Button
                                                 data-tour={item.id === firstDisbursableId ? 'separations-disburse-btn' : undefined}
                                                 onClick={() => handleMarkPaid(item.id)}
-                                                size="sm"
-                                                className="flex-1 h-9 text-xs"
+                                                size="small"
+                                                className="flex-1 text-xs"
                                             >
                                                 Disburse
                                             </Button>
                                         )}
                                         {item.employee.status === 'Separated' && !item.reinstated_at && (
                                             <Button
-                                                onClick={() =>
-                                                    setReinstateTarget({
-                                                        employee: {
-                                                            id: item.employee.id,
-                                                            file_no: item.employee.file_no,
-                                                            full_name: item.employee.full_name,
-                                                            status: item.employee.status,
-                                                            department_id: item.employee.department_id,
-                                                            department_name: item.employee.department?.name,
-                                                            position: item.employee.position,
-                                                            work_place: item.employee.work_place,
-                                                            employment_type: item.employee.employment_type,
-                                                            contract_type: item.employee.contract_type,
-                                                            current_basic_salary: item.employee.current_salary?.basic_salary ?? item.basic_salary_at_separation,
-                                                        },
-                                                        separation: {
-                                                            id: item.id,
-                                                            separation_type: item.separation_type,
-                                                            effective_date: item.effective_date,
-                                                            reason: item.reason,
-                                                            severance_amount: item.severance_amount,
-                                                            leave_payout_amount: item.leave_payout_amount,
-                                                            severance_paid: item.severance_paid,
-                                                        },
-                                                    })
-                                                }
-                                                size="sm"
-                                                variant="outline"
-                                                className="flex-1 h-9 text-xs"
+                                                onClick={() => openReinstate(item)}
+                                                size="small"
+                                                variant="secondary"
+                                                leadingIcon={UserCheck}
+                                                className="flex-1 text-xs"
                                             >
-                                                <UserCheck className="w-3.5 h-3.5 mr-1" />
                                                 Reinstate
                                             </Button>
                                         )}
-                                        <Link href={route('employees.show', item.employee.id)} className="flex-1">
-                                            <Button 
-                                                variant="outline" 
-                                                size="sm"
-                                                className="w-full h-9 text-xs"
-                                            >
-                                                <Eye className="w-3.5 h-3.5 mr-1" />
-                                                Profile
-                                            </Button>
-                                        </Link>
+                                        <Button
+                                            variant="secondary"
+                                            size="small"
+                                            leadingIcon={Eye}
+                                            onClick={() => router.visit(route('employees.show', item.employee.id))}
+                                            className="flex-1 text-xs"
+                                        >
+                                            Profile
+                                        </Button>
                                     </div>
                                 </div>
                                 );
@@ -710,96 +679,113 @@ export default function Index({
                             <span className="font-medium text-foreground">{separations.total}</span> records
                         </div>
                         <div className="flex flex-wrap items-center gap-1">
-                            {separations.links.map((link, idx) =>
-                                link.url ? (
-                                    <Button
-                                        key={idx}
-                                        asChild
-                                        size="sm"
-                                        variant={link.active ? 'default' : 'outline'}
-                                        className="h-8 min-w-8 px-2.5 text-xs"
-                                    >
-                                        <Link href={link.url} preserveScroll preserveState>
-                                            <span dangerouslySetInnerHTML={{ __html: link.label }} />
-                                        </Link>
-                                    </Button>
-                                ) : (
-                                    <Button
-                                        key={idx}
-                                        size="sm"
-                                        variant="outline"
-                                        disabled
-                                        className="h-8 min-w-8 px-2.5 text-xs text-muted-foreground"
-                                        dangerouslySetInnerHTML={{ __html: link.label }}
-                                    />
-                                )
-                            )}
+                            {separations.links.map((link, idx) => (
+                                <Button
+                                    key={idx}
+                                    size="xs"
+                                    variant={link.active ? 'primary' : 'secondary'}
+                                    disabled={!link.url}
+                                    onClick={() =>
+                                        link.url &&
+                                        router.visit(link.url, { preserveScroll: true, preserveState: true })
+                                    }
+                                    className="min-w-8 px-2.5 text-xs"
+                                >
+                                    <span dangerouslySetInnerHTML={{ __html: link.label }} />
+                                </Button>
+                            ))}
                         </div>
                     </div>
                 )}
-            </Card>
+            </BoardCard>
 
-            {/* Separation & Live Severance Calculator Modal (Shadcn Dialog) */}
-            <Dialog open={showModal} onOpenChange={setShowModal}>
-                <DialogContent className="max-w-xl bg-card border-border text-card-foreground p-6 max-h-[90vh] overflow-y-auto rounded-2xl">
-                    <DialogHeader>
-                        <DialogTitle className="text-base font-bold text-foreground flex items-center gap-2">
-                            <Calculator className="w-4 h-4 text-primary" />
-                            Record Employee Separation
-                        </DialogTitle>
-                        <DialogDescription className="text-xs text-muted-foreground">
-                            Calculates statutory severance per Ethiopian Labour Proclamation 1156/2019.
-                        </DialogDescription>
-                    </DialogHeader>
-
-                    <form onSubmit={handleSubmit} className="space-y-4 pt-2">
+            {/* Separation & Live Severance Calculator Modal */}
+            <Modal
+                isOpen={showModal}
+                onOpenChange={setShowModal}
+                size="lg"
+                className="max-h-[90vh]"
+            >
+                <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col gap-4">
+                    <ModalHeader
+                        title="Record Employee Separation"
+                        description="Calculates statutory severance per Ethiopian Labour Proclamation 1156/2019."
+                        icon={Calculator}
+                    />
+                    <ModalBody className="space-y-4">
                         <div>
-                            <label className="block text-xs font-bold text-foreground mb-1">
-                                Exiting Employee <span className="text-[#ff3b30]">*</span>
-                            </label>
-                            <Select value={String(data.employee_id)} onValueChange={(v) => setData('employee_id', v)}><SelectTrigger className="w-full h-11 rounded-xl border-input bg-background text-foreground text-xs text-foreground/90"><SelectValue placeholder="Select employee" /></SelectTrigger><SelectContent>{activeEmployees.map((emp) => (<SelectItem key={emp.id} value={String(emp.id)}>{emp.file_no} â€” {emp.full_name}</SelectItem>))}</SelectContent></Select>
+                            <Select
+                                label="Exiting Employee"
+                                isRequired
+                                placeholder="Select employee"
+                                selectedKey={data.employee_id ? String(data.employee_id) : null}
+                                onSelectionChange={(key) => setData('employee_id', key ? String(key) : '')}
+                                triggerClassName="h-11 rounded-xl text-xs"
+                            >
+                                {activeEmployees.map((emp) => (
+                                    <SelectItem
+                                        key={emp.id}
+                                        id={String(emp.id)}
+                                        textValue={`${emp.file_no} — ${emp.full_name}`}
+                                    >
+                                        {emp.file_no} — {emp.full_name}
+                                    </SelectItem>
+                                ))}
+                            </Select>
+                            {errors.employee_id && (
+                                <p className="mt-1 text-xs text-destructive">{errors.employee_id}</p>
+                            )}
                         </div>
 
-                        <div className="grid grid-cols-2 gap-3">
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                             <div>
-                                <label className="block text-xs font-bold text-foreground mb-1">
-                                    Separation Type <span className="text-[#ff3b30]">*</span>
-                                </label>
-                                <Select value={data.separation_type} onValueChange={(v) => setData('separation_type', v)}><SelectTrigger className="w-full h-11 rounded-xl border-input bg-background text-foreground text-xs text-foreground/90"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="Termination_Without_Cause">Termination Without Cause</SelectItem>
-                                    <SelectItem value="Layoff">Workforce Layoff / Reduction</SelectItem>
-                                    <SelectItem value="Retirement">Statutory Retirement (Age 60)</SelectItem>
-                                    <SelectItem value="Resignation">Resignation</SelectItem>
-                                    <SelectItem value="Termination_With_Cause">Termination With Cause (No Severance)</SelectItem>
-                                    <SelectItem value="Probation_Failed">Probation Failed (No Severance)</SelectItem>
-                                    <SelectItem value="Contract_Expired">Contract Expired</SelectItem>
-                                </SelectContent></Select>
+                                <Select
+                                    label="Separation Type"
+                                    isRequired
+                                    selectedKey={data.separation_type}
+                                    onSelectionChange={(key) =>
+                                        key && setData('separation_type', String(key))
+                                    }
+                                    triggerClassName="h-11 rounded-xl text-xs"
+                                >
+                                    <SelectItem id="Termination_Without_Cause">Termination Without Cause</SelectItem>
+                                    <SelectItem id="Layoff">Workforce Layoff / Reduction</SelectItem>
+                                    <SelectItem id="Retirement">Statutory Retirement (Age 60)</SelectItem>
+                                    <SelectItem id="Resignation">Resignation</SelectItem>
+                                    <SelectItem id="Termination_With_Cause">Termination With Cause (No Severance)</SelectItem>
+                                    <SelectItem id="Probation_Failed">Probation Failed (No Severance)</SelectItem>
+                                    <SelectItem id="Contract_Expired">Contract Expired</SelectItem>
+                                </Select>
+                                {errors.separation_type && (
+                                    <p className="mt-1 text-xs text-destructive">{errors.separation_type}</p>
+                                )}
                             </div>
-                            <div>
-                                <label className="block text-xs font-bold text-foreground mb-1">
-                                    Effective Date <span className="text-[#ff3b30]">*</span>
-                                </label>
-                                <Input
-                                    type="date"
-                                    required
-                                    value={data.effective_date}
-                                    onChange={(e) => setData('effective_date', e.target.value)}
-                                    className="bg-background border-input text-foreground text-xs h-11"
+
+                            <div className="flex flex-col gap-1">
+                                <Label isRequired>Effective Date</Label>
+                                <DatePicker
+                                    aria-label="Effective Date"
+                                    value={data.effective_date ? parseDate(data.effective_date) : null}
+                                    onChange={(val) =>
+                                        setData('effective_date', val ? val.toString() : '')
+                                    }
+                                    className="w-full"
                                 />
+                                {errors.effective_date && (
+                                    <p className="mt-1 text-xs text-destructive">{errors.effective_date}</p>
+                                )}
                             </div>
                         </div>
 
-                        <div>
-                            <label className="block text-xs font-bold text-foreground mb-1">
-                                Exit Reason &amp; Reference Notes
-                            </label>
-                            <Textarea
-                                value={data.reason}
-                                onChange={(e) => setData('reason', e.target.value)}
-                                rows={2}
-                                placeholder="Enter reference memo, board resolution or exit interview notes..."
-                                className="w-full rounded-xl border border-input bg-background text-foreground p-2.5 text-xs text-foreground/90 focus-visible:ring-[#0066cc]"
-                            />
-                        </div>
+                        <Textarea
+                            label="Exit Reason & Reference Notes"
+                            value={data.reason}
+                            onChange={(val) => setData('reason', val)}
+                            rows={2}
+                            placeholder="Enter reference memo, board resolution or exit interview notes..."
+                            isInvalid={Boolean(errors.reason)}
+                            hint={errors.reason}
+                        />
 
                         {/* Live Statutory Severance & Leave Pay Estimation Card */}
                         {previewCalc && (
@@ -849,69 +835,55 @@ export default function Index({
                             </div>
                         )}
 
-                        <div className="flex flex-wrap items-center gap-2">
-                            <Checkbox
-                                id="severance_paid"
-                                checked={data.severance_paid}
-                                onCheckedChange={(checked) => setData('severance_paid', checked === true)}
-                                className="rounded-xl border-border data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground"
-                            />
-                            <label htmlFor="severance_paid" className="text-xs text-foreground font-medium">
-                                Severance payment has already been disbursed
-                            </label>
-                        </div>
+                        <Checkbox
+                            isSelected={data.severance_paid}
+                            onChange={(checked) => setData('severance_paid', checked)}
+                        >
+                            Severance payment has already been disbursed
+                        </Checkbox>
+                    </ModalBody>
 
-                        <DialogFooter className="flex justify-end gap-2 pt-2 border-t border-border/60">
-                            <Button
-                                type="button"
-                                variant="outline"
-                                onClick={() => setShowModal(false)}
-                                className="text-xs border-border rounded-full"
-                            >
-                                Cancel
-                            </Button>
-                            <Button
-                                type="submit"
-                                disabled={processing}
-                                className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs text-xs font-medium rounded-full"
-                            >
-                                {processing ? 'Processing...' : 'Confirm Separation'}
-                            </Button>
-                        </DialogFooter>
-                    </form>
-                </DialogContent>
-            </Dialog>
+                    <ModalFooter className="border-t border-border/60 pt-3">
+                        <Button
+                            type="button"
+                            variant="secondary"
+                            size="small"
+                            onClick={() => setShowModal(false)}
+                        >
+                            Cancel
+                        </Button>
+                        <Button
+                            type="submit"
+                            size="small"
+                            disabled={processing}
+                        >
+                            {processing ? 'Processing...' : 'Confirm Separation'}
+                        </Button>
+                    </ModalFooter>
+                </form>
+            </Modal>
 
             {/* Severance Payout Disbursement Confirmation Dialog */}
-            <AlertDialog open={Boolean(payoutToMarkPaid)} onOpenChange={(open) => !open && setPayoutToMarkPaid(null)}>
-                <AlertDialogContent className="border-border bg-card shadow-xs">
-                    <AlertDialogHeader>
-                        <AlertDialogTitle className="text-base font-bold text-foreground flex items-center gap-2">
-                            <Calculator className="w-5 h-5 text-primary" />
-                            Disburse Severance Payout?
-                        </AlertDialogTitle>
-                        <AlertDialogDescription className="text-xs text-muted-foreground space-y-2">
-                            <p>
-                                Are you sure you want to mark this severance payout as disbursed?
-                            </p>
-                            <p className="bg-muted/40 border border-border p-2.5 rounded-sm text-primary font-medium text-[11px]">
-                                This closes out the financial severance liability and marks the payment timestamp in the audit log.
-                            </p>
-                        </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter className="gap-2 sm:gap-0">
-                        <AlertDialogCancel className="text-xs h-9 border-border bg-card hover:bg-muted rounded-full">
-                            Cancel
-                        </AlertDialogCancel>
-                        <AlertDialogAction
-                            onClick={confirmMarkPaid}
-                            className="text-xs h-9 bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs font-medium rounded-full"
-                        >
-                            Confirm Disbursement
-                        </AlertDialogAction>
-                    </AlertDialogFooter>
-                </AlertDialogContent>
-            </AlertDialog>
+            <AlertDialog
+                isOpen={Boolean(payoutToMarkPaid)}
+                onOpenChange={(open) => !open && setPayoutToMarkPaid(null)}
+                title="Disburse Severance Payout?"
+                description={
+                    <span className="block space-y-2">
+                        <span className="block">
+                            Are you sure you want to mark this severance payout as disbursed?
+                        </span>
+                        <span className="block rounded-lg border border-border bg-muted/40 p-2.5 text-[11px] font-medium text-primary">
+                            This closes out the financial severance liability and marks the payment timestamp in the audit log.
+                        </span>
+                    </span>
+                }
+                variant="default"
+                icon={Calculator}
+                cancelLabel="Cancel"
+                confirmLabel="Confirm Disbursement"
+                onConfirm={confirmMarkPaid}
+            />
 
             <ReinstateEmployeeDialog
                 open={Boolean(reinstateTarget)}
