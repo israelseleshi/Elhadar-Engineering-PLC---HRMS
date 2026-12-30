@@ -1157,7 +1157,7 @@ export default function Profile({
 
                                 <div className="p-5 rounded-xl bg-card border border-border shadow-xs">
                                     <span className="text-xs sm:text-sm font-semibold text-muted-foreground block">
-                                        Total Statutory Deductions
+                                        Total Deductions
                                     </span>
                                     <span className="text-2xl sm:text-3xl font-mono font-bold text-destructive mt-1.5 block tabular-nums">
                                         {formatCurrency(salary?.total_deductions || 0)}
@@ -1169,10 +1169,10 @@ export default function Profile({
 
                                 <div className="p-5 rounded-xl bg-primary/5 border border-primary/20 shadow-xs">
                                     <span className="text-xs sm:text-sm font-semibold text-primary block">
-                                        Net Take-Home Pay
+                                        Net Pay
                                     </span>
                                     <span className="text-2xl sm:text-3xl font-mono font-bold text-primary mt-1.5 block tabular-nums">
-                                        {formatCurrency((salary?.total_salary || 0) - (salary?.total_deductions || 0))}
+                                        {formatCurrency(salary?.net_salary ?? ((salary?.total_salary || 0) - (salary?.total_deductions || 0)))}
                                     </span>
                                     <span className="text-xs sm:text-sm text-primary/80 mt-1 block">
                                         Direct bank disbursement

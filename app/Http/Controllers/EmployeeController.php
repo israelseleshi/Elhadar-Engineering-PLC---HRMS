@@ -11,6 +11,7 @@ use App\Models\Department;
 use App\Models\Employee;
 use App\Models\Workplace;
 use App\Services\AnnualLeaveCalculationService;
+use App\Services\PayrollCalculationService;
 use App\Services\ProbationCalculationService;
 use App\Services\RetirementCalculationService;
 use App\Services\TenureCalculationService;
@@ -26,7 +27,8 @@ class EmployeeController extends Controller
         protected TenureCalculationService $tenureService,
         protected AnnualLeaveCalculationService $leaveService,
         protected RetirementCalculationService $retirementService,
-        protected ProbationCalculationService $probationService
+        protected ProbationCalculationService $probationService,
+        protected PayrollCalculationService $payrollService
     ) {}
 
     public function create(): Response
@@ -76,9 +78,8 @@ class EmployeeController extends Controller
         $monthlyPerdiem = (float) ($data['monthly_perdiem'] ?? 0);
         $totalGross = $basic + $resp + $proj + $pos + $hard + $trans + $house + $mobile + $food + $perdiem + $monthlyPerdiem;
 
-        // Pension calculation: 7% employee, 11% employer
-        $pensionEmployee = round($basic * 0.07, 2);
-        $pensionCompany = round($basic * 0.11, 2);
+        // Statutory Ethiopian payroll: 7%/11% pension plus progressive income tax
+        $payroll = $this->payrollService->calculate($totalGross, $basic);
 
         $employee->salaries()->create([
             'basic_salary' => $basic,
@@ -93,8 +94,12 @@ class EmployeeController extends Controller
             'perdiem' => $perdiem,
             'monthly_perdiem' => $monthlyPerdiem,
             'total_salary' => $totalGross,
-            'pension_employee' => $pensionEmployee,
-            'pension_company' => $pensionCompany,
+            'taxable_salary' => $payroll['taxable_salary'],
+            'income_tax' => $payroll['income_tax'],
+            'pension_employee' => $payroll['pension_employee'],
+            'pension_company' => $payroll['pension_company'],
+            'total_deductions' => $payroll['total_deductions'],
+            'net_salary' => $payroll['net_salary'],
             'effective_date' => $data['employment_date'],
             'is_current' => true,
         ]);
@@ -272,6 +277,10 @@ class EmployeeController extends Controller
             'separations.reinstatedBy:id,name',
             'promotions',
         ]);
+
+        if ($employee->currentSalary) {
+            $this->payrollService->applyToSalary($employee->currentSalary);
+        }
 
         $tenure = $this->tenureService->calculateTenure($employee);
         $annualLeaveEntitlement = $this->leaveService->calculateAnnualEntitlement($employee);

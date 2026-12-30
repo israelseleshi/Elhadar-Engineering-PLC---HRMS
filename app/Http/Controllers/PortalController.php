@@ -13,6 +13,7 @@ use App\Models\Employee;
 use App\Models\LeaveRequest;
 use App\Models\User;
 use App\Services\AnnualLeaveCalculationService;
+use App\Services\PayrollCalculationService;
 use App\Services\RetirementCalculationService;
 use App\Services\TenureCalculationService;
 use Carbon\Carbon;
@@ -27,7 +28,8 @@ class PortalController extends Controller
     public function __construct(
         protected TenureCalculationService $tenureService,
         protected AnnualLeaveCalculationService $leaveService,
-        protected RetirementCalculationService $retirementService
+        protected RetirementCalculationService $retirementService,
+        protected PayrollCalculationService $payrollService
     ) {}
 
     /**
@@ -54,6 +56,10 @@ class PortalController extends Controller
                 'dataCorrectionReports' => fn ($q) => $q->orderByDesc('created_at'),
                 'leaveRequests' => fn ($q) => $q->with(['handoverEmployee:id,full_name,file_no,position', 'reviewer:id,name', 'assignedApprover:id,name'])->orderByDesc('created_at'),
             ]);
+
+            if ($employee->currentSalary) {
+                $this->payrollService->applyToSalary($employee->currentSalary);
+            }
 
             $tenure = $this->tenureService->calculateTenure($employee);
             $annualLeaveEntitlement = $this->leaveService->calculateAnnualEntitlement($employee);

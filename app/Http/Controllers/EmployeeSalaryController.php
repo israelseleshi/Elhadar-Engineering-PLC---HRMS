@@ -7,10 +7,15 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreSalaryIncrementRequest;
 use App\Models\AuditLog;
 use App\Models\Employee;
+use App\Services\PayrollCalculationService;
 use Illuminate\Http\RedirectResponse;
 
 class EmployeeSalaryController extends Controller
 {
+    public function __construct(
+        protected PayrollCalculationService $payrollService
+    ) {}
+
     /**
      * Store a new salary milestone and archive the previous salary.
      */
@@ -31,9 +36,8 @@ class EmployeeSalaryController extends Controller
         $monthlyPerdiem = (float) ($data['monthly_perdiem'] ?? 0);
         $totalGross = $basic + $resp + $proj + $pos + $hard + $trans + $house + $mobile + $food + $perdiem + $monthlyPerdiem;
 
-        // Statutory pension: 7% employee, 11% employer
-        $pensionEmp = round($basic * 0.07, 2);
-        $pensionComp = round($basic * 0.11, 2);
+        // Statutory Ethiopian payroll: 7%/11% pension plus progressive income tax
+        $payroll = $this->payrollService->calculate($totalGross, $basic);
 
         $previousSalary = $employee->currentSalary;
         $oldValues = $previousSalary ? $previousSalary->toArray() : null;
@@ -55,8 +59,12 @@ class EmployeeSalaryController extends Controller
             'perdiem' => $perdiem,
             'monthly_perdiem' => $monthlyPerdiem,
             'total_salary' => $totalGross,
-            'pension_employee' => $pensionEmp,
-            'pension_company' => $pensionComp,
+            'taxable_salary' => $payroll['taxable_salary'],
+            'income_tax' => $payroll['income_tax'],
+            'pension_employee' => $payroll['pension_employee'],
+            'pension_company' => $payroll['pension_company'],
+            'total_deductions' => $payroll['total_deductions'],
+            'net_salary' => $payroll['net_salary'],
             'effective_date' => $data['effective_date'],
             'is_current' => true,
         ]);
