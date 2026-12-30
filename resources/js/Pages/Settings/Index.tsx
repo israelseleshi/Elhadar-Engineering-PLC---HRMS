@@ -517,29 +517,19 @@ export default function Index({ groupedSettings, departments = [], workplaces = 
                                     className="sm:max-w-xs"
                                 />
 
-                                <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter workplaces">
-                                    {(
-                                        [
-                                            { id: 'all', label: 'All' },
-                                            { id: 'active', label: 'Active' },
-                                            { id: 'Project', label: 'Projects' },
-                                            { id: 'Head Office', label: 'Head Office' },
-                                        ] as const
-                                    ).map((option) => (
-                                        <button
-                                            key={option.id}
-                                            type="button"
-                                            onClick={() => setWpFilter(option.id)}
-                                            className={`rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors ${
-                                                wpFilter === option.id
-                                                    ? 'border-[#0066cc] bg-[#0066cc]/10 text-[#0066cc] dark:border-[#2997ff] dark:bg-[#2997ff]/15 dark:text-[#2997ff]'
-                                                    : 'border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground'
-                                            }`}
-                                        >
-                                            {option.label}
-                                        </button>
-                                    ))}
-                                </div>
+                                <SegmentedControl
+                                    aria-label="Filter workplaces"
+                                    selectedKeys={new Set([wpFilter])}
+                                    onSelectionChange={(keys) => {
+                                        const next = Array.from(keys)[0];
+                                        if (next) setWpFilter(String(next) as WorkplaceFilter);
+                                    }}
+                                >
+                                    <SegmentedControlItem id="all">All</SegmentedControlItem>
+                                    <SegmentedControlItem id="active">Active</SegmentedControlItem>
+                                    <SegmentedControlItem id="Project">Projects</SegmentedControlItem>
+                                    <SegmentedControlItem id="Head Office">Head Office</SegmentedControlItem>
+                                </SegmentedControl>
                             </div>
 
                             <Button
@@ -713,28 +703,20 @@ export default function Index({ groupedSettings, departments = [], workplaces = 
                                     className="sm:max-w-xs"
                                 />
 
-                                <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter departments">
-                                    {(
-                                        [
-                                            { id: 'all', label: 'All' },
-                                            { id: 'active', label: 'Active' },
-                                            { id: 'inactive', label: 'Inactive' },
-                                        ] as const
-                                    ).map((option) => (
-                                        <button
-                                            key={option.id}
-                                            type="button"
-                                            onClick={() => setDeptFilter(option.id)}
-                                            className={`rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors ${
-                                                deptFilter === option.id
-                                                    ? 'border-[#0066cc] bg-[#0066cc]/10 text-[#0066cc] dark:border-[#2997ff] dark:bg-[#2997ff]/15 dark:text-[#2997ff]'
-                                                    : 'border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground'
-                                            }`}
-                                        >
-                                            {option.label}
-                                        </button>
-                                    ))}
-                                </div>
+                                <SegmentedControl
+                                    aria-label="Filter departments"
+                                    selectedKeys={new Set([deptFilter])}
+                                    onSelectionChange={(keys) => {
+                                        const next = Array.from(keys)[0];
+                                        if (next === 'all' || next === 'active' || next === 'inactive') {
+                                            setDeptFilter(next);
+                                        }
+                                    }}
+                                >
+                                    <SegmentedControlItem id="all">All</SegmentedControlItem>
+                                    <SegmentedControlItem id="active">Active</SegmentedControlItem>
+                                    <SegmentedControlItem id="inactive">Inactive</SegmentedControlItem>
+                                </SegmentedControl>
                             </div>
 
                             <Button

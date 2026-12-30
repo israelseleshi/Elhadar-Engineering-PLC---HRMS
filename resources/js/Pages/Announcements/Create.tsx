@@ -1,23 +1,25 @@
 import { useState, useEffect } from 'react';
-import { Head, Link, useForm } from '@inertiajs/react';
+import { Head, router, useForm } from '@inertiajs/react';
+import { parseDate } from '@internationalized/date';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import InteractiveTour, { TourStep } from '@/Components/InteractiveTour';
-import { Button } from '@/Components/ui/button';
+import { Button } from '@/Components/boardui/components/base/buttons/button';
 import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-} from '@/Components/ui/card';
-import { Input } from '@/Components/ui/input';
-import { Label } from '@/Components/ui/label';
-import { Switch } from '@/Components/ui/switch';
-import { Textarea } from '@/Components/ui/textarea';
-import { Badge } from '@/Components/ui/badge';
-import { Checkbox } from '@/Components/ui/checkbox';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
-import { toast } from 'sonner';
+    BoardCard,
+    BoardCardContent,
+    BoardCardDescription,
+    BoardCardHeader,
+    BoardCardTitle,
+} from '@/Components/board/BoardCard';
+import { Input } from '@/Components/boardui/components/base/input/input';
+import { Label } from '@/Components/boardui/components/base/input/label';
+import { Switch } from '@/Components/boardui/components/base/switch/switch';
+import { Textarea } from '@/Components/boardui/components/base/textarea/textarea';
+import { Checkbox } from '@/Components/boardui/components/base/checkbox/checkbox';
+import { Select, SelectItem } from '@/Components/boardui/components/base/select/select';
+import { SegmentedControl, SegmentedControlItem } from '@/Components/boardui/components/base/segmented-control/segmented-control';
+import { DatePicker } from '@/Components/boardui/components/base/date-picker/date-picker';
+import { toast } from '@/Components/board/toast';
 import {
     ArrowLeft,
     CalendarClock,
@@ -72,6 +74,15 @@ interface FormData {
 }
 
 const today = (): string => new Date().toISOString().split('T')[0];
+
+const safeParseDate = (val?: string | null) => {
+    if (!val) return null;
+    try {
+        return parseDate(val.slice(0, 10));
+    } catch {
+        return null;
+    }
+};
 
 const announcementCreateTourSteps: TourStep[] = [
     {
@@ -290,23 +301,27 @@ export default function AnnouncementsCreate({
             <Head title="Publish Announcement - Elhadar Engineering HRMS" />
 
             <div className="mb-6 flex items-center justify-between">
-                <Button asChild variant="ghost" size="sm" data-tour="create-back-btn" className="-ml-2 gap-1.5 text-muted-foreground hover:text-foreground">
-                    <Link href={route('announcements.index')}>
-                        <ArrowLeft className="w-4 h-4" />
-                        <span>Back to Notice Board</span>
-                    </Link>
+                <Button
+                    type="button"
+                    variant="ghost"
+                    size="small"
+                    leadingIcon={ArrowLeft}
+                    onClick={() => router.visit(route('announcements.index'))}
+                    data-tour="create-back-btn"
+                    className="-ml-2 text-muted-foreground hover:text-foreground"
+                >
+                    Back to Notice Board
                 </Button>
 
                 <Button
                     type="button"
-                    variant="outline"
-                    size="sm"
+                    variant="secondary"
+                    size="small"
+                    leadingIcon={Compass}
                     onClick={() => setIsTourOpen(true)}
                     data-tour="create-tour-btn"
-                    className="rounded-xl border-border text-xs h-9 font-medium gap-1.5 text-muted-foreground hover:text-foreground hover:bg-muted/50 cursor-pointer shadow-2xs"
                 >
-                    <Compass className="w-3.5 h-3.5 text-primary" />
-                    <span>Tour Form</span>
+                    Tour Form
                 </Button>
             </div>
 
@@ -314,76 +329,65 @@ export default function AnnouncementsCreate({
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                     {/* LEFT COLUMN: Main Content & Language Tabs (8 cols) */}
                     <div className="lg:col-span-8 space-y-6">
-                        <Card className="rounded-2xl border border-border/80 shadow-xs bg-card overflow-hidden">
-                            <CardHeader className="p-6 pb-4 border-b border-border/60 bg-muted/20 flex flex-row items-center justify-between gap-3">
+                        <BoardCard className="rounded-2xl border border-border/80 shadow-xs bg-card overflow-hidden">
+                            <BoardCardHeader className="p-6 pb-4 border-b border-border/60 bg-muted/20 flex flex-row items-center justify-between gap-3">
                                 <div>
-                                    <CardTitle className="text-base sm:text-lg font-bold text-foreground tracking-tight">
+                                    <BoardCardTitle className="text-base sm:text-lg font-bold text-foreground tracking-tight">
                                         Circular Content &amp; Language
-                                    </CardTitle>
-                                    <CardDescription className="text-xs sm:text-sm text-muted-foreground mt-0.5">
+                                    </BoardCardTitle>
+                                    <BoardCardDescription className="text-xs sm:text-sm text-muted-foreground mt-0.5">
                                         Provide the announcement details in English and optional Amharic.
-                                    </CardDescription>
+                                    </BoardCardDescription>
                                 </div>
 
                                 {/* Bilingual Tabs */}
-                                <div data-tour="create-lang-tabs" className="inline-flex items-center rounded-lg border border-border bg-background p-0.5 text-xs">
-                                    <button
-                                        type="button"
-                                        onClick={() => setLangTab('en')}
-                                        className={`px-3 py-1 rounded-md font-medium transition-all ${
-                                            langTab === 'en'
-                                                ? 'bg-primary text-primary-foreground shadow-xs'
-                                                : 'text-muted-foreground hover:text-foreground'
-                                        }`}
+                                <div data-tour="create-lang-tabs">
+                                    <SegmentedControl
+                                        aria-label="Language"
+                                        selectedKeys={new Set([langTab])}
+                                        onSelectionChange={(keys) => {
+                                            const next = Array.from(keys)[0];
+                                            if (next === 'en' || next === 'am') setLangTab(next);
+                                        }}
                                     >
-                                        English
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={() => setLangTab('am')}
-                                        className={`px-3 py-1 rounded-md font-medium transition-all ${
-                                            langTab === 'am'
-                                                ? 'bg-primary text-primary-foreground shadow-xs'
-                                                : 'text-muted-foreground hover:text-foreground'
-                                        }`}
-                                    >
-                                        አማርኛ (Amharic)
-                                    </button>
+                                        <SegmentedControlItem id="en">English</SegmentedControlItem>
+                                        <SegmentedControlItem id="am">አማርኛ (Amharic)</SegmentedControlItem>
+                                    </SegmentedControl>
                                 </div>
-                            </CardHeader>
+                            </BoardCardHeader>
 
-                            <CardContent className="p-6 space-y-5">
+                            <BoardCardContent className="p-6 space-y-5">
                                 {langTab === 'en' ? (
                                     <>
                                         <div data-tour="create-title-input" className="space-y-2">
-                                            <Label htmlFor="title" className="text-xs font-semibold text-foreground">
-                                                Announcement Title (English) <span className="text-destructive">*</span>
+                                            <Label htmlFor="title" isRequired className="text-xs font-semibold text-foreground">
+                                                Announcement Title (English)
                                             </Label>
                                             <Input
                                                 id="title"
                                                 value={data.title}
-                                                onChange={(e) => setData('title', e.target.value)}
+                                                onChange={(val) => setData('title', val)}
                                                 placeholder="e.g. Mandatory PPE Protocol Update for Project Sites"
-                                                className="rounded-xl border-border/80 focus-visible:ring-primary/20 text-sm font-medium"
-                                                required
+                                                isRequired
+                                                isInvalid={Boolean(errors.title)}
+                                                hint={errors.title}
                                             />
-                                            {errors.title && <p className="text-xs text-destructive">{errors.title}</p>}
                                         </div>
 
                                         <div data-tour="create-content-input" className="space-y-2">
-                                            <Label htmlFor="content" className="text-xs font-semibold text-foreground">
-                                                Body Content (English) <span className="text-destructive">*</span>
+                                            <Label htmlFor="content" isRequired className="text-xs font-semibold text-foreground">
+                                                Body Content (English)
                                             </Label>
                                             <Textarea
                                                 id="content"
                                                 rows={7}
                                                 value={data.content}
-                                                onChange={(e) => setData('content', e.target.value)}
+                                                onChange={(val) => setData('content', val)}
                                                 placeholder="Write the full announcement text, key directives, guidelines, and contact persons..."
-                                                className="rounded-xl border-border/80 focus-visible:ring-primary/20 text-sm leading-relaxed"
-                                                required
+                                                isRequired
+                                                isInvalid={Boolean(errors.content)}
+                                                hint={errors.content}
                                             />
-                                            {errors.content && <p className="text-xs text-destructive">{errors.content}</p>}
                                         </div>
                                     </>
                                 ) : (
@@ -395,9 +399,8 @@ export default function AnnouncementsCreate({
                                             <Input
                                                 id="title_am"
                                                 value={data.title_am}
-                                                onChange={(e) => setData('title_am', e.target.value)}
+                                                onChange={(val) => setData('title_am', val)}
                                                 placeholder="ምሳሌ፡ በግንባታ ቦታዎች ላይ የደህንነት አልባሳት አጠቃቀም መመሪያ"
-                                                className="rounded-xl border-border/80 focus-visible:ring-primary/20 text-sm font-medium"
                                             />
                                         </div>
 
@@ -409,9 +412,8 @@ export default function AnnouncementsCreate({
                                                 id="content_am"
                                                 rows={7}
                                                 value={data.content_am}
-                                                onChange={(e) => setData('content_am', e.target.value)}
+                                                onChange={(val) => setData('content_am', val)}
                                                 placeholder="የማስታወቂያውን ሙሉ ዝርዝር እና መመሪያዎች እዚህ ይጻፉ..."
-                                                className="rounded-xl border-border/80 focus-visible:ring-primary/20 text-sm leading-relaxed"
                                             />
                                         </div>
                                     </>
@@ -433,13 +435,15 @@ export default function AnnouncementsCreate({
                                                     ({Math.round(data.attachment.size / 1024)} KB)
                                                 </span>
                                             </div>
-                                            <button
+                                            <Button
                                                 type="button"
+                                                variant="ghost"
+                                                size="xs"
+                                                iconOnly
+                                                leadingIcon={X}
+                                                aria-label="Remove attachment"
                                                 onClick={() => setData('attachment', null)}
-                                                className="text-muted-foreground hover:text-destructive p-1 rounded-md"
-                                            >
-                                                <X className="w-4 h-4" />
-                                            </button>
+                                            />
                                         </div>
                                     ) : (
                                         <label className="border-2 border-dashed border-border/80 hover:border-primary/50 rounded-xl p-5 flex flex-col items-center justify-center gap-2 cursor-pointer transition-colors bg-muted/10 hover:bg-muted/20">
@@ -450,7 +454,7 @@ export default function AnnouncementsCreate({
                                             <span className="text-[10px] text-muted-foreground">
                                                 PDF, JPG, PNG, DOCX up to 10 MB
                                             </span>
-                                            <Input
+                                            <input
                                                 type="file"
                                                 accept=".pdf,.png,.jpg,.jpeg,.doc,.docx"
                                                 className="hidden"
@@ -463,21 +467,21 @@ export default function AnnouncementsCreate({
                                         </label>
                                     )}
                                 </div>
-                            </CardContent>
-                        </Card>
+                            </BoardCardContent>
+                        </BoardCard>
 
                         {/* Audience Targeting Selector */}
-                        <Card data-tour="create-audience-selector" className="rounded-2xl border border-border/80 shadow-xs bg-card">
-                            <CardHeader className="p-6 pb-3">
-                                <CardTitle className="text-base sm:text-lg font-bold text-foreground tracking-tight flex items-center gap-2">
+                        <BoardCard data-tour="create-audience-selector" className="rounded-2xl border border-border/80 shadow-xs bg-card">
+                            <BoardCardHeader className="p-6 pb-3">
+                                <BoardCardTitle className="text-base sm:text-lg font-bold text-foreground tracking-tight flex items-center gap-2">
                                     <Users className="w-4 h-4 text-primary" />
                                     <span>Target Audience Segmentation</span>
-                                </CardTitle>
-                                <CardDescription className="text-xs sm:text-sm text-muted-foreground mt-0.5">
+                                </BoardCardTitle>
+                                <BoardCardDescription className="text-xs sm:text-sm text-muted-foreground mt-0.5">
                                     Specify who should receive and see this circular.
-                                </CardDescription>
-                            </CardHeader>
-                            <CardContent className="p-6 pt-2 space-y-4">
+                                </BoardCardDescription>
+                            </BoardCardHeader>
+                            <BoardCardContent className="p-6 pt-2 space-y-4">
                                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                                     {[
                                         { id: 'all', label: 'All Staff', icon: Users },
@@ -489,19 +493,17 @@ export default function AnnouncementsCreate({
                                     ].map((t) => {
                                         const isSelected = data.target_type === t.id;
                                         return (
-                                            <button
+                                            <Button
                                                 type="button"
                                                 key={t.id}
-                                                onClick={() => handleTargetTypeChange(t.id as any)}
-                                                className={`p-3 rounded-xl border text-left flex items-center gap-2 transition-all ${
-                                                    isSelected
-                                                        ? 'bg-primary/10 border-primary text-primary font-semibold shadow-xs'
-                                                        : 'border-border/80 bg-background text-muted-foreground hover:text-foreground hover:bg-accent'
-                                                }`}
+                                                variant={isSelected ? 'primary' : 'secondary'}
+                                                size="small"
+                                                leadingIcon={t.icon}
+                                                onClick={() => handleTargetTypeChange(t.id as FormData['target_type'])}
+                                                className="justify-start h-auto py-2.5 px-3 text-xs"
                                             >
-                                                <t.icon className="w-4 h-4 shrink-0" />
-                                                <span className="text-xs">{t.label}</span>
-                                            </button>
+                                                {t.label}
+                                            </Button>
                                         );
                                     })}
                                 </div>
@@ -514,16 +516,17 @@ export default function AnnouncementsCreate({
                                         </Label>
                                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-48 overflow-y-auto p-1">
                                             {departments.map((d) => (
-                                                <label
+                                                <div
                                                     key={d.id}
-                                                    className="flex items-center gap-2 text-xs p-2 rounded-lg border border-border/60 bg-muted/20 hover:bg-muted/40 cursor-pointer"
+                                                    className="flex items-center gap-2 text-xs p-2 rounded-lg border border-border/60 bg-muted/20 hover:bg-muted/40"
                                                 >
                                                     <Checkbox
-                                                        checked={data.target_department_ids.includes(d.id)}
-                                                        onCheckedChange={() => toggleDepartment(d.id)}
-                                                    />
-                                                    <span className="truncate">{d.name}</span>
-                                                </label>
+                                                        isSelected={data.target_department_ids.includes(d.id)}
+                                                        onChange={() => toggleDepartment(d.id)}
+                                                    >
+                                                        <span className="truncate text-xs">{d.name}</span>
+                                                    </Checkbox>
+                                                </div>
                                             ))}
                                         </div>
                                     </div>
@@ -536,18 +539,15 @@ export default function AnnouncementsCreate({
                                         </Label>
                                         <div className="flex flex-wrap gap-2">
                                             {work_places.map((wp) => (
-                                                <button
+                                                <Button
                                                     type="button"
                                                     key={wp}
+                                                    size="xs"
+                                                    variant={data.target_work_places.includes(wp) ? 'primary' : 'secondary'}
                                                     onClick={() => toggleWorkPlace(wp)}
-                                                    className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-all ${
-                                                        data.target_work_places.includes(wp)
-                                                            ? 'bg-primary text-primary-foreground border-primary'
-                                                            : 'bg-background border-border text-foreground hover:bg-accent'
-                                                    }`}
                                                 >
                                                     {wp}
-                                                </button>
+                                                </Button>
                                             ))}
                                         </div>
                                     </div>
@@ -558,20 +558,17 @@ export default function AnnouncementsCreate({
                                         <Label className="text-xs font-semibold text-foreground block mb-2">
                                             Select Targeted Staff Level:
                                         </Label>
-                                        <div className="flex gap-2">
+                                        <div className="flex flex-wrap gap-2">
                                             {roles.map((r) => (
-                                                <button
+                                                <Button
                                                     type="button"
                                                     key={r}
+                                                    size="xs"
+                                                    variant={data.target_roles.includes(r) ? 'primary' : 'secondary'}
                                                     onClick={() => toggleRole(r)}
-                                                    className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-all ${
-                                                        data.target_roles.includes(r)
-                                                            ? 'bg-primary text-primary-foreground border-primary'
-                                                            : 'bg-background border-border text-foreground hover:bg-accent'
-                                                    }`}
                                                 >
                                                     {r}
-                                                </button>
+                                                </Button>
                                             ))}
                                         </div>
                                     </div>
@@ -584,18 +581,15 @@ export default function AnnouncementsCreate({
                                         </Label>
                                         <div className="flex flex-wrap gap-2">
                                             {contract_types.map((ct) => (
-                                                <button
+                                                <Button
                                                     type="button"
                                                     key={ct}
+                                                    size="xs"
+                                                    variant={data.target_contract_types.includes(ct) ? 'primary' : 'secondary'}
                                                     onClick={() => toggleContractType(ct)}
-                                                    className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-all ${
-                                                        data.target_contract_types.includes(ct)
-                                                            ? 'bg-primary text-primary-foreground border-primary'
-                                                            : 'bg-background border-border text-foreground hover:bg-accent'
-                                                    }`}
                                                 >
                                                     {ct}
-                                                </button>
+                                                </Button>
                                             ))}
                                         </div>
                                     </div>
@@ -608,90 +602,81 @@ export default function AnnouncementsCreate({
                                         </Label>
                                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-48 overflow-y-auto p-1">
                                             {employees.map((emp) => (
-                                                <label
+                                                <div
                                                     key={emp.id}
-                                                    className="flex items-center gap-2 text-xs p-2 rounded-lg border border-border/60 bg-muted/20 hover:bg-muted/40 cursor-pointer"
+                                                    className="flex items-center gap-2 text-xs p-2 rounded-lg border border-border/60 bg-muted/20 hover:bg-muted/40"
                                                 >
                                                     <Checkbox
-                                                        checked={data.target_user_ids.includes(emp.id)}
-                                                        onCheckedChange={() => toggleUser(emp.id)}
-                                                    />
-                                                    <span className="truncate">{emp.name} ({emp.role})</span>
-                                                </label>
+                                                        isSelected={data.target_user_ids.includes(emp.id)}
+                                                        onChange={() => toggleUser(emp.id)}
+                                                    >
+                                                        <span className="truncate text-xs">{emp.name} ({emp.role})</span>
+                                                    </Checkbox>
+                                                </div>
                                             ))}
                                         </div>
                                     </div>
                                 )}
-                            </CardContent>
-                        </Card>
+                            </BoardCardContent>
+                        </BoardCard>
                     </div>
 
                     {/* RIGHT COLUMN: Priority, Compliance, Lifecycle Settings (4 cols) */}
                     <div className="lg:col-span-4 space-y-6">
                         {/* Priority & Category */}
-                        <Card className="rounded-2xl border border-border/80 shadow-xs bg-card">
-                            <CardHeader className="p-5 pb-3">
-                                <CardTitle className="text-sm sm:text-base font-bold text-foreground tracking-tight">
+                        <BoardCard className="rounded-2xl border border-border/80 shadow-xs bg-card">
+                            <BoardCardHeader className="p-5 pb-3">
+                                <BoardCardTitle className="text-sm sm:text-base font-bold text-foreground tracking-tight">
                                     Priority &amp; Category
-                                </CardTitle>
-                            </CardHeader>
-                            <CardContent className="p-5 pt-0 space-y-4">
+                                </BoardCardTitle>
+                            </BoardCardHeader>
+                            <BoardCardContent className="p-5 pt-0 space-y-4">
                                 <div data-tour="create-priority-selector">
                                     <Label className="text-xs font-semibold text-foreground block mb-1.5">
                                         Urgency Level
                                     </Label>
-                                    <div className="grid grid-cols-3 gap-1.5">
-                                        {[
-                                            { id: 'standard', label: 'General', color: 'bg-primary/10 text-primary border-primary/30' },
-                                            { id: 'important', label: 'Important', color: 'bg-amber-500/10 text-amber-600 border-amber-500/30' },
-                                            { id: 'critical', label: 'Critical', color: 'bg-red-500/10 text-red-600 border-red-500/30' },
-                                        ].map((p) => (
-                                            <button
-                                                type="button"
-                                                key={p.id}
-                                                onClick={() => setData('priority', p.id as any)}
-                                                className={`py-1.5 text-xs font-semibold rounded-lg border text-center transition-all cursor-pointer ${
-                                                    data.priority === p.id ? p.color + ' shadow-xs' : 'border-border text-muted-foreground'
-                                                }`}
-                                            >
-                                                {p.label}
-                                            </button>
-                                        ))}
-                                    </div>
+                                    <SegmentedControl
+                                        aria-label="Urgency Level"
+                                        className="grid w-full grid-cols-3"
+                                        selectedKeys={new Set([data.priority])}
+                                        onSelectionChange={(keys) => {
+                                            const next = Array.from(keys)[0];
+                                            if (next) setData('priority', String(next) as FormData['priority']);
+                                        }}
+                                    >
+                                        <SegmentedControlItem id="standard">General</SegmentedControlItem>
+                                        <SegmentedControlItem id="important">Important</SegmentedControlItem>
+                                        <SegmentedControlItem id="critical">Critical</SegmentedControlItem>
+                                    </SegmentedControl>
                                 </div>
 
                                 <div data-tour="create-category-select">
-                                    <Label className="text-xs font-semibold text-foreground block mb-1.5">
-                                        Circular Category
-                                    </Label>
                                     <Select
-                                        value={data.category}
-                                        onValueChange={(val: any) => setData('category', val)}
+                                        label="Circular Category"
+                                        placeholder="Select circular category"
+                                        selectedKey={data.category}
+                                        onSelectionChange={(val) => val && setData('category', String(val) as FormData['category'])}
+                                        triggerClassName="h-10"
                                     >
-                                        <SelectTrigger className="w-full text-xs rounded-xl border border-border bg-background h-10">
-                                            <SelectValue placeholder="Select circular category" />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="general">General Company News</SelectItem>
-                                            <SelectItem value="policy">Official HR Policy</SelectItem>
-                                            <SelectItem value="safety">Health, Safety &amp; Environment</SelectItem>
-                                            <SelectItem value="payroll">Payroll &amp; Compensation</SelectItem>
-                                            <SelectItem value="holiday">Public Holiday Notice</SelectItem>
-                                            <SelectItem value="event">Corporate Event / Milestone</SelectItem>
-                                        </SelectContent>
+                                        <SelectItem id="general" textValue="General Company News">General Company News</SelectItem>
+                                        <SelectItem id="policy" textValue="Official HR Policy">Official HR Policy</SelectItem>
+                                        <SelectItem id="safety" textValue="Health, Safety & Environment">Health, Safety &amp; Environment</SelectItem>
+                                        <SelectItem id="payroll" textValue="Payroll & Compensation">Payroll &amp; Compensation</SelectItem>
+                                        <SelectItem id="holiday" textValue="Public Holiday Notice">Public Holiday Notice</SelectItem>
+                                        <SelectItem id="event" textValue="Corporate Event / Milestone">Corporate Event / Milestone</SelectItem>
                                     </Select>
                                 </div>
-                            </CardContent>
-                        </Card>
+                            </BoardCardContent>
+                        </BoardCard>
 
                         {/* Compliance, E-Sign & Social Settings */}
-                        <Card data-tour="create-governance-options" className="rounded-2xl border border-border/80 shadow-xs bg-card">
-                            <CardHeader className="p-5 pb-3">
-                                <CardTitle className="text-sm sm:text-base font-bold text-foreground tracking-tight">
+                        <BoardCard data-tour="create-governance-options" className="rounded-2xl border border-border/80 shadow-xs bg-card">
+                            <BoardCardHeader className="p-5 pb-3">
+                                <BoardCardTitle className="text-sm sm:text-base font-bold text-foreground tracking-tight">
                                     Governance &amp; Actions
-                                </CardTitle>
-                            </CardHeader>
-                            <CardContent className="p-5 pt-0 space-y-4 text-xs">
+                                </BoardCardTitle>
+                            </BoardCardHeader>
+                            <BoardCardContent className="p-5 pt-0 space-y-4 text-xs">
                                 <div data-tour="create-esign-switch" className="flex items-center justify-between gap-3">
                                     <div>
                                         <p className="font-semibold text-foreground flex items-center gap-1">
@@ -702,8 +687,9 @@ export default function AnnouncementsCreate({
                                         </p>
                                     </div>
                                     <Switch
-                                        checked={data.requires_acknowledgment}
-                                        onCheckedChange={(c) => setData('requires_acknowledgment', c)}
+                                        aria-label="Require Acknowledgment"
+                                        isSelected={data.requires_acknowledgment}
+                                        onChange={(c) => setData('requires_acknowledgment', c)}
                                     />
                                 </div>
 
@@ -717,8 +703,9 @@ export default function AnnouncementsCreate({
                                         </p>
                                     </div>
                                     <Switch
-                                        checked={data.allow_reactions}
-                                        onCheckedChange={(c) => setData('allow_reactions', c)}
+                                        aria-label="Allow Reactions"
+                                        isSelected={data.allow_reactions}
+                                        onChange={(c) => setData('allow_reactions', c)}
                                     />
                                 </div>
 
@@ -732,8 +719,9 @@ export default function AnnouncementsCreate({
                                         </p>
                                     </div>
                                     <Switch
-                                        checked={data.is_pinned}
-                                        onCheckedChange={(c) => setData('is_pinned', c)}
+                                        aria-label="Pin to Notice Board"
+                                        isSelected={data.is_pinned}
+                                        onChange={(c) => setData('is_pinned', c)}
                                     />
                                 </div>
 
@@ -747,60 +735,67 @@ export default function AnnouncementsCreate({
                                         </p>
                                     </div>
                                     <Switch
-                                        checked={data.send_sms}
-                                        onCheckedChange={(c) => setData('send_sms', c)}
+                                        aria-label="Dispatch Field SMS"
+                                        isSelected={data.send_sms}
+                                        onChange={(c) => setData('send_sms', c)}
                                     />
                                 </div>
-                            </CardContent>
-                        </Card>
+                            </BoardCardContent>
+                        </BoardCard>
 
                         {/* Scheduling & Lifecycle */}
-                        <Card className="rounded-2xl border border-border/80 shadow-xs bg-card">
-                            <CardHeader className="p-5 pb-3">
-                                <CardTitle className="text-sm sm:text-base font-bold text-foreground tracking-tight">
+                        <BoardCard className="rounded-2xl border border-border/80 shadow-xs bg-card">
+                            <BoardCardHeader className="p-5 pb-3">
+                                <BoardCardTitle className="text-sm sm:text-base font-bold text-foreground tracking-tight">
                                     Publishing &amp; Lifecycle
-                                </CardTitle>
-                            </CardHeader>
-                            <CardContent className="p-5 pt-0 space-y-3.5 text-xs">
+                                </BoardCardTitle>
+                            </BoardCardHeader>
+                            <BoardCardContent className="p-5 pt-0 space-y-3.5 text-xs">
                                 <div className="space-y-1.5">
                                     <Label className="font-semibold text-foreground">Publication Date</Label>
-                                    <Input
-                                        type="date"
-                                        value={data.published_at}
-                                        onChange={(e) => setData('published_at', e.target.value)}
-                                        className="rounded-xl border-border text-xs"
+                                    <DatePicker
+                                        aria-label="Publication Date"
+                                        value={safeParseDate(data.published_at)}
+                                        onChange={(d) => setData('published_at', d ? d.toString() : '')}
                                     />
                                 </div>
 
                                 <div className="space-y-1.5 pt-2 border-t border-border/40">
                                     <div className="flex items-center justify-between">
                                         <Label className="font-semibold text-foreground">Auto-Expire Circular</Label>
-                                        <Switch checked={hasExpiry} onCheckedChange={(c) => {
-                                            setHasExpiry(c);
-                                            if (!c) setData('expires_at', '');
-                                        }} />
+                                        <Switch
+                                            aria-label="Auto-Expire Circular"
+                                            isSelected={hasExpiry}
+                                            onChange={(c) => {
+                                                setHasExpiry(c);
+                                                if (!c) setData('expires_at', '');
+                                            }}
+                                        />
                                     </div>
                                     {hasExpiry && (
-                                        <Input
-                                            type="date"
-                                            value={data.expires_at}
-                                            onChange={(e) => setData('expires_at', e.target.value)}
-                                            className="rounded-xl border-border text-xs mt-2"
-                                        />
+                                        <div className="mt-2">
+                                            <DatePicker
+                                                aria-label="Expiration Date"
+                                                value={safeParseDate(data.expires_at)}
+                                                onChange={(d) => setData('expires_at', d ? d.toString() : '')}
+                                            />
+                                        </div>
                                     )}
                                 </div>
-                            </CardContent>
-                        </Card>
+                            </BoardCardContent>
+                        </BoardCard>
 
                         {/* Submit Action */}
                         <Button
                             type="submit"
+                            variant="primary"
+                            size="medium"
                             disabled={processing}
+                            leadingIcon={Send}
                             data-tour="create-submit-btn"
-                            className="w-full h-11 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold rounded-2xl shadow-sm gap-2 text-sm cursor-pointer"
+                            className="w-full"
                         >
-                            <Send className="w-4 h-4" />
-                            <span>{processing ? 'Publishing Circular...' : 'Publish Announcement'}</span>
+                            {processing ? 'Publishing Circular...' : 'Publish Announcement'}
                         </Button>
                     </div>
                 </div>

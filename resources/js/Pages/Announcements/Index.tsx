@@ -1,29 +1,20 @@
 import { useState, useEffect } from 'react';
-import { Head, Link, router, usePage } from '@inertiajs/react';
+import { Head, router, usePage } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { PageProps } from '@/types';
+import { AlertDialog } from '@/Components/boardui/components/base/modal/modal';
+import { Chip } from '@/Components/boardui/components/base/badges/chip';
+import { Button, ButtonLink } from '@/Components/boardui/components/base/buttons/button';
+import { BoardCard } from '@/Components/board/BoardCard';
 import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-} from '@/Components/ui/alert-dialog';
-import { Badge } from '@/Components/ui/badge';
-import { Button } from '@/Components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/Components/ui/card';
-import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuSeparator,
-    DropdownMenuTrigger,
-} from '@/Components/ui/dropdown-menu';
-import { Input } from '@/Components/ui/input';
-import { toast } from 'sonner';
+    Dropdown,
+    DropdownDivider,
+    DropdownItem,
+    DropdownPopover,
+    DropdownTrigger,
+} from '@/Components/boardui/components/base/dropdown/dropdown';
+import { Input } from '@/Components/boardui/components/base/input/input';
+import { toast } from '@/Components/board/toast';
 import AnnouncementReaderModal, { AnnouncementItem } from '@/Components/AnnouncementReaderModal';
 import AnnouncementAnalyticsDrawer from '@/Components/AnnouncementAnalyticsDrawer';
 import InteractiveTour, { TourStep } from '@/Components/InteractiveTour';
@@ -259,11 +250,25 @@ export default function AnnouncementsIndex({
     const getPriorityBadge = (p: string) => {
         switch (p) {
             case 'critical':
-                return <Badge className="bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/20 text-[10px] font-semibold"><AlertTriangle className="w-2.5 h-2.5 mr-1" /> Critical</Badge>;
+                return (
+                    <Chip variant="subtle" color="rose" className="text-[10px] font-semibold">
+                        <AlertTriangle className="w-2.5 h-2.5" />
+                        <span>Critical</span>
+                    </Chip>
+                );
             case 'important':
-                return <Badge className="bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20 text-[10px] font-semibold"><Bell className="w-2.5 h-2.5 mr-1" /> Important</Badge>;
+                return (
+                    <Chip variant="subtle" color="yellow" className="text-[10px] font-semibold">
+                        <Bell className="w-2.5 h-2.5" />
+                        <span>Important</span>
+                    </Chip>
+                );
             default:
-                return <Badge variant="secondary" className="text-[10px] font-medium text-muted-foreground">General</Badge>;
+                return (
+                    <Chip variant="caption" color="neutral" className="text-[10px] font-medium">
+                        General
+                    </Chip>
+                );
         }
     };
 
@@ -276,7 +281,11 @@ export default function AnnouncementsIndex({
             event: 'Event',
             general: 'General',
         };
-        return <Badge variant="outline" className="text-[10px] text-muted-foreground">{labels[c] || c}</Badge>;
+        return (
+            <Chip variant="caption" color="gray" className="text-[10px]">
+                {labels[c] || c}
+            </Chip>
+        );
     };
 
     return (
@@ -289,45 +298,54 @@ export default function AnnouncementsIndex({
             {/* Top Toolbar */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
                 <form onSubmit={handleSearchSubmit} data-tour="announcements-search" className="relative w-full sm:w-80">
-                    <Search className="w-4 h-4 absolute left-3 top-2.5 text-muted-foreground" />
                     <Input
                         value={search}
-                        onChange={(e) => setSearch(e.target.value)}
+                        onChange={setSearch}
                         placeholder="Search circulars by keyword..."
-                        className="h-9 pl-9 text-xs rounded-xl border-border/80 focus-visible:ring-primary/20"
+                        leadingIcon={Search}
+                        size="small"
+                        aria-label="Search circulars by keyword"
+                        fieldClassName="rounded-xl"
+                        inputClassName={search ? 'pr-8 text-xs' : 'text-xs'}
                     />
                     {search && (
-                        <button
+                        <Button
                             type="button"
+                            variant="ghost"
+                            size="xs"
+                            iconOnly
+                            leadingIcon={X}
+                            aria-label="Clear search"
                             onClick={() => {
                                 setSearch('');
                                 router.get(route('announcements.index'));
                             }}
-                            className="absolute right-3 top-2.5 text-muted-foreground hover:text-foreground"
-                        >
-                            <X className="w-3.5 h-3.5" />
-                        </button>
+                            className="absolute right-1.5 top-1/2 -translate-y-1/2"
+                        />
                     )}
                 </form>
 
                 <div className="flex items-center gap-2">
                     <Button
                         type="button"
-                        variant="outline"
-                        size="sm"
+                        variant="secondary"
+                        size="small"
+                        leadingIcon={Compass}
                         onClick={() => setIsTourOpen(true)}
                         data-tour="announcements-tour-btn"
-                        className="rounded-xl border-border text-xs h-9 font-medium gap-1.5 text-muted-foreground hover:text-foreground hover:bg-muted/50 cursor-pointer shadow-2xs"
                     >
-                        <Compass className="w-3.5 h-3.5 text-primary" />
-                        <span>Tour Board</span>
+                        Tour Board
                     </Button>
                     {isHR && (
-                        <Button asChild size="sm" data-tour="announcements-publish-btn" className="rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-semibold gap-1.5 shadow-sm text-xs h-9">
-                            <Link href={route('announcements.create')}>
-                                <Plus className="w-4 h-4" />
-                                <span>Publish Circular</span>
-                            </Link>
+                        <Button
+                            type="button"
+                            variant="primary"
+                            size="small"
+                            leadingIcon={Plus}
+                            onClick={() => router.visit(route('announcements.create'))}
+                            data-tour="announcements-publish-btn"
+                        >
+                            Publish Circular
                         </Button>
                     )}
                 </div>
@@ -338,20 +356,19 @@ export default function AnnouncementsIndex({
                 <div data-tour="announcements-category-filters" className="flex flex-wrap items-center gap-1.5">
                     <span className="text-xs font-semibold text-muted-foreground mr-1">Category:</span>
                     {['all', 'policy', 'safety', 'payroll', 'holiday', 'event', 'general'].map((cat) => (
-                        <button
+                        <Button
                             key={cat}
+                            type="button"
+                            variant={selectedCategory === cat ? 'primary' : 'secondary'}
+                            size="xs"
                             onClick={() => {
                                 setSelectedCategory(cat);
                                 applyFilters(cat, selectedPriority);
                             }}
-                            className={`px-3 py-1 rounded-full text-xs font-medium capitalize transition-all ${
-                                selectedCategory === cat
-                                    ? 'bg-primary text-primary-foreground shadow-xs font-semibold'
-                                    : 'bg-muted/40 hover:bg-muted text-muted-foreground border border-border/60'
-                            }`}
+                            className="rounded-full capitalize"
                         >
                             {cat === 'all' ? 'All Categories' : cat}
-                        </button>
+                        </Button>
                     ))}
                 </div>
 
@@ -360,39 +377,37 @@ export default function AnnouncementsIndex({
                 <div data-tour="announcements-priority-filters" className="flex flex-wrap items-center gap-1.5">
                     <span className="text-xs font-semibold text-muted-foreground mr-1 hidden sm:inline">Priority:</span>
                     {['all', 'critical', 'important', 'standard'].map((pri) => (
-                        <button
+                        <Button
                             key={pri}
+                            type="button"
+                            variant={selectedPriority === pri ? 'primary' : 'secondary'}
+                            size="xs"
                             onClick={() => {
                                 setSelectedPriority(pri);
                                 applyFilters(selectedCategory, pri);
                             }}
-                            className={`px-3 py-1 rounded-full text-xs font-medium capitalize transition-all ${
-                                selectedPriority === pri
-                                    ? 'bg-primary text-primary-foreground shadow-xs font-semibold'
-                                    : 'bg-muted/40 hover:bg-muted text-muted-foreground border border-border/60'
-                            }`}
+                            className="rounded-full capitalize"
                         >
                             {pri === 'all' ? 'All Priorities' : pri}
-                        </button>
+                        </Button>
                     ))}
                 </div>
             </div>
 
             {/* Grid of Circular Cards */}
             {announcements.data.length === 0 ? (
-                <Card data-tour="announcements-feed" className="rounded-2xl border-dashed border-2 border-border/80 p-12 text-center bg-card/40">
+                <BoardCard data-tour="announcements-feed" className="rounded-2xl border-dashed border-2 border-border/80 p-12 text-center bg-card/40">
                     <Megaphone className="w-12 h-12 mx-auto text-muted-foreground/30 mb-3" />
                     <h3 className="text-sm font-semibold text-foreground">No circulars found</h3>
                     <p className="text-xs text-muted-foreground mt-1 max-w-sm mx-auto">
                         There are no active company announcements matching your search criteria.
                     </p>
-                </Card>
+                </BoardCard>
             ) : (
                 <div data-tour="announcements-feed" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                     {announcements.data.map((item, idx) => {
-                        const isUnread = !item.is_read_by_user;
                         return (
-                            <Card
+                            <BoardCard
                                 key={item.id}
                                 {...(idx === 0 ? { 'data-tour': 'first-circular-card' } : {})}
                                 className={`rounded-2xl border transition-all duration-200 hover:shadow-md flex flex-col justify-between overflow-hidden bg-card ${
@@ -413,47 +428,52 @@ export default function AnnouncementsIndex({
                                             {getPriorityBadge(item.priority)}
                                             {getCategoryBadge(item.category)}
                                             {item.is_pinned && (
-                                                <Badge variant="outline" className="bg-primary/5 text-primary border-primary/20 text-[9px] font-semibold">
-                                                    <Pin className="w-2 h-2 mr-0.5" /> Pinned
-                                                </Badge>
+                                                <Chip variant="caption" color="blue" className="text-[9px] font-semibold">
+                                                    <Pin className="w-2 h-2" />
+                                                    <span>Pinned</span>
+                                                </Chip>
                                             )}
                                         </div>
 
                                         {isHR && (
                                             <div {...(idx === 0 ? { 'data-tour': 'first-circular-actions' } : {})}>
-                                                <DropdownMenu>
-                                                    <DropdownMenuTrigger asChild>
-                                                        <button className="p-1 rounded-lg hover:bg-accent text-muted-foreground hover:text-foreground cursor-pointer">
-                                                            <MoreHorizontal className="w-4 h-4" />
-                                                        </button>
-                                                    </DropdownMenuTrigger>
-                                                    <DropdownMenuContent align="end" className="w-44 text-xs rounded-xl">
-                                                        <DropdownMenuItem
-                                                            onClick={() => {
+                                                <Dropdown>
+                                                    <DropdownTrigger>
+                                                        <Button
+                                                            type="button"
+                                                            variant="ghost"
+                                                            size="xs"
+                                                            iconOnly
+                                                            leadingIcon={MoreHorizontal}
+                                                            aria-label="Circular actions"
+                                                        />
+                                                    </DropdownTrigger>
+                                                    <DropdownPopover placement="bottom end" aria-label="Circular actions" className="w-44 text-xs">
+                                                        <DropdownItem
+                                                            onSelect={() => {
                                                                 setAnalyticsId(item.id);
                                                                 setAnalyticsTitle(item.title);
                                                             }}
-                                                            className="gap-2 cursor-pointer"
                                                         >
                                                             <Activity className="w-3.5 h-3.5 text-primary" />
                                                             <span>Delivery Audit</span>
-                                                        </DropdownMenuItem>
-                                                        <DropdownMenuItem asChild className="gap-2 cursor-pointer">
-                                                            <Link href={route('announcements.edit', item.id)}>
-                                                                <Pencil className="w-3.5 h-3.5" />
-                                                                <span>Edit Circular</span>
-                                                            </Link>
-                                                        </DropdownMenuItem>
-                                                        <DropdownMenuSeparator />
-                                                        <DropdownMenuItem
-                                                            onClick={() => setDeleteTarget(item)}
-                                                            className="gap-2 text-destructive focus:text-destructive cursor-pointer"
+                                                        </DropdownItem>
+                                                        <DropdownItem
+                                                            onSelect={() => router.visit(route('announcements.edit', item.id))}
+                                                        >
+                                                            <Pencil className="w-3.5 h-3.5" />
+                                                            <span>Edit Circular</span>
+                                                        </DropdownItem>
+                                                        <DropdownDivider />
+                                                        <DropdownItem
+                                                            onSelect={() => setDeleteTarget(item)}
+                                                            className="text-destructive"
                                                         >
                                                             <Trash2 className="w-3.5 h-3.5" />
                                                             <span>Delete</span>
-                                                        </DropdownMenuItem>
-                                                    </DropdownMenuContent>
-                                                </DropdownMenu>
+                                                        </DropdownItem>
+                                                    </DropdownPopover>
+                                                </Dropdown>
                                             </div>
                                         )}
                                     </div>
@@ -498,16 +518,18 @@ export default function AnnouncementsIndex({
                                         </span>
 
                                         {item.attachment_url && (
-                                            <a
+                                            <ButtonLink
                                                 href={item.attachment_url}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
-                                                download
+                                                variant="ghost"
+                                                size="xs"
+                                                leadingIcon={Download}
                                                 onClick={(e) => e.stopPropagation()}
-                                                className="text-[10px] text-primary hover:underline font-semibold flex items-center gap-1"
+                                                className="text-[10px] text-primary px-1.5"
                                             >
-                                                <Download className="w-2.5 h-2.5" /> PDF
-                                            </a>
+                                                PDF
+                                            </ButtonLink>
                                         )}
                                     </div>
 
@@ -516,33 +538,33 @@ export default function AnnouncementsIndex({
                                         className="flex items-center gap-1.5"
                                     >
                                         {item.requires_acknowledgment && (
-                                            <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full flex items-center gap-1 ${
-                                                item.is_acknowledged_by_user
-                                                    ? 'bg-emerald-500/10 text-emerald-600'
-                                                    : 'bg-primary/10 text-primary'
-                                            }`}>
+                                            <Chip
+                                                variant="caption"
+                                                color={item.is_acknowledged_by_user ? 'lime' : 'blue'}
+                                                className="text-[10px] font-semibold"
+                                            >
                                                 <Shield className="w-2.5 h-2.5" />
-                                                {item.is_acknowledged_by_user ? 'Acknowledged' : 'E-Sign'}
-                                            </span>
+                                                <span>{item.is_acknowledged_by_user ? 'Acknowledged' : 'E-Sign'}</span>
+                                            </Chip>
                                         )}
 
                                         {isHR && (
                                             <Button
+                                                type="button"
                                                 variant="ghost"
-                                                size="sm"
+                                                size="xs"
+                                                leadingIcon={Eye}
                                                 onClick={() => {
                                                     setAnalyticsId(item.id);
                                                     setAnalyticsTitle(item.title);
                                                 }}
-                                                className="h-7 px-2 text-[10px] font-medium text-muted-foreground hover:text-foreground gap-1 rounded-lg"
                                             >
-                                                <Eye className="w-3 h-3 text-primary" />
-                                                <span>Audit ({item.reads_count || 0})</span>
+                                                Audit ({item.reads_count || 0})
                                             </Button>
                                         )}
                                     </div>
                                 </div>
-                            </Card>
+                            </BoardCard>
                         );
                     })}
                 </div>
@@ -573,22 +595,16 @@ export default function AnnouncementsIndex({
             />
 
             {/* Delete Confirmation Alert */}
-            <AlertDialog open={deleteTarget !== null} onOpenChange={(open) => !open && setDeleteTarget(null)}>
-                <AlertDialogContent className="rounded-2xl">
-                    <AlertDialogHeader>
-                        <AlertDialogTitle>Delete Circular?</AlertDialogTitle>
-                        <AlertDialogDescription>
-                            Are you sure you want to delete &ldquo;{deleteTarget?.title}&rdquo;? This will remove the circular and all associated compliance records.
-                        </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                        <AlertDialogCancel className="rounded-xl">Cancel</AlertDialogCancel>
-                        <AlertDialogAction onClick={handleDelete} className="bg-destructive hover:bg-destructive/90 rounded-xl">
-                            Delete Circular
-                        </AlertDialogAction>
-                    </AlertDialogFooter>
-                </AlertDialogContent>
-            </AlertDialog>
+            <AlertDialog
+                isOpen={deleteTarget !== null}
+                onOpenChange={(open) => !open && setDeleteTarget(null)}
+                title="Delete Circular?"
+                description={`Are you sure you want to delete "${deleteTarget?.title ?? ''}"? This will remove the circular and all associated compliance records.`}
+                variant="danger"
+                confirmLabel="Delete Circular"
+                cancelLabel="Cancel"
+                onConfirm={handleDelete}
+            />
 
             {/* Guided Tour Spotlight */}
             <InteractiveTour

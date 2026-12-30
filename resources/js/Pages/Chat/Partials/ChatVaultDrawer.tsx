@@ -18,6 +18,13 @@ import {
 } from 'lucide-react';
 import EmployeeAvatar from '@/Components/EmployeeAvatar';
 import EmptyStateVisual from '@/Components/EmptyStateVisual';
+import { Button } from '@/Components/boardui/components/base/buttons/button';
+import { Input } from '@/Components/boardui/components/base/input/input';
+import { Modal, ModalBody, ModalHeader } from '@/Components/boardui/components/base/modal/modal';
+import {
+    SegmentedControl,
+    SegmentedControlItem,
+} from '@/Components/boardui/components/base/segmented-control/segmented-control';
 
 interface MediaItem {
     id: number;
@@ -145,48 +152,44 @@ export default function ChatVaultDrawer({
 
             {/* Segmented Pill Tabs */}
             <div className="px-3 py-2.5 border-b border-gray-200 dark:border-neutral-800 bg-white dark:bg-[#18181b]">
-                <div className="flex p-1 bg-gray-100 dark:bg-neutral-800/80 rounded-xl gap-1">
-                    <button
-                        onClick={() => setActiveTab('files')}
-                        className={`flex-1 py-1.5 text-xs font-medium rounded-lg transition-all flex items-center justify-center gap-1.5 ${
-                            activeTab === 'files'
-                                ? 'bg-white dark:bg-neutral-700 text-[#0066cc] dark:text-blue-400 shadow-xs'
-                                : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
-                        }`}
-                    >
-                        <Paperclip className="w-3.5 h-3.5" />
-                        Files ({vaultData?.files?.length || 0})
-                    </button>
-                    <button
-                        onClick={() => setActiveTab('media')}
-                        className={`flex-1 py-1.5 text-xs font-medium rounded-lg transition-all flex items-center justify-center gap-1.5 ${
-                            activeTab === 'media'
-                                ? 'bg-white dark:bg-neutral-700 text-[#0066cc] dark:text-blue-400 shadow-xs'
-                                : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
-                        }`}
-                    >
-                        <ImageIcon className="w-3.5 h-3.5" />
-                        Media ({vaultData?.media?.length || 0})
-                    </button>
-                    <button
-                        onClick={() => setActiveTab('members')}
-                        className={`flex-1 py-1.5 text-xs font-medium rounded-lg transition-all flex items-center justify-center gap-1.5 ${
-                            activeTab === 'members'
-                                ? 'bg-white dark:bg-neutral-700 text-[#0066cc] dark:text-blue-400 shadow-xs'
-                                : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
-                        }`}
-                    >
-                        <Users className="w-3.5 h-3.5" />
-                        {isDirect ? 'Profile' : `Staff (${vaultData?.members?.length || 0})`}
-                    </button>
-                </div>
+                <SegmentedControl
+                    aria-label="Vault sections"
+                    className="grid w-full grid-cols-3"
+                    selectedKeys={new Set([activeTab])}
+                    onSelectionChange={(keys) => {
+                        const next = Array.from(keys)[0];
+                        if (next === 'files' || next === 'media' || next === 'members') {
+                            setActiveTab(next);
+                        }
+                    }}
+                >
+                    <SegmentedControlItem id="files">
+                        <span className="inline-flex items-center gap-1.5">
+                            <Paperclip className="w-3.5 h-3.5" />
+                            <span>Files ({vaultData?.files?.length || 0})</span>
+                        </span>
+                    </SegmentedControlItem>
+                    <SegmentedControlItem id="media">
+                        <span className="inline-flex items-center gap-1.5">
+                            <ImageIcon className="w-3.5 h-3.5" />
+                            <span>Media ({vaultData?.media?.length || 0})</span>
+                        </span>
+                    </SegmentedControlItem>
+                    <SegmentedControlItem id="members">
+                        <span className="inline-flex items-center gap-1.5">
+                            <Users className="w-3.5 h-3.5" />
+                            <span>{isDirect ? 'Profile' : `Staff (${vaultData?.members?.length || 0})`}</span>
+                        </span>
+                    </SegmentedControlItem>
+                </SegmentedControl>
 
                 {/* Search Bar within Vault */}
                 {(!isDirect || activeTab !== 'members') && (
-                    <div className="mt-2.5 relative">
-                        <Search className="w-3.5 h-3.5 absolute left-3 top-2 text-gray-400" />
-                        <input
-                            type="text"
+                    <div className="mt-2.5">
+                        <Input
+                            leadingIcon={Search}
+                            size="small"
+                            aria-label="Filter vault items"
                             placeholder={
                                 activeTab === 'files'
                                     ? 'Filter documents...'
@@ -195,8 +198,9 @@ export default function ChatVaultDrawer({
                                     : 'Filter photos...'
                             }
                             value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                            className="w-full pl-8 pr-3 py-1 text-xs rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50/50 dark:bg-neutral-900 focus:outline-none focus:border-[#0066cc] focus:ring-1 focus:ring-[#0066cc] dark:text-white transition"
+                            onChange={setSearchQuery}
+                            fieldClassName="rounded-xl"
+                            inputClassName="text-xs"
                         />
                     </div>
                 )}
@@ -391,13 +395,16 @@ export default function ChatVaultDrawer({
 
                                             {/* Action Button: 1-to-1 Direct Chat */}
                                             {!isMe && (
-                                                <button
+                                                <Button
+                                                    type="button"
+                                                    variant="ghost"
+                                                    size="xs"
+                                                    iconOnly
+                                                    leadingIcon={MessageSquare}
+                                                    aria-label={`Start 1-to-1 chat with ${member.name}`}
                                                     onClick={() => onSelectColleague(member)}
-                                                    className="p-1.5 rounded-lg text-gray-400 group-hover:text-[#0066cc] dark:group-hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/50 transition shrink-0"
-                                                    title={`Start 1-to-1 chat with ${member.name}`}
-                                                >
-                                                    <MessageSquare className="w-4 h-4" />
-                                                </button>
+                                                    className="shrink-0"
+                                                />
                                             )}
                                         </div>
                                     );
@@ -409,26 +416,23 @@ export default function ChatVaultDrawer({
             </div>
 
             {/* Image Lightbox Modal */}
-            {previewImage && (
-                <div
-                    className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md"
-                    onClick={() => setPreviewImage(null)}
-                >
-                    <div className="relative max-w-4xl max-h-[90vh]">
-                        <button
-                            onClick={() => setPreviewImage(null)}
-                            className="absolute -top-10 right-0 text-white hover:text-gray-300 transition"
-                        >
-                            <X className="w-6 h-6" />
-                        </button>
+            <Modal
+                isOpen={Boolean(previewImage)}
+                onOpenChange={(open) => !open && setPreviewImage(null)}
+                size="xl"
+                aria-label="Image preview"
+            >
+                <ModalHeader title="Shared Media Preview" />
+                <ModalBody className="flex items-center justify-center">
+                    {previewImage && (
                         <img
                             src={previewImage}
                             alt="Preview"
-                            className="max-h-[85vh] rounded-xl shadow-2xl object-contain"
+                            className="max-h-[75vh] rounded-xl object-contain"
                         />
-                    </div>
-                </div>
-            )}
+                    )}
+                </ModalBody>
+            </Modal>
         </aside>
     );
 }

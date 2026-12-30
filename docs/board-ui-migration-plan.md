@@ -269,21 +269,20 @@
 
 ### Commit 7 — `refactor(ui): migrate forms, dashboard, chat, organization, and settings controls to Board UI`
 
-- [ ] `Pages/Employees/Create.tsx` — full form migration (Inputs, Selects, DatePicker →
-      EthiopianDateField, Textarea, Card, Chip, Separator→Divider, Button).
-- [ ] `Pages/Employees/Edit.tsx` — full form migration (Inputs, Selects, DatePicker, Dialog,
-      AlertDialog, labels, Textarea, Button, Chip, Card).
-- [ ] `Pages/Announcements/Create.tsx` — Card, Input, Label, Switch, Textarea, Chip, Checkbox,
-      Select, Button.
-- [ ] `Pages/Announcements/Edit.tsx` — same.
-- [ ] `Pages/Announcements/Index.tsx` — AlertDialog, DropdownMenu, Card, Input, Chip, Button.
-- [ ] `Pages/Announcements/Show.tsx` — Card, Chip, Button.
-- [ ] `Pages/Chat/DepartmentChat.tsx` + `Partials/ChatVaultDrawer.tsx` +
-      `Partials/ReadReceiptsModal.tsx` — all native inputs/buttons/textarea + sonner.
-- [ ] `Pages/Organization/Structure.tsx`, `EmployeeProfileDrawer.tsx`, `CircleAvatar.tsx` —
-      native controls/drawers.
-- [ ] `Pages/Settings/Index.tsx` — replace remaining raw `<button>`/`<input>`/`<select>`/`<textarea>`
-      with Board UI components (already Board UI-heavy).
+- [x] `Pages/Employees/Create.tsx` — full form migration (Inputs, Selects, DatePicker,
+      NumberField, Textarea, BoardCard, Chip, Divider, Button).
+- [x] `Pages/Employees/Edit.tsx` — full form migration (Inputs, Selects, DatePicker, Modal,
+      AlertDialog, NumberField, Textarea, Button, Chip, BoardCard).
+- [x] `Pages/Announcements/Create.tsx` — BoardCard, Input, Label, Switch, Textarea, SegmentedControl,
+      DatePicker, Checkbox, Select, Button.
+- [x] `Pages/Announcements/Edit.tsx` — same.
+- [x] `Pages/Announcements/Index.tsx` — AlertDialog, Dropdown, BoardCard, Input, Chip, Button, ButtonLink.
+- [x] `Pages/Announcements/Show.tsx` — BoardCard, Chip, SegmentedControl, Button, ButtonLink.
+- [x] `Pages/Chat/DepartmentChat.tsx` + `Partials/ChatVaultDrawer.tsx` +
+      `Partials/ReadReceiptsModal.tsx` — Board UI Modal/SegmentedControl/Input/Textarea/Button/Chip/ProgressCircle + toast.
+- [x] `Pages/Organization/Structure.tsx`, `EmployeeProfileDrawer.tsx`, `CircleAvatar.tsx` —
+      Board UI Drawer/SegmentedControl/Input/Button/StatusChip/Chip.
+- [x] `Pages/Settings/Index.tsx` — replaced remaining raw `<button>` filter toggles with SegmentedControl.
 
 ### Commit 8 — `chore(ui): remove shadcn components and unused UI dependencies`
 
@@ -353,6 +352,6 @@
 | 4 | ✅ Done | Auth pages + profile partials on Board UI; legacy InputError/InputLabel/compat wrappers removed. |
 | 5 | ✅ Done | All 12 management pages & 15+ tables migrated to Board UI (`BoardDataTable`, `Table`, `Modal`, `AlertDialog`, `Dropdown`, `Popover`, `Tabs`, `SegmentedControl`, `BoardChart`, `StatusChip`). |
 | 6 | ✅ Done | Shared `BoardDetailTable` (`BoardSpecTable`/`BoardLedgerTable`) extracted; `Employees/Show.tsx` (8 tables), `Portal/Profile.tsx` (10 tables), and `Portal/LeaveRequests.tsx` migrated to Board UI. |
-| 7 | ⬜ Pending | |
+| 7 | ✅ Done | Forms (`Employees/Create`, `Employees/Edit`, `Announcements/*`), `Chat/*`, `Organization/*`, and `Settings/Index` migrated to Board UI (`npm run build` passed). |
 | 8 | ⬜ Pending | |
 | 9 | ⬜ Pending | |
