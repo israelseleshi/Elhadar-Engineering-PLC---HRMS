@@ -75,7 +75,7 @@ export default function WebPushBanner() {
     if (!visible) return null;
 
     return (
-        <div className="mb-4 p-3.5 sm:p-4 rounded-2xl bg-gradient-to-r from-primary/[0.08] via-primary/[0.04] to-background border border-primary/20 shadow-sm flex items-center justify-between gap-3 animate-in fade-in-50 slide-in-from-top-2">
+        <div className="mb-4 p-3.5 sm:p-4 rounded-2xl bg-gradient-to-r from-primary/[0.08] via-primary/[0.04] to-background border border-primary/20 shadow-sm flex items-center justify-between gap-3 transition-all duration-200">
             <div className="flex items-center gap-3 min-w-0">
                 <div className="w-9 h-9 rounded-xl bg-primary text-primary-foreground flex items-center justify-center shrink-0 shadow-xs">
                     <Bell className="w-4 h-4" />

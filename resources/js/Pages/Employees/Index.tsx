@@ -1196,7 +1196,7 @@ export default function Index({ employees, filters, stats, departments, workplac
 
             {/* Bottom Multi-Select Floating Command Bar */}
             {selectedIds.size > 0 && (
-                <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 bg-zinc-950 dark:bg-zinc-900 text-white px-5 py-2.5 rounded-full shadow-2xl border border-white/10 flex items-center gap-4 animate-in slide-in-from-bottom-5 duration-200">
+                <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 bg-zinc-950 dark:bg-zinc-900 text-white px-5 py-2.5 rounded-full shadow-2xl border border-white/10 flex items-center gap-4 transition-all duration-200">
                     <span className="text-xs font-medium">
                         <strong className="text-white font-semibold">{selectedIds.size}</strong> staff selected
                     </span>

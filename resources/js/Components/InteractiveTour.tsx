@@ -322,7 +322,7 @@ export default function InteractiveTour({
                     width: '360px',
                     maxWidth: 'calc(100vw - 32px)',
                 }}
-                className="z-[9995] bg-card text-card-foreground rounded-2xl border border-border shadow-2xl flex flex-col overflow-hidden transition-all duration-200 ease-out animate-in fade-in zoom-in-95"
+                className="z-[9995] bg-card text-card-foreground rounded-2xl border border-border shadow-2xl flex flex-col overflow-hidden transition-all duration-200 ease-out"
             >
                 {/* Top Progress Strip */}
                 <div className="h-0.5 w-full bg-muted overflow-hidden">

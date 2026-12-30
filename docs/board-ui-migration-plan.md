@@ -286,17 +286,16 @@
 
 ### Commit 8 — `chore(ui): remove shadcn components and unused UI dependencies`
 
-- [ ] Verify zero imports from `@/Components/ui/*` via `git grep`.
-- [ ] Delete `resources/js/Components/ui/` (46 files).
-- [ ] Remove `clsx` usage; replace `cn` with Board UI `cx` (or Tailwind-merge wrapper) and delete
-      unused `lib/utils.ts` import paths (`formatDate`, `formatEthPhone*` preserved in a non-UI util file).
-- [ ] Remove unused `hooks/use-mobile.tsx` if no longer referenced.
-- [ ] Remove from `package.json`: all `@radix-ui/react-*`, `class-variance-authority`, `clsx`,
+- [x] Verify zero imports from `@/Components/ui/*` via `git grep`.
+- [x] Delete `resources/js/Components/ui/` (55 files).
+- [x] Remove `clsx` usage; deleted `cn` helper and preserved `formatDate`, `formatEthPhone*` in `lib/utils.ts`.
+- [x] Remove unused `hooks/use-mobile.tsx`.
+- [x] Remove from `package.json`: all `@radix-ui/react-*`, `class-variance-authority`, `clsx`,
       `cmdk`, `embla-carousel-react`, `input-otp`, `react-day-picker`, `react-resizable-panels`,
-      `sonner`, `vaul`, `tailwindcss-animate`, `@headlessui/react`; remove `tailwindcss-animate`
-      plugin reference in `tailwind.config.js` if no animations rely on it.
-- [ ] Run `npm install` and update lockfile.
-- [ ] Verify `npm run build` passes.
+      `sonner`, `vaul`, `tailwindcss-animate`, `@headlessui/react`; removed `tailwindcss-animate`
+      plugin reference and unused radix accordion keyframes from `tailwind.config.js`.
+- [x] Run `npm install` and update lockfile.
+- [x] Verify `npm run build` passes.
 
 ### Commit 9 — `chore(ui): standardize icons and animation packages`
 
@@ -353,5 +352,5 @@
 | 5 | ✅ Done | All 12 management pages & 15+ tables migrated to Board UI (`BoardDataTable`, `Table`, `Modal`, `AlertDialog`, `Dropdown`, `Popover`, `Tabs`, `SegmentedControl`, `BoardChart`, `StatusChip`). |
 | 6 | ✅ Done | Shared `BoardDetailTable` (`BoardSpecTable`/`BoardLedgerTable`) extracted; `Employees/Show.tsx` (8 tables), `Portal/Profile.tsx` (10 tables), and `Portal/LeaveRequests.tsx` migrated to Board UI. |
 | 7 | ✅ Done | Forms (`Employees/Create`, `Employees/Edit`, `Announcements/*`), `Chat/*`, `Organization/*`, and `Settings/Index` migrated to Board UI (`npm run build` passed). |
-| 8 | ⬜ Pending | |
+| 8 | ✅ Done | Deleted `resources/js/Components/ui/` (55 files) and `hooks/use-mobile.tsx`, removed `clsx`/Radix/HeadlessUI/CVA/sonner/etc. deps (-83 packages), cleaned `tailwind.config.js` & `lib/utils.ts`, verified `npm run build`. |
 | 9 | ⬜ Pending | |
