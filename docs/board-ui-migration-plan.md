@@ -1,0 +1,357 @@
+# Board UI Full Migration Plan
+
+> Goal: migrate **all** native HTML UI and shadcn/ui components across the platform to Board UI,
+> remove shadcn/ui (`resources/js/Components/ui/`) and its dependencies, and standardize icons,
+> animation, and tables on the Board UI design system.
+
+- Branch: `feat/boardui-full-migration`
+- Baseline: `main` @ `972d0bf`
+- Stack: Laravel 12 / PHP 8.4 / Inertia React 18 / TypeScript / Tailwind CSS 3.4
+- Board UI source of truth: `resources/js/Components/boardui` (158 files) + `docs` rules in
+  `resources/js/Components/boardui/boardui.mdc`
+
+---
+
+## 1. Current-State Analysis
+
+### 1.1 Inventory
+
+| Area | Count | Notes |
+| --- | --- | --- |
+| Files importing shadcn/ui (`@/Components/ui/*`) | 45 | 22 distinct shadcn components used |
+| Files in `resources/js/Components/ui/` | 46 | Includes unused primitives and helpers |
+| Pages with native `<table>` markup | 15 | 34 tables total across 14 pages |
+| Pages using Board UI today | 4 | `Portal/Leave`, `Portal/LeaveRequests`, `Portal/Profile`, `Settings/Index` (partial/mixed) |
+| Files using `lucide-react` | ~74 | To be replaced by `@remixicon/react` |
+| Files using `framer-motion` | 6 | To be replaced by `motion/react` |
+| Files using `sonner` | 2 layouts + many `toast()` call sites | Replaced by Board UI toast |
+| `@radix-ui/react-*` packages | 26 | Removed after shadcn deletion |
+| TS/TSX files with raw `<button>` | 52 | Includes legacy wrapper components and pages |
+| TS/TSX files with raw `<input>` / `<select>` / `<textarea>` | 33 / 16 / 11 | Forms and filters |
+
+### 1.2 Foundation gaps identified
+
+1. **Tailwind version mismatch** — Board UI targets Tailwind v4 (`@theme`, `@theme inline`,
+   `@custom-variant`) while the app runs Tailwind 3.4. We stay on Tailwind 3.4 and complete a
+   token bridge instead of a full v4 migration (lower risk, no style regression).
+2. **Missing token utilities** — ~31 Board UI semantic color utilities used by Board UI components
+   are missing or only partially backfilled in `resources/css/app.css` (hover/variant forms do not
+   compile without Tailwind color entries).
+3. **`.bui-table` CSS not ported** — the scoped table stylesheet in
+   `resources/js/Components/boardui/styles/globals.css` (~lines 726–764) is not loaded by the app,
+   so Board UI `Table` renders unstyled.
+4. **Missing `react-aria-components` direct dependency** — resolved transitively at `1.22.1`;
+   add as a direct dependency so installs are deterministic.
+5. **Missing shared wrappers** — no generic Board UI `Card`, `DataTable` (Board UI Table + TanStack),
+   status badge (`Chip` + `StatusDot`), chart (`Recharts` + Board UI tokens), Ethiopian date field
+   (`DatePicker` + EC/GC adapter), or toast re-export.
+6. **Demo-only data table** — `components/application/data-table/data-table.tsx` is a hardcoded
+   `DataTableExample`, not a reusable generic table.
+7. **Theme system** — app uses custom `data-dark-tone` (`material`, `obsidian`, `charcoal`,
+   `titanium`, `velvet`) + `next-themes` class toggle. This mechanism is preserved; Board UI tokens
+   must resolve through the app's CSS variables so all dark tones keep working.
+
+---
+
+## 2. Design Decisions
+
+| Decision | Rationale |
+| --- | --- |
+| Keep Tailwind 3.4, complete token bridge | Avoid risky v4 upgrade during a UI-wide migration |
+| Add app wrappers under `resources/js/Components/board/` | Generic, reusable, built strictly on Board UI primitives/tokens |
+| `BoardCard` | Board UI has no Card primitive; token-based surface wrapper |
+| `BoardDataTable` | Generic Board UI `Table` + TanStack table (sorting/filtering/pagination) |
+| `StatusChip` | Maps status strings to `Chip` colors + `StatusDot` |
+| `BoardChart` | Keep Recharts engine, restyle with Board UI chart tokens + tooltip/legend |
+| `EthiopianDateField` | Board UI `DatePicker` + `CalendarDate` + EC/GC conversion |
+| Toast re-export | `Toaster`/`toast` from Board UI `base/toast/toast` (same call signatures as `sonner`) |
+| Keep `@tanstack/react-table`, `motion`, `@remixicon/react`, `@internationalized/date`, `recharts`, `tailwind-merge`, `three` | Used by Board UI or app wrappers |
+| Add direct `react-aria-components` `^1.22.1` | Already resolved transitively; pin explicitly |
+| Remove Radix, Headless UI, CVA, cmdk, embla, input-otp, react-day-picker, react-resizable-panels, sonner, vaul, clsx, tailwindcss-animate, lucide-react, framer-motion | Replaced by Board UI / Remix Icon / motion |
+| Replace `clsx` usage with Board UI `cx` (`utils/cx`) | Single styling utility |
+| Remove `react-hook-form`, `@hookform/resolvers`, `zod` if confirmed unused | Dead dependencies |
+| Keep `next-themes` | Preserves existing theme provider + `data-dark-tone` behavior |
+
+### 2.1 Component mapping (shadcn / native → Board UI)
+
+| shadcn / native | Board UI replacement |
+| --- | --- |
+| `Button` / `<button>` | `Button` (`variant`: `primary/secondary/ghost/danger`, `size`: `medium/small/xs`, `leadingIcon`/`trailingIcon` from Remix Icon) |
+| `Button` as link | `ButtonLink` or `<Link>` styled with Board UI classes / `LinkButton` |
+| `Input` / `<input>` | `Input` (`label`, `hint`, `errorMessage`, `onChange(value)`) |
+| `Textarea` / `<textarea>` | `Textarea` (same value-based onChange) |
+| `Label` / `<label>` | `Input` / `Select` / `Checkbox` built-in `label`, or Board UI `Label` |
+| `Select` | `Select` + `SelectItem id` (`selectedKey` / `onSelectionChange`) |
+| `Checkbox` | `Checkbox` (`isSelected` / `onChange(isSelected)`) |
+| `Switch` | `Switch` (`isSelected` / `onChange(isSelected)`) |
+| `Badge` | `Chip` + `StatusDot` (or `Badge` for numeric counts), `StatusChip` wrapper for status strings |
+| `Card` | `BoardCard` wrapper (Header/Title/Description/Content/Footer subcomponents) |
+| `Dialog` | `Modal` + `ModalHeader` / `ModalBody` / `ModalFooter` |
+| `AlertDialog` | `AlertDialog` (`isOpen`, `onOpenChange`, `title`, `description`, `confirmLabel`, `onConfirm`) |
+| `Sheet` | `Drawer` |
+| `Dropdown Menu` | `Dropdown`, `DropdownTrigger`, `DropdownPopover`, `DropdownItem`, `DropdownDivider` |
+| `Popover` | `PopoverTrigger`, `Popover`, `PopoverHeader`, `PopoverFooter` |
+| `Tabs` | `Tabs`, `TabList`, `Tab`, `TabPanel` (`selectedKey` / `onSelectionChange`) |
+| `Table` / `<table>` | `Table`, `TableHeader`, `TableColumn`, `TableBody`, `TableRow`, `TableCell` (requires `aria-label` / `selectionMode`) |
+| `Separator` | `Divider` |
+| `Progress` | `ProgressBar` / `ProgressTrack` / `ProgressCircle` |
+| `Calendar` / `DatePicker` / `<input type=date>` | `EthiopianDateField` / Board UI `DatePicker` |
+| `Chart` (Recharts + shadcn ChartContainer) | `BoardChart` wrapper |
+| `Sonner` / `toast` | Board UI `Toaster` + `toast` |
+| `lucide-react` icons | `@remixicon/react` icons |
+| `framer-motion` | `motion/react` |
+| `cn` (`clsx` + `tailwind-merge`) | Board UI `cx` (with Tailwind merge if needed) |
+
+### 2.2 Board UI API gotchas
+
+- `Button` icons are component references: `leadingIcon={RiAddLine}`, not JSX.
+- `Input`, `Textarea`, `SearchField` call `onChange(value: string)` (not the DOM event).
+  For `useForm` handlers use `setData('field', value)`.
+- `Select` needs `selectedKey` (string) and `onSelectionChange={(key) => ...}`; `SelectItem id`.
+  Empty option needs a sentinel string (e.g. `"__none__"`).
+- `Checkbox` / `Switch` use `isSelected` + `onChange(selected: boolean)`.
+- `Tabs` use `selectedKey` + `onSelectionChange`; do not render `TabPanel` unless needed.
+- `Modal` is controlled: `isOpen={open}` + `onOpenChange={setOpen}`; content rendered inside
+  `ModalHeader` / `ModalBody` / `ModalFooter`. Use `AlertDialog` for destructive confirms.
+- `Dropdown` is controlled or internal via `DropdownTrigger` / `DropdownPopover`.
+- `Table` is React Aria Table: must have `aria-label` (or `aria-labelledby`) and can require
+  `selectionMode="none"`. `TableColumn` uses `isRowHeader` on the first column where appropriate
+  (must be valid render children — avoid passing functions/JSX arrays directly where collection
+  components inspect static children; for dynamic columns, use `<TableColumn key=...>` inside
+  `.map()` — React Aria supports this at runtime; for complex cases use the generic
+  `BoardDataTable`).
+- `Badge` is numeric only; use `Chip` for text statuses.
+- `AlertDialog` closes automatically after sync `onConfirm`; async promises keep it open.
+
+---
+
+## 3. Detailed Table Inventory (34 tables)
+
+| # | Page | Table | Current implementation | Target |
+| --- | --- | --- | --- | --- |
+| 1 | `Pages/Employees/Show.tsx` | Career specification | native `<table>` | Board UI `Table` via shared detail table component |
+| 2 | `Pages/Employees/Show.tsx` | Education / certification / licensing | native `<table>` | Board UI `Table` |
+| 3 | `Pages/Employees/Show.tsx` | Appraisal & disciplinary | native `<table>` | Board UI `Table` |
+| 4 | `Pages/Employees/Show.tsx` | Earnings / allowances | native `<table>` | Board UI `Table` |
+| 5 | `Pages/Employees/Show.tsx` | Statutory tax / pension | native `<table>` | Board UI `Table` |
+| 6 | `Pages/Employees/Show.tsx` | Annual leave entitlement | native `<table>` | Board UI `Table` |
+| 7 | `Pages/Employees/Show.tsx` | Retirement forecast | native `<table>` | Board UI `Table` |
+| 8 | `Pages/Employees/Show.tsx` | Termination record | native `<table>` | Board UI `Table` |
+| 9 | `Pages/Portal/Profile.tsx` | Career specification | native `<table>` | Board UI `Table` (shared detail table) |
+| 10 | `Pages/Portal/Profile.tsx` | Education | native `<table>` | Board UI `Table` (shared) |
+| 11 | `Pages/Portal/Profile.tsx` | Appraisal / disciplinary | native `<table>` | Board UI `Table` (shared) |
+| 12 | `Pages/Portal/Profile.tsx` | Earnings | native `<table>` | Board UI `Table` (shared) |
+| 13 | `Pages/Portal/Profile.tsx` | Statutory tax / pension | native `<table>` | Board UI `Table` (shared) |
+| 14 | `Pages/Portal/Profile.tsx` | Annual leave entitlement | native `<table>` | Board UI `Table` (shared) |
+| 15 | `Pages/Portal/Profile.tsx` | Leave applications | native `<table>` | Board UI `Table` |
+| 16 | `Pages/Portal/Profile.tsx` | Retirement forecast | native `<table>` | Board UI `Table` (shared) |
+| 17 | `Pages/Portal/Profile.tsx` | Termination record | native `<table>` | Board UI `Table` (shared) |
+| 18 | `Pages/Portal/Profile.tsx` | Discrepancy reports | native `<table>` | Board UI `Table` |
+| 19 | `Pages/Employees/Index.tsx` | Master employee table | shadcn `Table` + TanStack | Board UI `BoardDataTable` |
+| 20 | `Pages/Employees/Index.tsx` | Import preview table (dialog) | native `<table>` | Board UI `Table` |
+| 21 | `Pages/Import/Index.tsx` | Simulation preview | native `<table>` | Board UI `Table` |
+| 22 | `Pages/Import/Index.tsx` | Recent ingestion audits | native `<table>` | Board UI `Table` |
+| 23 | `Pages/Leave/Index.tsx` | Leave ledger | shadcn `Table` | Board UI `Table` |
+| 24 | `Pages/Leave/Index.tsx` | Pending requests | shadcn `Table` | Board UI `Table` |
+| 25 | `Pages/Leave/Index.tsx` | Recent decisions history | shadcn `Table` | Board UI `Table` |
+| 26 | `Pages/Audit/Index.tsx` | Audit logs | shadcn `Table` | Board UI `Table` |
+| 27 | `Pages/Contracts/Index.tsx` | Contracts | shadcn `Table` | Board UI `Table` |
+| 28 | `Pages/Dashboard.tsx` | Pending profile updates | shadcn `Table` | Board UI `Table` |
+| 29 | `Pages/NewEmployees/Index.tsx` | New hires | shadcn `Table` | Board UI `Table` |
+| 30 | `Pages/Portal/Leave.tsx` | My leave requests | shadcn `Table` | Board UI `Table` |
+| 31 | `Pages/Probation/Index.tsx` | Probation candidates | shadcn `Table` | Board UI `Table` |
+| 32 | `Pages/Promotions/Index.tsx` | Promotions ledger | shadcn `Table` | Board UI `Table` |
+| 33 | `Pages/Separations/Index.tsx` | Separations / settlement ledger | shadcn `Table` | Board UI `Table` |
+| 34 | `Pages/Training/Index.tsx` | Training registry | shadcn `Table` | Board UI `Table` |
+
+---
+
+## 4. Commit Sequence & Step-by-Step Checklist
+
+### Commit 1 — `chore(ui): wire Board UI tokens, table styles, and React Aria dependency`
+
+- [x] Add `react-aria-components` as a direct dependency (already listed in `package.json`; verify lockfile).
+- [x] Extend `tailwind.config.js` color/typography/shadow/radius tokens so all Board UI semantic
+      utilities compile (`background-*`, `border-*`, `text-*`, `status-*`, `notification-*`,
+      `badge-*`, `chart-*`, `button-*`, `foreground-*`, `separator-border`, `accent-500..900`,
+      `control-indicator-*`, `switch-*`, `segmented-control-*`, `theme-toggle-*`, etc.).
+- [x] Define light + dark semantic CSS variables in `resources/css/app.css` mapped onto the
+      existing `data-dark-tone` palette; keep existing shadcn vars for backwards compatibility
+      until commit 8.
+- [x] Add Board UI typography scale (`text-title-*`, `text-display-*`, `text-body-*`,
+      `text-caption-*`, `text-headline-*`) used by Board UI components.
+- [x] Port `.bui-table` rules from `boardui/styles/globals.css` into `app.css`.
+- [x] Add missing keyframes/animation helpers needed by Board UI components (`animate-cell-pop`,
+      `animate-bar-rise`, `animate-chart-reveal`, scrollbar helpers, etc. as referenced).
+- [x] Verify `npm run build` passes.
+
+### Commit 2 — `feat(ui): add Board UI wrapper components (card, data table, status chip, chart, Ethiopian date field)`
+
+- [ ] Create `resources/js/Components/board/BoardCard.tsx` (BoardCard, BoardCardHeader,
+      BoardCardTitle, BoardCardDescription, BoardCardContent, BoardCardFooter).
+- [ ] Create `resources/js/Components/board/BoardDataTable.tsx` (generic TanStack + Board UI Table:
+      sorting, column visibility/empty state, pagination controls, row actions).
+- [ ] Create `resources/js/Components/board/StatusChip.tsx` (status string → `Chip` color +
+      `StatusDot`, covers Pending/Approved/Rejected/Active/Inactive/Expired/etc.).
+- [ ] Create `resources/js/Components/board/BoardChart.tsx` (Recharts container, tooltip, legend
+      styled with Board UI chart tokens; drop-in replacement for shadcn chart).
+- [ ] Create `resources/js/Components/board/EthiopianDateField.tsx` (Board UI `DatePicker` +
+      GC/EC adapter using `lib/ethiopianDate.ts`; supports string value/onChange and optional EC display).
+- [ ] Create `resources/js/Components/board/toast.ts` re-exporting Board UI `toast` + `Toaster`.
+- [ ] Create `resources/js/Components/board/index.ts` barrel export.
+- [ ] Rebuild `Components/ViewToggle.tsx` and `Components/ExcelColumnFilter.tsx` on Board UI.
+- [ ] Verify `npm run build` passes.
+
+### Commit 3 — `refactor(ui): migrate shared components and layouts to Board UI`
+
+- [ ] `Layouts/AuthenticatedLayout.tsx` — Board UI Button, Board UI `Toaster`, remove sonner/shadcn.
+- [ ] `Layouts/PortalLayout.tsx` — same.
+- [ ] `Layouts/GuestLayout.tsx` — review/align.
+- [ ] `Components/AnnouncementAnalyticsDrawer.tsx` — Board UI Modal + Table + Button + Chip.
+- [ ] `Components/AnnouncementReaderModal.tsx` — Board UI Modal + Chip + Button + Divider.
+- [ ] `Components/NotificationBell.tsx` — Board UI Popover/Dropdown + Button + Chip.
+- [ ] `Components/NoticeBoardWidget.tsx` — Board UI Chip + buttons.
+- [ ] `Components/ReinstateEmployeeDialog.tsx` — Board UI Modal/AlertDialog + Input/Textarea/Select/Checkbox/Chip.
+- [ ] `Components/InteractiveTour.tsx`, `PageTourButton.tsx` — Board UI Button.
+- [ ] `Components/WebPushBanner.tsx` — Board UI Button.
+- [ ] `Components/PasswordInput.tsx` — Board UI Input/TextField.
+- [ ] `Components/TextInput.tsx`, `Checkbox.tsx` — Board UI Input / Checkbox (keep thin compat wrapper if still imported).
+- [ ] `Components/ThemeToggle.tsx` — Board UI tokens/buttons, preserve `data-dark-tone` mechanism.
+- [ ] `Components/EthiopianDatePicker.tsx` — delegate to `EthiopianDateField`.
+- [ ] `Components/EmptyStateVisual.tsx`, `EmployeeAvatar.tsx`, `ApplicationLogo.tsx`, `AssignedVehicleCard.tsx`, `LeaveFoldEnvelopeStage.tsx` — remove shadcn/native UI usage if any.
+- [ ] Delete legacy unused native components: `Modal.tsx`, `Dropdown.tsx`, `NavLink.tsx`,
+      `ResponsiveNavLink.tsx`, `InputLabel.tsx`, `InputError.tsx`, `PrimaryButton.tsx`,
+      `SecondaryButton.tsx`, `DangerButton.tsx` once no imports remain.
+- [ ] Verify `npm run build` passes.
+
+### Commit 4 — `refactor(ui): migrate auth and profile screens to Board UI`
+
+- [ ] `Pages/Auth/Login.tsx` — Board UI Input/Checkbox/Button.
+- [ ] `Pages/Auth/ForgotPassword.tsx` — Board UI Input/Button.
+- [ ] `Pages/Auth/ResetPassword.tsx` — Board UI Input/Button.
+- [ ] `Pages/Auth/ConfirmPassword.tsx` — Board UI Input/Button.
+- [ ] `Pages/Auth/FirstPasswordChange.tsx` — Board UI Input/Button.
+- [ ] `Pages/Auth/VerifyEmail.tsx` — Board UI Button.
+- [ ] `Pages/Profile/Edit.tsx` + `Partials/UpdateProfileInformationForm.tsx`,
+      `UpdatePasswordForm.tsx`, `DeleteUserForm.tsx` — Board UI Input/Modal/AlertDialog/Button.
+- [ ] Verify `npm run build` passes.
+
+### Commit 5 — `refactor(ui): migrate management tables to Board UI`
+
+- [ ] `Pages/Employees/Index.tsx` — `BoardDataTable` master table + Board UI Table import preview
+      dialog + Board UI Sheet→Drawer + Select/Input/Checkbox/Button/Chip.
+- [ ] `Pages/Import/Index.tsx` — both tables (`Table`), Input/Button/Chip.
+- [ ] `Pages/Leave/Index.tsx` — 3 tables + Dialogs (leave detail, edit balance, history),
+      Tabs, Checkbox, Select, Input, Textarea, Chip, Button.
+- [ ] `Pages/Audit/Index.tsx` — audit table + date filters (Popover/Calendar → Board UI
+      DatePicker/EthiopianDateField), Select, Input, Modal, Chip, Button.
+- [ ] `Pages/Contracts/Index.tsx` — contracts table + Modal/Textarea/Input/Chip/Button.
+- [ ] `Pages/Dashboard.tsx` — pending profile updates table, AlertDialog, BoardChart, chips,
+      buttons; preserve dashboard widgets (NoticeBoardWidget, InteractiveTour).
+- [ ] `Pages/NewEmployees/Index.tsx` — new hires table + filters.
+- [ ] `Pages/Portal/Leave.tsx` — my leave requests table + shadcn form controls → Board UI.
+- [ ] `Pages/Probation/Index.tsx` — candidates table + AlertDialog.
+- [ ] `Pages/Promotions/Index.tsx` — promotions ledger table + form controls.
+- [ ] `Pages/Separations/Index.tsx` — separations table + dialogs/dropdowns/checkboxes/selects.
+- [ ] `Pages/Training/Index.tsx` — training registry table + dialog/select/input.
+- [ ] Verify `npm run build` passes.
+
+### Commit 6 — `refactor(ui): migrate employee detail and portal profile tables to Board UI`
+
+- [ ] Extract shared Board UI detail-table components for `Employees/Show.tsx` (8 tables) and
+      `Portal/Profile.tsx` (10 tables).
+- [ ] `Pages/Employees/Show.tsx` — all 8 tables + Tabs, AlertDialog, Input, Button, Chip, Card.
+- [ ] `Pages/Portal/Profile.tsx` — all 10 tables + Tabs, Dialogs, AlertDialog, Textarea, Input,
+      Select, Button, Chip, Card.
+- [ ] `Pages/Portal/LeaveRequests.tsx` — Dialog + Card + Chip + Label.
+- [ ] Verify `npm run build` passes.
+
+### Commit 7 — `refactor(ui): migrate forms, dashboard, chat, organization, and settings controls to Board UI`
+
+- [ ] `Pages/Employees/Create.tsx` — full form migration (Inputs, Selects, DatePicker →
+      EthiopianDateField, Textarea, Card, Chip, Separator→Divider, Button).
+- [ ] `Pages/Employees/Edit.tsx` — full form migration (Inputs, Selects, DatePicker, Dialog,
+      AlertDialog, labels, Textarea, Button, Chip, Card).
+- [ ] `Pages/Announcements/Create.tsx` — Card, Input, Label, Switch, Textarea, Chip, Checkbox,
+      Select, Button.
+- [ ] `Pages/Announcements/Edit.tsx` — same.
+- [ ] `Pages/Announcements/Index.tsx` — AlertDialog, DropdownMenu, Card, Input, Chip, Button.
+- [ ] `Pages/Announcements/Show.tsx` — Card, Chip, Button.
+- [ ] `Pages/Chat/DepartmentChat.tsx` + `Partials/ChatVaultDrawer.tsx` +
+      `Partials/ReadReceiptsModal.tsx` — all native inputs/buttons/textarea + sonner.
+- [ ] `Pages/Organization/Structure.tsx`, `EmployeeProfileDrawer.tsx`, `CircleAvatar.tsx` —
+      native controls/drawers.
+- [ ] `Pages/Settings/Index.tsx` — replace remaining raw `<button>`/`<input>`/`<select>`/`<textarea>`
+      with Board UI components (already Board UI-heavy).
+
+### Commit 8 — `chore(ui): remove shadcn components and unused UI dependencies`
+
+- [ ] Verify zero imports from `@/Components/ui/*` via `git grep`.
+- [ ] Delete `resources/js/Components/ui/` (46 files).
+- [ ] Remove `clsx` usage; replace `cn` with Board UI `cx` (or Tailwind-merge wrapper) and delete
+      unused `lib/utils.ts` import paths (`formatDate`, `formatEthPhone*` preserved in a non-UI util file).
+- [ ] Remove unused `hooks/use-mobile.tsx` if no longer referenced.
+- [ ] Remove from `package.json`: all `@radix-ui/react-*`, `class-variance-authority`, `clsx`,
+      `cmdk`, `embla-carousel-react`, `input-otp`, `react-day-picker`, `react-resizable-panels`,
+      `sonner`, `vaul`, `tailwindcss-animate`, `@headlessui/react`; remove `tailwindcss-animate`
+      plugin reference in `tailwind.config.js` if no animations rely on it.
+- [ ] Run `npm install` and update lockfile.
+- [ ] Verify `npm run build` passes.
+
+### Commit 9 — `chore(ui): standardize icons and animation packages`
+
+- [ ] Replace `lucide-react` imports with `@remixicon/react` equivalents in all files (~74).
+- [ ] Replace `framer-motion` imports with `motion/react` (~6 files) and delete the
+      `framer-motion` module augmentation from `types/boardui-shims.d.ts`.
+- [ ] Remove `lucide-react`, `framer-motion` from `package.json`.
+- [ ] Check `react-hook-form`, `@hookform/resolvers`, `zod` usage; remove if unused.
+- [ ] Check `next-themes` usage; keep if theme provider still uses it, otherwise replace with
+      existing `ThemeProvider` context and remove.
+- [ ] Run `npm install`.
+- [ ] Verify `npm run build` passes.
+
+### Final Verification Gates
+
+- [ ] `git grep "@/Components/ui/"` returns zero matches.
+- [ ] `git grep "<table"` returns zero matches outside Board UI.
+- [ ] `git grep -E "<(button|input|select|textarea)[ >]"` in `resources/js` (excluding boardui and
+      intentional hidden file inputs / test files) reviewed and minimized.
+- [ ] `git grep "lucide-react\|framer-motion\|sonner\|@radix-ui\|@headlessui"` returns zero matches
+      in app code/package.json.
+- [ ] `npm run build` passes (tsc + vite).
+- [ ] Backend tests green: `php artisan test --compact` (or targeted suite if runtime long).
+- [ ] Manual/visual smoke check of key pages (Dashboard, Employees Index/Show/Create/Edit,
+      Leave Index, Portal Leave/Profile, Settings, Login, Chat, Organization, Announcements).
+- [ ] All checklist items above checked off; commits pushed to `origin/main`.
+
+---
+
+## 5. Risks & Mitigations
+
+| Risk | Mitigation |
+| --- | --- |
+| Board UI components rely on Tailwind v4 utilities missing in v3 | Complete token bridge first; verify via build + visual smoke test |
+| Dark themes (`data-dark-tone`) break Board UI tokens | Map Board UI vars to existing palette variables in `:root` and every dark tone |
+| `Input.onChange` signature mismatch breaks forms | Convert all handlers to value-based `setData(field, value)`; type-check via `tsc` |
+| React Aria `Select` requires string keys / sentinel for empty | Use `__none__` sentinel and map back to `null`/`''` |
+| React Aria `Table` collection children with `.map()` | Prefer static JSX children or `BoardDataTable` generic wrapper; verify runtime |
+| `AlertDialog` closes on sync confirm causing navigation race | Pass async `onConfirm` when router calls need dialog to stay; or call router then close |
+| Large file count causes regressions | Migrate in small commits, run `npm run build` after every commit, grep gates |
+| Legacy component deletion breaks forgotten imports | Delete only after `git grep` confirms zero imports |
+| Icon replacement changes visual semantics | Build a Lucide→Remix Icon mapping table; review key screens visually |
+
+---
+
+## 6. Progress Log
+
+| Commit | Status | Notes |
+| --- | --- | --- |
+| 1 | ⬜ Pending | |
+| 2 | ⬜ Pending | |
+| 3 | ⬜ Pending | |
+| 4 | ⬜ Pending | |
+| 5 | ⬜ Pending | |
+| 6 | ⬜ Pending | |
+| 7 | ⬜ Pending | |
+| 8 | ⬜ Pending | |
+| 9 | ⬜ Pending | |
