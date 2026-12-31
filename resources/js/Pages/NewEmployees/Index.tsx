@@ -305,9 +305,11 @@ export default function Index({ newHires, filters, stats, departments, workplace
                             <SelectItem id="__all__">All Workplaces ({workplaces.length > 0 ? workplaces.length : 'All'})</SelectItem>
                             <SelectItem id="H.O">Head Office (H.O)</SelectItem>
                             <SelectItem id="Project">All Project Sites</SelectItem>
-                            {workplaces.filter((w) => w !== 'H.O' && w !== 'Head Office').map((w) => (
-                                <SelectItem key={w} id={w}>{w}</SelectItem>
-                            ))}
+                            {Array.from(new Set(workplaces))
+                                .filter((w) => w && w !== 'H.O' && w !== 'Head Office' && w !== 'Project')
+                                .map((w) => (
+                                    <SelectItem key={w} id={w}>{w}</SelectItem>
+                                ))}
                         </Select>
 
                         <div className="flex flex-wrap gap-2">

@@ -438,15 +438,11 @@ export default function AnnouncementsIndex({
                                         {isHR && (
                                             <div {...(idx === 0 ? { 'data-tour': 'first-circular-actions' } : {})}>
                                                 <Dropdown>
-                                                    <DropdownTrigger>
-                                                        <Button
-                                                            type="button"
-                                                            variant="ghost"
-                                                            size="xs"
-                                                            iconOnly
-                                                            leadingIcon={RiMoreLine}
-                                                            aria-label="Circular actions"
-                                                        />
+                                                    <DropdownTrigger
+                                                        className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-text-secondary transition-colors hover:bg-background-secondary-hover hover:text-text-primary"
+                                                        aria-label="Circular actions"
+                                                    >
+                                                        <RiMoreLine className="h-4 w-4" aria-hidden />
                                                     </DropdownTrigger>
                                                     <DropdownPopover placement="bottom end" aria-label="Circular actions" className="w-44 text-xs">
                                                         <DropdownItem

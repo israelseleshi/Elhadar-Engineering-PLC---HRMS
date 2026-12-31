@@ -805,9 +805,11 @@ export default function Index({ employees, filters, stats, departments, workplac
                             ) : null}
                             <SelectItem id="Head Office">Head Office (H.O)</SelectItem>
                             <SelectItem id="Project">All Project Sites</SelectItem>
-                            {workplaces.filter(w => w !== 'H.O' && w !== 'Head Office').map((w) => (
-                                <SelectItem key={w} id={w}>{w}</SelectItem>
-                            ))}
+                            {Array.from(new Set(workplaces))
+                                .filter((w) => w && w !== 'H.O' && w !== 'Head Office' && w !== 'Project')
+                                .map((w) => (
+                                    <SelectItem key={w} id={w}>{w}</SelectItem>
+                                ))}
                         </Select>
                     </div>
 
