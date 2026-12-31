@@ -169,6 +169,8 @@ class StatutoryCalculationsTest extends TestCase
 
     public function test_annual_leave_prorates_first_year_of_service(): void
     {
+        Carbon::setTestNow(Carbon::parse('2026-07-15'));
+
         $dept = Department::create(['name' => 'Operations Dept']);
 
         // 6 months service -> 16 * (6 / 12) = 8.0 days

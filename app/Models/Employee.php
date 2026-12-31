@@ -44,6 +44,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property float $carried_over_days
  * @property float $available_annual_days
  * @property float $carried_over_days
+ * @property array<int, array{id: int, created_at: string|null, adjusted_by: string, reason: string, old: array{entitled_days: float, carried_over_days: float, taken_days: float, remaining_days: float}, new: array{entitled_days: float, carried_over_days: float, taken_days: float, remaining_days: float}}> $balance_adjustments
  * @property int|null $days_until_expiration
  * @property bool $is_expired
  * @property bool $is_critical

@@ -112,7 +112,7 @@ class LeaveLedgerService
                 ? $balance->adjustments->take(10)->map(fn ($adjustment) => [
                     'id' => $adjustment->id,
                     'created_at' => $adjustment->created_at?->toDateTimeString(),
-                    'adjusted_by' => $adjustment->adjustedBy?->name ?? 'System',
+                    'adjusted_by' => $adjustment->adjustedBy !== null ? $adjustment->adjustedBy->name : 'System',
                     'reason' => $adjustment->reason,
                     'old' => [
                         'entitled_days' => (float) $adjustment->old_entitled_days,
