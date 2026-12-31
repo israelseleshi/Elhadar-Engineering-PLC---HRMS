@@ -574,7 +574,7 @@ export default function Index({
                         {viewMode === 'table' ? (
                         <Table aria-label="Staff leave balances" selectionMode="none">
                             <TableHeader>
-                                <TableColumn isRowHeader={false} className="w-24 text-xs font-semibold text-muted-foreground">
+                                <TableColumn isRowHeader className="w-24 text-xs font-semibold text-muted-foreground">
                                     <ExcelColumnFilter
                                         title="File no"
                                         enableSort
@@ -890,7 +890,7 @@ export default function Index({
                         <div className="overflow-x-auto">
                             <Table aria-label="Pending leave requests" selectionMode="none">
                                 <TableHeader className="bg-muted/40">
-                                    <TableColumn isRowHeader={false} className="text-xs font-semibold text-muted-foreground">Staff Member</TableColumn>
+                                    <TableColumn isRowHeader className="text-xs font-semibold text-muted-foreground">Staff Member</TableColumn>
                                     <TableColumn isRowHeader={false} className="text-xs font-semibold text-muted-foreground">Leave Type</TableColumn>
                                     <TableColumn isRowHeader={false} className="text-xs font-semibold text-muted-foreground">Duration &amp; Dates</TableColumn>
                                     <TableColumn isRowHeader={false} className="text-xs font-semibold text-muted-foreground">Handover &amp; Contact</TableColumn>
@@ -1010,7 +1010,7 @@ export default function Index({
                         <div className="overflow-x-auto">
                             <Table aria-label="Recent leave decisions history" selectionMode="none">
                                 <TableHeader className="bg-muted/40">
-                                    <TableColumn isRowHeader={false} className="text-xs font-semibold text-muted-foreground">Staff Member</TableColumn>
+                                    <TableColumn isRowHeader className="text-xs font-semibold text-muted-foreground">Staff Member</TableColumn>
                                     <TableColumn isRowHeader={false} className="text-xs font-semibold text-muted-foreground">Type &amp; Period</TableColumn>
                                     <TableColumn isRowHeader={false} className="text-xs font-semibold text-muted-foreground">Balance Impact</TableColumn>
                                     <TableColumn isRowHeader={false} className="text-xs font-semibold text-muted-foreground">Decision</TableColumn>

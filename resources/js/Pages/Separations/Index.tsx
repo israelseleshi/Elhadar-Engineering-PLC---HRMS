@@ -361,7 +361,7 @@ export default function Index({
                 {viewMode === 'table' ? (
                 <Table aria-label="Separations and severance ledger" selectionMode="none" className="[&_td]:px-3 [&_th]:px-3">
                     <TableHeader>
-                        <TableColumn isRowHeader={false} className="whitespace-nowrap">
+                        <TableColumn isRowHeader className="whitespace-nowrap">
                             <ExcelColumnFilter
                                 title="File no"
                                 enableSort

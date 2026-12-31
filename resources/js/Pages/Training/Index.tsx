@@ -198,8 +198,7 @@ export default function Index({ records, filters, stats, employees, institutions
                 {viewMode === 'table' ? (
                 <Table aria-label="Training records">
                     <TableHeader>
-                        <TableRow>
-                            <TableColumn className="w-24">
+                            <TableColumn isRowHeader className="w-24">
                                 <ExcelColumnFilter
                                     title="File no"
                                     enableSort
@@ -277,7 +276,6 @@ export default function Index({ records, filters, stats, employees, institutions
                                 />
                             </TableColumn>
                             <TableColumn className="text-right"><span className="sr-only">Actions</span></TableColumn>
-                        </TableRow>
                     </TableHeader>
                     <TableBody
                         renderEmptyState={() => (

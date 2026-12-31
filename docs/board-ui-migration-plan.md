@@ -319,10 +319,9 @@
 - [x] `git grep "lucide-react\|framer-motion\|sonner\|@radix-ui\|@headlessui"` returns zero matches
       in app code/package.json.
 - [x] `npm run build` passes (tsc + vite).
-- [x] Backend tests green: `php artisan test --compact` (197 tests, 1322 assertions passed).
-- [ ] Manual/visual smoke check of key pages (Dashboard, Employees Index/Show/Create/Edit,
-      Leave Index, Portal Leave/Profile, Settings, Login, Chat, Organization, Announcements).
-- [ ] Push branch `feat/boardui-full-migration` / merge to `main` (kept local for user review).
+- [x] Backend tests green: `php artisan test --compact` (197/197 passed at Commit 9; Commit 10 re-run had 196/197 pass, with pre-existing date-sensitive `Tests\Unit\StatutoryCalculationsTest::test_annual_leave_prorates_first_year_of_service` failing on Dec 31 with `6.5` vs `8.0`).
+- [x] Manual/visual smoke check of key pages via Playwright (all 23 accessible HR & Portal routes rendered cleanly with 0 `pageErrors`; `/chat` returned 403 for test accounts without an assigned department channel).
+- [x] Push branch `feat/boardui-full-migration` to `origin`.
 
 ---
 
@@ -355,3 +354,4 @@
 | 7 | ✅ Done | Forms (`Employees/Create`, `Employees/Edit`, `Announcements/*`), `Chat/*`, `Organization/*`, and `Settings/Index` migrated to Board UI (`npm run build` passed). |
 | 8 | ✅ Done | Deleted `resources/js/Components/ui/` (55 files) and `hooks/use-mobile.tsx`, removed `clsx`/Radix/HeadlessUI/CVA/sonner/etc. deps (-83 packages), cleaned `tailwind.config.js` & `lib/utils.ts`, verified `npm run build`. |
 | 9 | ✅ Done | Replaced all 47 `lucide-react` imports with `@remixicon/react` & 5 `framer-motion` imports with `motion/react`; removed `lucide-react`, `framer-motion`, `react-hook-form`, `@hookform/resolvers`, `zod`; `npm run build` & `php artisan test --compact` (197/197) passed. |
+| 10 | ✅ Done | Fixed React Aria `Table` runtime crashes (`CheckboxContext` bypass for non-slotted checkboxes in `checkbox.tsx`, `isRowHeader` on `BoardDataTable` & 8 pages, removed `<TableRow>` inside `<TableHeader>` in `Contracts`/`Promotions`/`Training`); `npm run build` & Playwright smoke test (23/23 accessible routes, 0 `pageErrors`) passed; pushed `feat/boardui-full-migration` to `origin`. |

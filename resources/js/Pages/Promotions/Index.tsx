@@ -198,7 +198,6 @@ export default function Index({ promotions, filters, stats, activeEmployees, dep
                 {viewMode === 'table' ? (
                 <Table aria-label="Promotions ledger" size="sm">
                     <TableHeader>
-                        <TableRow>
                             <TableColumn id="file_no" isRowHeader className="w-24">
                                 <ExcelColumnFilter
                                     title="File no"
@@ -262,7 +261,6 @@ export default function Index({ promotions, filters, stats, activeEmployees, dep
                                 />
                             </TableColumn>
                             <TableColumn id="actions" className="text-right"><span className="sr-only">Actions</span></TableColumn>
-                        </TableRow>
                     </TableHeader>
                     <TableBody
                         renderEmptyState={() => (

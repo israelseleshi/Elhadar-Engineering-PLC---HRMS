@@ -1,7 +1,8 @@
 "use client";
 
+import { useContext } from "react";
 import type { ReactNode, Ref } from "react";
-import { Checkbox as AriaCheckbox } from "react-aria-components";
+import { Checkbox as AriaCheckbox, CheckboxContext } from "react-aria-components";
 import type { CheckboxProps as AriaCheckboxProps } from "react-aria-components";
 import { cx } from "@/Components/boardui/utils/cx";
 import { CheckboxGlyph, checkboxSizes } from "./checkbox-glyph";
@@ -36,8 +37,14 @@ export interface CheckboxProps extends Omit<AriaCheckboxProps, "children"> {
 
 export function Checkbox({ className, children, size = "md", ref, ...props }: CheckboxProps) {
   const s = checkboxSizes[size];
+  const checkboxContext = useContext(CheckboxContext);
+  const shouldBypassSlotContext =
+    props.slot === undefined &&
+    checkboxContext !== null &&
+    typeof checkboxContext === "object" &&
+    "slots" in checkboxContext;
 
-  return (
+  const checkbox = (
     <AriaCheckbox
       ref={ref}
       {...props}
@@ -60,4 +67,10 @@ export function Checkbox({ className, children, size = "md", ref, ...props }: Ch
       )}
     </AriaCheckbox>
   );
+
+  if (shouldBypassSlotContext) {
+    return <CheckboxContext.Provider value={null}>{checkbox}</CheckboxContext.Provider>;
+  }
+
+  return checkbox;
 }

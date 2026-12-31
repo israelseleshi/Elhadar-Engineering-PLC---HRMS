@@ -1118,7 +1118,7 @@ export default function Index({ employees, filters, stats, departments, workplac
                             <div className="border border-border rounded-lg overflow-hidden max-h-56 overflow-y-auto">
                                 <Table aria-label="Import preview samples" size="sm" selectionMode="none">
                                     <TableHeader>
-                                        <TableColumn isRowHeader={false}>File no</TableColumn>
+                                        <TableColumn isRowHeader>File no</TableColumn>
                                         <TableColumn isRowHeader={false}>Full name</TableColumn>
                                         <TableColumn isRowHeader={false}>Department</TableColumn>
                                         <TableColumn isRowHeader={false}>Position</TableColumn>

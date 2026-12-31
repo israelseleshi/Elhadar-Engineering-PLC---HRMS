@@ -249,7 +249,7 @@ export default function Index({ candidates, filters, stats, departments = [] }: 
             <BoardCard data-tour="probation-table" className="overflow-hidden">
                 <Table aria-label="Probation candidates" selectionMode="none">
                     <TableHeader>
-                        <TableColumn isRowHeader={false} className="w-24">
+                        <TableColumn isRowHeader className="w-24">
                                 <ExcelColumnFilter
                                     title="File no"
                                     enableSort

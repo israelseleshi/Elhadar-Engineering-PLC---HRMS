@@ -113,14 +113,14 @@ export function BoardDataTable<TData extends RowData>({
                 <Table aria-label={ariaLabel} size={size} selectionMode="none">
                     <TableHeader>
                         {headerGroups.flatMap((headerGroup) =>
-                            headerGroup.headers.map((header) => {
+                            headerGroup.headers.map((header, headerIndex) => {
                                 const canSort = enableSorting && header.column.getCanSort();
                                 const label = flexRender(header.column.columnDef.header, header.getContext());
                                 return (
                                     <TableColumn
                                         key={header.id}
                                         id={header.id}
-                                        isRowHeader={false}
+                                        isRowHeader={headerIndex === 0}
                                         className="border-b border-border-table"
                                     >
                                         {canSort ? (

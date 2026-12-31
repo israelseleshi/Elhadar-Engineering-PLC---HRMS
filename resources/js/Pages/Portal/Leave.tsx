@@ -1293,7 +1293,7 @@ export default function Leave({
                                 <div className="overflow-x-auto">
                                     <Table aria-label="My leave requests ledger" selectionMode="none">
                                         <TableHeader className="bg-[#fafafc] dark:bg-muted/40">
-                                            <TableColumn isRowHeader={false} className="text-xs font-semibold">Leave Type</TableColumn>
+                                            <TableColumn isRowHeader className="text-xs font-semibold">Leave Type</TableColumn>
                                             <TableColumn isRowHeader={false} className="text-xs font-semibold">
                                                 Duration &amp; Schedule
                                             </TableColumn>

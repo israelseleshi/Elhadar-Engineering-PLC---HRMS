@@ -283,7 +283,6 @@ export default function Index({ contracts, filters, stats, departments = [], wor
             <BoardCard data-tour="contracts-table" className="border-border bg-card shadow-xs overflow-hidden shadow-sm">
                 <Table aria-label="Contract staff contracts">
                     <TableHeader>
-                        <TableRow>
                             <TableColumn id="file_no" isRowHeader className="w-24">
                                 <ExcelColumnFilter
                                     title="File no"
@@ -353,7 +352,6 @@ export default function Index({ contracts, filters, stats, departments = [], wor
                             <TableColumn id="days_left" className="text-center">Days left</TableColumn>
                             <TableColumn id="status">Status</TableColumn>
                             <TableColumn id="actions" className="text-right"><span className="sr-only">Actions</span></TableColumn>
-                        </TableRow>
                     </TableHeader>
                     <TableBody
                         renderEmptyState={() => (

@@ -457,7 +457,7 @@ export default function Index({ stats, recentImports }: Props) {
                             <div className="overflow-x-auto">
                                 <Table aria-label="Import preview records">
                                     <TableHeader className="bg-muted/40">
-                                        <TableColumn className="text-xs font-bold text-foreground">Row</TableColumn>
+                                        <TableColumn isRowHeader className="text-xs font-bold text-foreground">Row</TableColumn>
                                         <TableColumn className="text-xs font-bold text-foreground">File no</TableColumn>
                                         <TableColumn className="text-xs font-bold text-foreground">Full name</TableColumn>
                                         <TableColumn className="text-xs font-bold text-foreground">Department</TableColumn>
@@ -548,7 +548,7 @@ export default function Index({ stats, recentImports }: Props) {
                     <BoardCardContent className="p-0 pt-0">
                         <Table aria-label="Recent import audits">
                             <TableHeader className="bg-muted/40">
-                                <TableColumn className="text-xs font-bold text-foreground">Timestamp</TableColumn>
+                                <TableColumn isRowHeader className="text-xs font-bold text-foreground">Timestamp</TableColumn>
                                 <TableColumn className="text-xs font-bold text-foreground">Action</TableColumn>
                                 <TableColumn className="text-xs font-bold text-foreground">Operator</TableColumn>
                                 <TableColumn className="text-xs font-bold text-foreground">IP address</TableColumn>
