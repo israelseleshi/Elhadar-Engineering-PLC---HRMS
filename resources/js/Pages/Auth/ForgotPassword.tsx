@@ -1,11 +1,9 @@
-﻿import InputError from '@/Components/InputError';
-import InputLabel from '@/Components/InputLabel';
 import GuestLayout from '@/Layouts/GuestLayout';
-import { Button } from '@/Components/ui/button';
-import { Input } from '@/Components/ui/input';
-import { Head, Link, useForm } from '@inertiajs/react';
+import { Button, ButtonLink } from '@/Components/boardui/components/base/buttons/button';
+import { Input } from '@/Components/boardui/components/base/input/input';
+import { Head, useForm } from '@inertiajs/react';
 import { FormEventHandler } from 'react';
-import { ArrowLeft } from 'lucide-react';
+import { RiArrowLeftLine } from '@remixicon/react';
 
 export default function ForgotPassword({ status }: { status?: string }) {
     const { data, setData, post, processing, errors } = useForm({
@@ -22,7 +20,7 @@ export default function ForgotPassword({ status }: { status?: string }) {
         <GuestLayout>
             <Head title="Forgot Password" />
 
-            <div className="mb-4 text-sm text-muted-foreground">
+            <div className="mb-4 text-sm text-text-secondary">
                 Forgot your password? No problem. Just let us know your email
                 address and we will email you a password reset link that will
                 allow you to choose a new one.
@@ -35,36 +33,35 @@ export default function ForgotPassword({ status }: { status?: string }) {
             )}
 
             <form onSubmit={submit} aria-busy={processing}>
-                <div>
-                    <InputLabel htmlFor="email" value="Email Address" />
-
-                    <div className="mt-1">
-                        <Input
-                            id="email"
-                            type="email"
-                            name="email"
-                            value={data.email}
-                            className="block w-full rounded-xl border-input bg-background text-sm shadow-sm focus-visible:ring-ring/30 focus-visible:border-ring"
-                            autoFocus
-                            onChange={(e) => setData('email', e.target.value)}
-                        />
-                    </div>
-
-                    <InputError message={errors.email} className="mt-2 text-xs" />
-                </div>
+                <Input
+                    id="email"
+                    label="Email Address"
+                    isRequired
+                    type="email"
+                    name="email"
+                    value={data.email}
+                    autoComplete="email"
+                    autoFocus
+                    isInvalid={Boolean(errors.email)}
+                    errorMessage={errors.email}
+                    onChange={(value) => setData('email', value)}
+                />
 
                 <div className="mt-4 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3">
-                    <Link
+                    <ButtonLink
                         href={route('login')}
-                        className="flex items-center justify-center sm:justify-start gap-1 text-xs text-primary hover:underline"
+                        variant="ghost"
+                        size="small"
+                        leadingIcon={RiArrowLeftLine}
+                        className="justify-center sm:justify-start"
                     >
-                        <ArrowLeft className="h-3.5 w-3.5" />
                         Back to Sign In
-                    </Link>
+                    </ButtonLink>
 
                     <Button
-                        className="w-full sm:w-auto bg-primary text-primary-foreground hover:bg-primary/90 text-xs font-bold rounded-full normal-case tracking-normal disabled:pointer-events-none disabled:opacity-50"
+                        type="submit"
                         disabled={processing}
+                        className="w-full rounded-full sm:w-auto"
                     >
                         Email Password Reset Link
                     </Button>

@@ -1,24 +1,23 @@
-import { Link, usePage } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import { PropsWithChildren, ReactNode, useState, useEffect } from 'react';
 import {
-    Menu,
-    X,
-    UserPlus,
-    Megaphone,
-    UserCheck,
-    CalendarCheck,
-    MessageSquare,
-    Network,
-    LogOut,
-    Trash2,
-} from 'lucide-react';
-import { Button } from '@/Components/ui/button';
+    RiMenuLine,
+    RiCloseLine,
+    RiUserAddLine,
+    RiMegaphoneLine,
+    RiUserFollowLine,
+    RiCalendarCheckLine,
+    RiMessage3Line,
+    RiOrganizationChart,
+    RiLogoutBoxRLine,
+    RiDeleteBinLine,
+} from '@remixicon/react';
+import { Button } from '@/Components/boardui/components/base/buttons/button';
 import { ThemeToggle } from '@/Components/ThemeToggle';
 import PageTourButton from '@/Components/PageTourButton';
 import ApplicationLogo from '@/Components/ApplicationLogo';
 import { formatEthPhone } from '@/lib/utils';
-import { Toaster } from '@/Components/ui/sonner';
-import { toast } from 'sonner';
+import { Toaster, toast } from '@/Components/board/toast';
 import NotificationBell from '@/Components/NotificationBell';
 import WebPushBanner from '@/Components/WebPushBanner';
 import { PageProps } from '@/types';
@@ -65,22 +64,15 @@ export default function AuthenticatedLayout({
 
             if (isDeletion) {
                 toast(flash.success, {
-                    className:
-                        '!bg-[#dc2626] !text-white !border-red-700 !opacity-100 shadow-xl font-medium',
-                    style: {
-                        backgroundColor: '#dc2626',
-                        color: '#ffffff',
-                        opacity: 1,
-                        border: '1px solid #b91c1c',
-                    },
-                    icon: <Trash2 className="h-4 w-4 text-white shrink-0" strokeWidth={2.2} />,
+                    status: 'error',
+                    icon: RiDeleteBinLine,
                 });
             } else {
                 toast.success(flash.success);
             }
         }
         if (flash?.error) toast.error(flash.error);
-        if (flash?.warning) toast.warning(flash.warning);
+        if (flash?.warning) toast(flash.warning, { status: 'information' });
         if (flash?.info) toast.info(flash.info);
     }, [flash]);
 
@@ -130,7 +122,7 @@ export default function AuthenticatedLayout({
             shortName: 'Self-Service',
             href: route('portal.profile'),
             routeName: 'portal.profile',
-            icon: UserCheck,
+            icon: RiUserFollowLine,
             category: 'personal',
             description: 'Personal leave balances, salary slips & profile',
             activeBg: 'bg-sky-600',
@@ -145,7 +137,7 @@ export default function AuthenticatedLayout({
             shortName: 'Leave Request',
             href: route('portal.leave.index'),
             routeName: 'portal.leave.*',
-            icon: CalendarCheck,
+            icon: RiCalendarCheckLine,
             category: 'personal',
             description: 'Apply for annual, sick or statutory leave and track status',
             activeBg: 'bg-emerald-600',
@@ -162,7 +154,7 @@ export default function AuthenticatedLayout({
                       shortName: 'Approvals',
                       href: route('portal.leave-requests.index'),
                       routeName: 'portal.leave-requests.*',
-                      icon: CalendarCheck,
+                      icon: RiCalendarCheckLine,
                       category: 'personal' as const,
                       description: 'Review and approve/reject staff leave applications',
                       activeBg: 'bg-[#0066cc]',
@@ -180,7 +172,7 @@ export default function AuthenticatedLayout({
             shortName: 'Notice Board',
             href: route('announcements.index'),
             routeName: 'announcements.*',
-            icon: Megaphone,
+            icon: RiMegaphoneLine,
             category: 'personal',
             description: 'Company notice board, circulars & directives',
             activeBg: 'bg-amber-500',
@@ -195,7 +187,7 @@ export default function AuthenticatedLayout({
             shortName: 'Team Chat',
             href: route('chat.index'),
             routeName: 'chat.*',
-            icon: MessageSquare,
+            icon: RiMessage3Line,
             category: 'personal',
             description: 'Intra-department workspace, secure file sharing & vault',
             activeBg: 'bg-[#0066cc]',
@@ -210,7 +202,7 @@ export default function AuthenticatedLayout({
             shortName: 'Org Structure',
             href: route('organization.structure'),
             routeName: 'organization.structure',
-            icon: Network,
+            icon: RiOrganizationChart,
             category: 'personal',
             description: 'Enterprise organogram & operational reporting hierarchy',
             activeBg: 'bg-[#0066cc]',
@@ -245,14 +237,17 @@ export default function AuthenticatedLayout({
                     {/* Header */}
                     <header className="h-16 bg-background/80 backdrop-blur-xl border-b border-border/50 flex items-center justify-between gap-3 px-3 sm:px-4 lg:px-8 shrink-0 sticky top-0 z-20">
                         <div className="flex items-center gap-3 sm:gap-4 min-w-0 h-full">
-                            <button
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="medium"
+                                iconOnly
+                                leadingIcon={RiMenuLine}
                                 onClick={toggleSidebar}
-                                className="p-2 -ml-1 sm:-ml-2 text-muted-foreground hover:text-foreground hover:bg-accent rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-primary/30 cursor-pointer shrink-0"
                                 aria-label="Toggle navigation menu"
                                 title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-                            >
-                                <Menu className="w-5 h-5" />
-                            </button>
+                                className="-ml-1 shrink-0 rounded-xl sm:-ml-2"
+                            />
 
                             {/* Page Title */}
                             {title && (
@@ -269,31 +264,28 @@ export default function AuthenticatedLayout({
                             <ThemeToggle className="mr-0.5" />
                             <PageTourButton userId={user?.id} />
                             {!isEmployee ? (
-                                <>
-                                    <Link href={route('employees.create')}>
-                                        <Button
-                                            size="sm"
-                                            className="hidden md:inline-flex gap-1.5 text-xs font-medium rounded-full bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm"
-                                        >
-                                            <UserPlus className="w-3.5 h-3.5" />
-                                            <span>Onboard Staff</span>
-                                        </Button>
-                                    </Link>
-                                </>
+                                <Button
+                                    size="small"
+                                    leadingIcon={RiUserAddLine}
+                                    onClick={() => router.visit(route('employees.create'))}
+                                    className="hidden rounded-full md:inline-flex"
+                                >
+                                    Onboard Staff
+                                </Button>
                             ) : (
                                 <div className="flex items-center gap-2 sm:gap-3">
                                     <span className="text-xs text-muted-foreground hidden md:inline max-w-[160px] truncate">
                                         Welcome, {user.name}
                                     </span>
-                                    <Link
-                                        href={route('logout')}
-                                        method="post"
-                                        as="button"
-                                        className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-muted-foreground hover:bg-accent border border-border rounded-full transition-colors"
+                                    <Button
+                                        variant="secondary"
+                                        size="small"
+                                        leadingIcon={RiLogoutBoxRLine}
+                                        onClick={() => router.post(route('logout'))}
+                                        className="rounded-full"
                                     >
-                                        <LogOut className="w-3.5 h-3.5" />
                                         <span className="hidden sm:inline">Sign Out</span>
-                                    </Link>
+                                    </Button>
                                 </div>
                             )}
                         </div>
@@ -323,12 +315,16 @@ export default function AuthenticatedLayout({
                                             </span>
                                         </div>
                                     </Link>
-                                    <button
+                                    <Button
+                                        type="button"
+                                        variant="ghost"
+                                        size="small"
+                                        iconOnly
+                                        leadingIcon={RiCloseLine}
                                         onClick={() => setSidebarOpen(false)}
-                                        className="text-muted-foreground hover:text-foreground p-1.5 rounded-lg"
-                                    >
-                                        <X className="w-5 h-5" />
-                                    </button>
+                                        aria-label="Close navigation menu"
+                                        className="rounded-lg"
+                                    />
                                 </div>
 
                                 <nav className="mt-4 space-y-4 flex-1 overflow-y-auto no-scrollbar">
@@ -390,14 +386,15 @@ export default function AuthenticatedLayout({
                                             </p>
                                         </div>
                                     </div>
-                                    <Link
-                                        href={route('logout')}
-                                        method="post"
-                                        as="button"
-                                        className="w-full flex items-center justify-center gap-2 px-3 py-2 text-sm font-medium text-destructive bg-accent rounded-xl"
+                                    <Button
+                                        variant="ghost"
+                                        size="small"
+                                        leadingIcon={RiLogoutBoxRLine}
+                                        onClick={() => router.post(route('logout'))}
+                                        className="w-full rounded-xl text-destructive"
                                     >
-                                        <LogOut className="w-4 h-4" /> Sign Out
-                                    </Link>
+                                        Sign Out
+                                    </Button>
                                 </div>
                             </div>
                         </div>
@@ -441,8 +438,7 @@ export default function AuthenticatedLayout({
                 </div>
             </div>
 
-            {/* Toaster: closeButton removed, deletion styled with full opacity solid red + white text */}
-            <Toaster position="top-right" offset={16} />
+            <Toaster position="top-right" />
         </div>
     );
 }

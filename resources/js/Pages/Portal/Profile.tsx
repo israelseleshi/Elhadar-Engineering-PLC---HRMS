@@ -1,83 +1,81 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Head, Link, router, useForm } from '@inertiajs/react';
+import { Head, router, useForm } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import InteractiveTour, { TourStep } from '@/Components/InteractiveTour';
 import EmployeeAvatar from '@/Components/EmployeeAvatar';
 import AssignedVehicleCard from '@/Components/AssignedVehicleCard';
 import NoticeBoardWidget from '@/Components/NoticeBoardWidget';
 import { formatEthPhone } from '@/lib/utils';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/Components/ui/card';
-import { Badge } from '@/Components/ui/badge';
-import { Button } from '@/Components/ui/button';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/Components/ui/tabs';
-import { Textarea } from '@/Components/ui/textarea';
-import { Input } from '@/Components/ui/input';
-import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from '@/Components/ui/select';
+import {
+    BoardCard,
+    BoardCardContent,
+    BoardCardDescription,
+    BoardCardHeader,
+    BoardCardTitle,
+    BoardLedgerTable,
+    BoardSpecTable,
+    StatusChip,
+    toast,
+    type BoardLedgerRow,
+} from '@/Components/board';
+import { Tabs, TabList, Tab, TabPanel } from '@/Components/boardui/components/base/tabs/tabs';
+import { Input } from '@/Components/boardui/components/base/input/input';
+import { Label } from '@/Components/boardui/components/base/input/label';
+import { Select, SelectItem } from '@/Components/boardui/components/base/select/select';
 import { DatePicker as BoardUIDatePicker } from '@/Components/boardui/components/base/date-picker/date-picker';
 import { NumberField as BoardUINumberField } from '@/Components/boardui/components/base/number-field/number-field';
 import { Textarea as BoardUITextarea } from '@/Components/boardui/components/base/textarea/textarea';
 import { Button as BoardUIButton } from '@/Components/boardui/components/base/buttons/button';
 import { IconButton as BoardUIIconButton } from '@/Components/boardui/components/base/buttons/icon-button';
 import { Chip as BoardUIChip } from '@/Components/boardui/components/base/badges/chip';
-import { StatusDot as BoardUIStatusDot } from '@/Components/boardui/components/base/badges/status-dot';
 import { Accordion as BoardUIAccordion, AccordionItem as BoardUIAccordionItem } from '@/Components/boardui/components/base/accordion/accordion';
 import { parseDate, type CalendarDate } from '@internationalized/date';
 import {
-    Dialog,
-    DialogContent,
-    DialogHeader,
-    DialogTitle,
-    DialogDescription,
-    DialogFooter,
-} from '@/Components/ui/dialog';
-import {
     AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-} from '@/Components/ui/alert-dialog';
-import { toast } from 'sonner';
+    Modal,
+    ModalBody,
+    ModalFooter,
+    ModalHeader,
+} from '@/Components/boardui/components/base/modal/modal';
 import {
-    CreditCard,
-    Building2,
-    MapPin,
-    Phone,
-    ShieldCheck,
-    AlertCircle,
-    FileText,
-    HeartHandshake,
-    Landmark,
-    Award,
-    CheckCircle2,
-    Camera,
-    Trash2,
-    ChevronDown,
-    ChevronUp,
-    Send,
-    ShieldAlert,
-    Copy,
-    Check,
-    Briefcase,
-    GraduationCap,
-    TrendingUp,
-    Receipt,
-    ExternalLink,
-    Clock,
-    History,
-    Calendar,
-    CalendarCheck,
-    CalendarDays,
-    FileUp,
-    Paperclip,
-    UserCheck,
-    XCircle,
-    Info,
-    Compass
-} from 'lucide-react';
+    Table,
+    TableBody,
+    TableCell,
+    TableColumn,
+    TableHeader,
+    TableRow,
+} from '@/Components/boardui/components/base/table/table';
+import {
+    RiBankCardLine,
+    RiBuilding2Line,
+    RiMapPinLine,
+    RiPhoneLine,
+    RiShieldCheckLine,
+    RiErrorWarningLine,
+    RiFileTextLine,
+    RiHandHeartLine,
+    RiBankLine,
+    RiAwardLine,
+    RiCheckboxCircleLine,
+    RiCameraLine,
+    RiDeleteBinLine,
+    RiSendPlaneLine,
+    RiShieldFlashLine,
+    RiFileCopyLine,
+    RiCheckLine,
+    RiBriefcaseLine,
+    RiGraduationCapLine,
+    RiLineChartLine,
+    RiReceiptLine,
+    RiTimeLine,
+    RiHistoryLine,
+    RiCalendarLine,
+    RiCalendarCheckLine,
+    RiCalendar2Line,
+    RiAttachment2,
+    RiCloseCircleLine,
+    RiCompass3Line,
+} from '@remixicon/react';
 import { gcToEc } from '@/lib/ethiopianDate';
 
 interface Colleague {
@@ -341,7 +339,6 @@ export default function Profile({
     const [deletePhotoOpen, setDeletePhotoOpen] = useState(false);
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
-    const [remarksExpanded, setRemarksExpanded] = useState(Boolean(employee?.remarks));
     const [copiedKey, setCopiedKey] = useState<string | null>(null);
     const [activeWorkspace, setActiveWorkspace] = useState<PortalWorkspace>('career');
     const [isTourOpen, setIsTourOpen] = useState(false);
@@ -430,8 +427,8 @@ export default function Profile({
         attachment: null,
     });
 
-    const handleLeavePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const sanitized = sanitizePhoneNumber(e.target.value);
+    const handleLeavePhoneChange = (val: string) => {
+        const sanitized = sanitizePhoneNumber(val);
         setLeavePhoneNational(sanitized);
         setLeaveData('contact_phone', sanitized ? `+251${sanitized}` : '');
     };
@@ -553,38 +550,15 @@ export default function Profile({
     const getStatusBadge = (empStatus: string) => {
         switch (empStatus) {
             case 'Permanent':
-                return (
-                    <BoardUIChip variant="subtle" color="lime" className="gap-1.5 px-3 py-1 text-xs font-semibold rounded-full">
-                        <BoardUIStatusDot color="green" />
-                        Permanent Staff
-                    </BoardUIChip>
-                );
+                return <StatusChip status="Permanent" label="Permanent Staff" />;
             case 'Contract':
-                return (
-                    <BoardUIChip variant="subtle" color="blue" className="gap-1.5 px-3 py-1 text-xs font-semibold rounded-full">
-                        <BoardUIStatusDot color="indigo" />
-                        Fixed-Term Contract
-                    </BoardUIChip>
-                );
+                return <StatusChip status="Contract" label="Fixed-Term Contract" />;
             case 'Probation':
-                return (
-                    <BoardUIChip variant="subtle" color="yellow" className="gap-1.5 px-3 py-1 text-xs font-semibold rounded-full">
-                        <BoardUIStatusDot color="yellow" />
-                        Under Probation
-                    </BoardUIChip>
-                );
+                return <StatusChip status="Probation" label="Under Probation" />;
             case 'Separated':
-                return (
-                    <BoardUIChip variant="subtle" color="neutral" className="gap-1.5 px-3 py-1 text-xs font-semibold rounded-full">
-                        Separated / Archived
-                    </BoardUIChip>
-                );
+                return <StatusChip status="Separated" label="Separated / Archived" />;
             default:
-                return (
-                    <BoardUIChip variant="subtle" color="neutral" className="gap-1.5 px-3 py-1 text-xs font-semibold rounded-full">
-                        {empStatus}
-                    </BoardUIChip>
-                );
+                return <StatusChip status={empStatus} />;
         }
     };
 
@@ -593,15 +567,15 @@ export default function Profile({
             <AuthenticatedLayout>
                 <Head title="Employee Self-Service - Elhadar Engineering HRMS" />
                 <div className="max-w-2xl mx-auto py-12 px-4">
-                    <Card className="border-border bg-card shadow-xs p-8 text-center rounded-2xl">
+                    <BoardCard className="border-border bg-card shadow-xs p-8 text-center rounded-2xl">
                         <div className="w-14 h-14 rounded-full bg-muted flex items-center justify-center mx-auto mb-4 text-muted-foreground">
-                            <AlertCircle className="w-7 h-7" />
+                            <RiErrorWarningLine className="w-7 h-7" />
                         </div>
                         <h3 className="text-xl font-bold text-foreground">No Linked Employee Record Found</h3>
                         <p className="text-sm text-muted-foreground mt-2 max-w-md mx-auto">
                             Your login account is not currently linked to an active employee dossier. Please contact HR Administration to connect your user account to your personnel file.
                         </p>
-                    </Card>
+                    </BoardCard>
                 </div>
             </AuthenticatedLayout>
         );
@@ -615,6 +589,55 @@ export default function Profile({
     const displayTotalExp = employee.total_experience && !employee.total_experience.startsWith('=') && !employee.total_experience.includes('DATEDIF') && !employee.total_experience.includes('Year,')
         ? employee.total_experience
         : (employee.previous_experience ? `${employee.previous_experience} + ${displayCompanyExp}` : displayCompanyExp);
+
+    const earningRows: BoardLedgerRow[] = [
+        {
+            id: 'basic',
+            label: 'Contractual Basic Salary',
+            meta: 'Standard Contract Baseline',
+            amount: formatCurrency(salary?.basic_salary),
+            emphasize: true,
+            tone: 'primary',
+        },
+        ...(Number(salary?.responsibility_allowance) > 0
+            ? [{ id: 'resp', label: 'Responsibility Allowance', meta: 'Executive / Duty Allowance', amount: formatCurrency(salary?.responsibility_allowance) }]
+            : []),
+        ...(Number(salary?.project_allowance) > 0
+            ? [{ id: 'proj', label: 'Project Site Allowance', meta: 'Field Project Deployment', amount: formatCurrency(salary?.project_allowance) }]
+            : []),
+        ...(Number(salary?.position_allowance) > 0
+            ? [{ id: 'pos', label: 'Position / Title Allowance', meta: 'Specialized Position Scope', amount: formatCurrency(salary?.position_allowance) }]
+            : []),
+        ...(Number(salary?.house_allowance) > 0
+            ? [{ id: 'house', label: 'Housing Allowance', meta: 'Residential Facility Subsidy', amount: formatCurrency(salary?.house_allowance) }]
+            : []),
+        ...(Number(salary?.transport_allowance) > 0
+            ? [{ id: 'trans', label: 'Transport Allowance', meta: 'Commute & Travel Subsidy', amount: formatCurrency(salary?.transport_allowance) }]
+            : []),
+        ...(Number(salary?.hardship_allowance) > 0
+            ? [{ id: 'hard', label: 'Hardship Allowance', meta: 'Regional Hardship Factor', amount: formatCurrency(salary?.hardship_allowance) }]
+            : []),
+        ...(Number(salary?.food_allowance) > 0
+            ? [{ id: 'food', label: 'Food Allowance', meta: 'Meal & Subsistence Stipend', amount: formatCurrency(salary?.food_allowance) }]
+            : []),
+        ...(Number(salary?.mobile_allowance) > 0
+            ? [{ id: 'mobile', label: 'Mobile Allowance', meta: 'Airtime & Telecommunication', amount: formatCurrency(salary?.mobile_allowance) }]
+            : []),
+        ...(Number(salary?.fuel_allowance_amount) > 0
+            ? [{
+                id: 'fuel',
+                label: 'Fuel Allowance',
+                meta: `Fuel Consumption ${salary?.fuel_allowance_litres ? `(${salary.fuel_allowance_litres} Litres)` : ''}`,
+                amount: formatCurrency(salary?.fuel_allowance_amount),
+            }]
+            : []),
+        ...(Number(salary?.perdiem) > 0
+            ? [{ id: 'perdiem', label: 'Field Perdiem', meta: 'Project Site Field Duty', amount: formatCurrency(salary?.perdiem) }]
+            : []),
+        ...(Number(salary?.other_allowance) > 0
+            ? [{ id: 'other', label: 'Other Allowance', meta: 'Miscellaneous Policy', amount: formatCurrency(salary?.other_allowance) }]
+            : []),
+    ];
 
     return (
         <AuthenticatedLayout>
@@ -640,34 +663,33 @@ export default function Profile({
                     <BoardUIButton
                         type="button"
                         variant="ghost"
-                        size="medium"
+                        size="small"
+                        leadingIcon={RiCompass3Line}
                         onClick={() => setIsTourOpen(true)}
                         title="Start the guided self-service tour"
-                        className="h-9 px-3 text-xs font-semibold gap-1.5 text-primary hover:bg-primary/10 rounded-full transition-all cursor-pointer"
+                        className="rounded-full text-primary"
                     >
-                        <Compass className="w-4 h-4" />
-                        <span>Tour</span>
+                        Tour
                     </BoardUIButton>
-                    <Link href={route('portal.leave.index')}>
-                        <BoardUIButton
-                            type="button"
-                            variant="primary"
-                            size="medium"
-                            className="h-9 px-4 text-xs font-semibold gap-2 rounded-full shadow-xs transition-all cursor-pointer"
-                        >
-                            <CalendarCheck className="w-4 h-4" />
-                            <span>Request Leave</span>
-                        </BoardUIButton>
-                    </Link>
+                    <BoardUIButton
+                        type="button"
+                        variant="primary"
+                        size="small"
+                        leadingIcon={RiCalendarCheckLine}
+                        onClick={() => router.visit(route('portal.leave.index'))}
+                        className="rounded-full"
+                    >
+                        Request Leave
+                    </BoardUIButton>
                     <BoardUIButton
                         type="button"
                         variant="secondary"
-                        size="medium"
+                        size="small"
+                        leadingIcon={RiShieldFlashLine}
                         onClick={() => setShowModal(true)}
-                        className="h-9 px-4 text-xs font-semibold gap-2 rounded-full shadow-xs transition-all cursor-pointer"
+                        className="rounded-full"
                     >
-                        <ShieldAlert className="w-4 h-4" />
-                        <span>Report Correction</span>
+                        Report Correction
                     </BoardUIButton>
                 </div>
             </div>
@@ -684,7 +706,7 @@ export default function Profile({
                    ========================================================================= */}
                 <div className="lg:col-span-4 space-y-5">
                     {/* Primary Identity Card */}
-                    <Card data-tour="portal-identity" className="border-border bg-card shadow-xs rounded-xl p-6 relative overflow-hidden">
+                    <BoardCard data-tour="portal-identity" className="border-border bg-card shadow-xs rounded-xl p-6 relative overflow-hidden">
                         <div className="flex flex-col items-center text-center">
                             {/* Avatar with Photo Upload / Delete Overlay */}
                             <div className="relative group mb-4">
@@ -693,27 +715,31 @@ export default function Profile({
                                     src={employee.profile_photo_url}
                                     size="2xl"
                                 />
-                                <button
+                                <BoardUIButton
                                     type="button"
+                                    variant="ghost"
                                     onClick={() => fileInputRef.current?.click()}
                                     disabled={isUploadingPhoto}
                                     title="Upload portrait photo"
-                                    className="absolute inset-0 rounded-full bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center text-white cursor-pointer no-print"
+                                    className="absolute inset-0 h-full w-full rounded-full bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center text-white hover:bg-black/65 no-print"
                                 >
-                                    <Camera className="w-5 h-5" />
+                                    <RiCameraLine className="w-5 h-5" />
                                     <span className="text-xs font-semibold mt-1">{isUploadingPhoto ? 'Uploading...' : 'Change'}</span>
-                                </button>
+                                </BoardUIButton>
                                 {employee.profile_photo_url && (
-                                    <button
+                                    <BoardUIButton
                                         type="button"
+                                        variant="secondary"
+                                        size="xs"
+                                        iconOnly
+                                        leadingIcon={RiDeleteBinLine}
                                         onClick={handleDeletePhoto}
+                                        aria-label="Remove portrait photo"
                                         title="Remove portrait photo"
-                                        className="absolute -bottom-1 -right-1 bg-background p-1.5 rounded-full border border-border text-destructive hover:bg-destructive/10 shadow-xs transition-colors cursor-pointer no-print"
-                                    >
-                                        <Trash2 className="w-4 h-4" />
-                                    </button>
+                                        className="absolute -bottom-1 -right-1 rounded-full text-destructive no-print"
+                                    />
                                 )}
-                                <Input
+                                <input
                                     type="file"
                                     ref={fileInputRef}
                                     className="hidden"
@@ -727,20 +753,17 @@ export default function Profile({
                                 {employee.full_name}
                             </h2>
                             <div className="flex items-center gap-2 mt-2 mb-3.5">
-                                <BoardUIChip
-                                    variant="bold"
-                                    color="blue"
+                                <BoardUIButton
+                                    type="button"
+                                    variant="secondary"
+                                    size="xs"
+                                    trailingIcon={copiedKey === 'File No' ? RiCheckLine : RiFileCopyLine}
                                     onClick={() => copyToClipboard(employee.file_no, 'File No')}
                                     title="Click to copy File No"
-                                    className="cursor-pointer font-mono text-sm gap-1.5 px-2.5 py-1 rounded-md"
+                                    className="font-mono text-sm font-semibold text-primary bg-primary/10 border-primary/20"
                                 >
-                                    <span>{employee.file_no}</span>
-                                    {copiedKey === 'File No' ? (
-                                        <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                                    ) : (
-                                        <Copy className="w-3 h-3 text-primary/70" />
-                                    )}
-                                </BoardUIChip>
+                                    {employee.file_no}
+                                </BoardUIButton>
                                 <span className="text-sm text-muted-foreground">&bull;</span>
                                 <span className="text-sm text-muted-foreground font-medium">{employee.gender}</span>
                             </div>
@@ -754,7 +777,7 @@ export default function Profile({
                             <div className="w-full pt-4 border-t border-border/70 space-y-3 text-sm text-left">
                                 <div className="flex items-center justify-between">
                                     <span className="text-muted-foreground flex items-center gap-2">
-                                        <Building2 className="w-4 h-4 text-muted-foreground shrink-0" /> Department
+                                        <RiBuilding2Line className="w-4 h-4 text-muted-foreground shrink-0" /> Department
                                     </span>
                                     <span className="font-semibold text-foreground truncate max-w-[190px] text-right">
                                         {employee.department?.name || 'General Operations'}
@@ -763,7 +786,7 @@ export default function Profile({
 
                                 <div className="flex items-center justify-between">
                                     <span className="text-muted-foreground flex items-center gap-2">
-                                        <Briefcase className="w-4 h-4 text-muted-foreground shrink-0" /> Position
+                                        <RiBriefcaseLine className="w-4 h-4 text-muted-foreground shrink-0" /> Position
                                     </span>
                                     <span className="font-semibold text-foreground truncate max-w-[190px] text-right">
                                         {employee.position}
@@ -772,7 +795,7 @@ export default function Profile({
 
                                 <div className="flex items-center justify-between">
                                     <span className="text-muted-foreground flex items-center gap-2">
-                                        <MapPin className="w-4 h-4 text-muted-foreground shrink-0" /> Workplace
+                                        <RiMapPinLine className="w-4 h-4 text-muted-foreground shrink-0" /> Workplace
                                     </span>
                                     <span className="inline-flex items-center gap-1.5 font-semibold text-foreground">
                                         <span className={`w-2 h-2 rounded-full ${
@@ -785,10 +808,10 @@ export default function Profile({
                                 </div>
                             </div>
                         </div>
-                    </Card>
+                    </BoardCard>
 
                     {/* Quick-Copy Direct Identifiers Card */}
-                    <Card data-tour="portal-identifiers" className="border-border bg-card shadow-xs rounded-xl p-5 space-y-4 text-sm">
+                    <BoardCard data-tour="portal-identifiers" className="border-border bg-card shadow-xs rounded-xl p-5 space-y-4 text-sm">
                         <div className="flex items-center justify-between pb-2.5 border-b border-border/70">
                             <span className="text-xs sm:text-sm font-bold text-foreground uppercase tracking-wider">
                                 Direct Identifiers
@@ -800,7 +823,7 @@ export default function Profile({
                         {employee.phone ? (
                             <div className="flex items-center justify-between">
                                 <span className="text-muted-foreground flex items-center gap-2 text-sm">
-                                    <Phone className="w-4 h-4 text-muted-foreground" /> Phone
+                                    <RiPhoneLine className="w-4 h-4 text-muted-foreground" /> Phone
                                 </span>
                                 <div className="flex items-center gap-2">
                                     <a href={`tel:${employee.phone}`} className="font-mono text-primary font-semibold hover:underline text-sm">
@@ -808,7 +831,7 @@ export default function Profile({
                                     </a>
                                     <BoardUIIconButton
                                         size="small"
-                                        icon={copiedKey === 'Phone' ? Check : Copy}
+                                        icon={copiedKey === 'Phone' ? RiCheckLine : RiFileCopyLine}
                                         aria-label="Copy phone"
                                         onClick={() => copyToClipboard(employee.phone || '', 'Phone')}
                                         className="h-7 w-7 rounded-lg text-muted-foreground hover:text-foreground"
@@ -817,7 +840,7 @@ export default function Profile({
                             </div>
                         ) : (
                             <div className="flex items-center justify-between text-muted-foreground text-sm">
-                                <span className="flex items-center gap-2"><Phone className="w-4 h-4" /> Phone</span>
+                                <span className="flex items-center gap-2"><RiPhoneLine className="w-4 h-4" /> Phone</span>
                                 <span>No phone on file</span>
                             </div>
                         )}
@@ -825,7 +848,7 @@ export default function Profile({
                         {/* Bank Account */}
                         <div className="flex items-center justify-between">
                             <span className="text-muted-foreground flex items-center gap-2 text-sm">
-                                <Landmark className="w-4 h-4 text-muted-foreground" /> Bank (CBE)
+                                <RiBankLine className="w-4 h-4 text-muted-foreground" /> Bank (CBE)
                             </span>
                             <div className="flex items-center gap-2">
                                 <span className="font-mono font-semibold text-foreground text-sm">
@@ -834,7 +857,7 @@ export default function Profile({
                                 {employee.bank_account_no && (
                                     <BoardUIIconButton
                                         size="small"
-                                        icon={copiedKey === 'Bank Account' ? Check : Copy}
+                                        icon={copiedKey === 'Bank Account' ? RiCheckLine : RiFileCopyLine}
                                         aria-label="Copy bank account"
                                         onClick={() => copyToClipboard(employee.bank_account_no || '', 'Bank Account')}
                                         className="h-7 w-7 rounded-lg text-muted-foreground hover:text-foreground"
@@ -846,7 +869,7 @@ export default function Profile({
                         {/* Tax Identification (TIN) */}
                         <div className="flex items-center justify-between">
                             <span className="text-muted-foreground flex items-center gap-2 text-sm">
-                                <Receipt className="w-4 h-4 text-muted-foreground" /> TIN Number
+                                <RiReceiptLine className="w-4 h-4 text-muted-foreground" /> TIN Number
                             </span>
                             <div className="flex items-center gap-2">
                                 <span className="font-mono font-semibold text-foreground text-sm">
@@ -855,7 +878,7 @@ export default function Profile({
                                 {employee.tin_no && (
                                     <BoardUIIconButton
                                         size="small"
-                                        icon={copiedKey === 'TIN' ? Check : Copy}
+                                        icon={copiedKey === 'TIN' ? RiCheckLine : RiFileCopyLine}
                                         aria-label="Copy TIN"
                                         onClick={() => copyToClipboard(employee.tin_no || '', 'TIN')}
                                         className="h-7 w-7 rounded-lg text-muted-foreground hover:text-foreground"
@@ -867,7 +890,7 @@ export default function Profile({
                         {/* POESSA Pension No */}
                         <div className="flex items-center justify-between">
                             <span className="text-muted-foreground flex items-center gap-2 text-sm">
-                                <ShieldCheck className="w-4 h-4 text-muted-foreground" /> POESSA ID
+                                <RiShieldCheckLine className="w-4 h-4 text-muted-foreground" /> POESSA ID
                             </span>
                             <div className="flex items-center gap-2">
                                 <span className="font-mono font-semibold text-foreground text-sm">
@@ -876,7 +899,7 @@ export default function Profile({
                                 {(employee.poessa_no || employee.psssa_no) && (
                                     <BoardUIIconButton
                                         size="small"
-                                        icon={copiedKey === 'Pension ID' ? Check : Copy}
+                                        icon={copiedKey === 'Pension ID' ? RiCheckLine : RiFileCopyLine}
                                         aria-label="Copy Pension ID"
                                         onClick={() => copyToClipboard(employee.poessa_no || employee.psssa_no || '', 'Pension ID')}
                                         className="h-7 w-7 rounded-lg text-muted-foreground hover:text-foreground"
@@ -884,12 +907,12 @@ export default function Profile({
                                 )}
                             </div>
                         </div>
-                    </Card>
+                    </BoardCard>
 
                     {/* Emergency Next-of-Kin Contact */}
-                    <Card data-tour="portal-emergency" className="border-border bg-card shadow-xs rounded-xl p-5 space-y-3.5 text-sm">
+                    <BoardCard data-tour="portal-emergency" className="border-border bg-card shadow-xs rounded-xl p-5 space-y-3.5 text-sm">
                         <div className="flex items-center gap-2 pb-2.5 border-b border-border/70">
-                            <HeartHandshake className="w-4.5 h-4.5 text-primary" />
+                            <RiHandHeartLine className="w-4.5 h-4.5 text-primary" />
                             <span className="text-xs sm:text-sm font-bold text-foreground uppercase tracking-wider">
                                 Emergency Contact
                             </span>
@@ -909,12 +932,12 @@ export default function Profile({
                                 <span className="font-mono font-semibold text-primary text-sm">{employee.emergency_contact_phone || '—'}</span>
                             </div>
                         </div>
-                    </Card>
+                    </BoardCard>
 
                     {/* Discrepancy Action Card */}
-                    <Card data-tour="portal-discrepancy-card" className="border-primary/20 bg-primary/5 shadow-xs rounded-xl p-5 space-y-3 text-sm">
+                    <BoardCard data-tour="portal-discrepancy-card" className="border-primary/20 bg-primary/5 shadow-xs rounded-xl p-5 space-y-3 text-sm">
                         <div className="flex items-center gap-2.5 text-primary">
-                            <AlertCircle className="w-5 h-5" />
+                            <RiErrorWarningLine className="w-5 h-5" />
                             <h4 className="font-bold text-sm">Notice Inaccurate Records?</h4>
                         </div>
                         <p className="text-xs text-muted-foreground leading-relaxed">
@@ -925,59 +948,51 @@ export default function Profile({
                             onClick={() => setShowModal(true)}
                             variant="secondary"
                             size="small"
-                            className="w-full text-xs font-semibold gap-1.5 border-primary/30 text-primary hover:bg-primary/10 rounded-lg cursor-pointer"
+                            leadingIcon={RiSendPlaneLine}
+                            className="w-full text-xs font-semibold border-primary/30 text-primary"
                         >
-                            <Send className="w-3.5 h-3.5" />
-                            <span>Report Data Discrepancy</span>
+                            Report Data Discrepancy
                         </BoardUIButton>
-                    </Card>
+                    </BoardCard>
                 </div>
 
                 {/* =========================================================================
                     RIGHT COLUMN (lg:col-span-8): Unified Workspaces & Correction History
                    ========================================================================= */}
                 <div className="lg:col-span-8 space-y-6">
-                    <Tabs defaultValue="career" value={activeWorkspace} onValueChange={(value) => setActiveWorkspace(value as PortalWorkspace)} className="w-full">
-                        {/* 4 Unified Tabs (Flat Table / Grid Navigation) */}
-                        <TabsList data-tour="portal-tabs" className="grid w-full grid-cols-2 sm:grid-cols-4 p-0 gap-0 mb-6 h-auto overflow-hidden rounded-lg border border-border bg-card divide-y divide-border sm:divide-y-0 sm:divide-x">
-                            <TabsTrigger value="career" className="group relative flex w-full items-center justify-center gap-2 rounded-none border-0 border-b-2 border-transparent bg-transparent px-3 py-3.5 text-xs sm:text-sm font-medium text-muted-foreground shadow-none transition-colors data-[state=inactive]:hover:bg-muted/30 data-[state=inactive]:hover:text-foreground data-[state=active]:border-primary data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:font-semibold">
-                                <Briefcase className="w-4 h-4 shrink-0 text-muted-foreground transition-colors group-data-[state=active]:text-primary-foreground" />
-                                <span className="truncate">Career &amp; Assignment</span>
-                            </TabsTrigger>
-                            <TabsTrigger value="payroll" className="group relative flex w-full items-center justify-center gap-2 rounded-none border-0 border-b-2 border-transparent bg-transparent px-3 py-3.5 text-xs sm:text-sm font-medium text-muted-foreground shadow-none transition-colors data-[state=inactive]:hover:bg-muted/30 data-[state=inactive]:hover:text-foreground data-[state=active]:border-primary data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:font-semibold">
-                                <CreditCard className="w-4 h-4 shrink-0 text-muted-foreground transition-colors group-data-[state=active]:text-primary-foreground" />
-                                <span className="truncate">Compensation &amp; Payroll</span>
-                            </TabsTrigger>
-                            <TabsTrigger value="statutory" className="group relative flex w-full items-center justify-center gap-2 rounded-none border-0 border-b-2 border-transparent bg-transparent px-3 py-3.5 text-xs sm:text-sm font-medium text-muted-foreground shadow-none transition-colors data-[state=inactive]:hover:bg-muted/30 data-[state=inactive]:hover:text-foreground data-[state=active]:border-primary data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:font-semibold">
-                                <Award className="w-4 h-4 shrink-0 text-muted-foreground transition-colors group-data-[state=active]:text-primary-foreground" />
-                                <span className="truncate">Tenure &amp; Leave</span>
-                            </TabsTrigger>
-                            <TabsTrigger value="corrections" className="group relative flex w-full items-center justify-center gap-2 rounded-none border-0 border-b-2 border-transparent bg-transparent px-3 py-3.5 text-xs sm:text-sm font-medium text-muted-foreground shadow-none transition-colors data-[state=inactive]:hover:bg-muted/30 data-[state=inactive]:hover:text-foreground data-[state=active]:border-primary data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:font-semibold">
-                                <History className="w-4 h-4 shrink-0 text-muted-foreground transition-colors group-data-[state=active]:text-primary-foreground" />
-                                <span className="truncate">Correction History</span>
-                                {discrepancyReports.length > 0 && (
-                                    <span className="ml-1.5 px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-primary text-primary-foreground">
-                                        {discrepancyReports.length}
-                                    </span>
-                                )}
-                            </TabsTrigger>
-                        </TabsList>
+                    <Tabs
+                        selectedKey={activeWorkspace}
+                        onSelectionChange={(key) => setActiveWorkspace(key as PortalWorkspace)}
+                        className="w-full"
+                    >
+                        <TabList data-tour="portal-tabs" aria-label="Employee self-service workspaces" className="mb-4 overflow-x-auto">
+                            <Tab id="career" icon={RiBriefcaseLine}>Career &amp; Assignment</Tab>
+                            <Tab id="payroll" icon={RiBankCardLine}>Compensation &amp; Payroll</Tab>
+                            <Tab id="statutory" icon={RiAwardLine}>Tenure &amp; Leave</Tab>
+                            <Tab
+                                id="corrections"
+                                icon={RiHistoryLine}
+                                count={discrepancyReports.length > 0 ? discrepancyReports.length : undefined}
+                            >
+                                Correction History
+                            </Tab>
+                        </TabList>
 
                         {/* -------------------------------------------------------------
-                            TAB 1: CAREER & ASSIGNMENT (Table / Grid Style)
+                            TAB 1: CAREER & ASSIGNMENT
                            ------------------------------------------------------------- */}
-                        <TabsContent value="career" className="space-y-6 focus-visible:outline-none">
+                        <TabPanel id="career" className="space-y-6">
                             {/* Contract & Position Specs */}
-                            <Card data-tour="portal-career" className="border-border bg-card shadow-xs rounded-xl overflow-hidden">
-                                <CardHeader className="py-4 px-6 border-b border-border/70">
-                                    <CardTitle className="text-base sm:text-lg font-bold text-foreground">
+                            <BoardCard data-tour="portal-career" className="border-border bg-card shadow-xs rounded-xl overflow-hidden">
+                                <BoardCardHeader className="py-4 px-6">
+                                    <BoardCardTitle className="text-base sm:text-lg font-bold text-foreground">
                                         Contractual Assignment &amp; Hierarchy
-                                    </CardTitle>
-                                    <CardDescription className="text-xs sm:text-sm text-muted-foreground mt-0.5">
+                                    </BoardCardTitle>
+                                    <BoardCardDescription className="text-xs sm:text-sm text-muted-foreground mt-0.5">
                                         Employment classification, grade, start dates, and vehicle mobilization
-                                    </CardDescription>
-                                </CardHeader>
-                                <CardContent className="p-6 space-y-5">
+                                    </BoardCardDescription>
+                                </BoardCardHeader>
+                                <BoardCardContent className="p-6 space-y-5">
                                     {/* Dual-Calendar Dates Banner */}
                                     <div className="p-4 rounded-xl bg-muted/30 border border-border/70 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                                         <div>
@@ -1005,28 +1020,30 @@ export default function Profile({
                                     </div>
 
                                     {/* Itemized Career Specification Table */}
-                                    <div className="border border-border/70 rounded-xl overflow-x-auto bg-card">
-                                        <table className="w-full text-xs sm:text-sm text-left border-collapse min-w-[500px]">
-                                            <tbody className="divide-y divide-border/60">
-                                                <tr className="hover:bg-muted/20 transition-colors">
-                                                    <th scope="row" className="py-3 px-4 font-medium text-muted-foreground bg-muted/25 w-1/4 whitespace-nowrap">Job Grade</th>
-                                                    <td className="py-3 px-4 font-bold text-foreground w-1/4">{employee.grade ? `Grade ${employee.grade}` : '—'}</td>
-                                                    <th scope="row" className="py-3 px-4 font-medium text-muted-foreground bg-muted/25 w-1/4 whitespace-nowrap border-l border-border/60">Step Progression</th>
-                                                    <td className="py-3 px-4 font-bold text-foreground w-1/4">{employee.step ? `Step ${employee.step}` : '—'}</td>
-                                                </tr>
-                                                <tr className="hover:bg-muted/20 transition-colors">
-                                                    <th scope="row" className="py-3 px-4 font-medium text-muted-foreground bg-muted/25 whitespace-nowrap">Contract Type</th>
-                                                    <td className="py-3 px-4 font-semibold text-foreground">{employee.contract_type}</td>
-                                                    <th scope="row" className="py-3 px-4 font-medium text-muted-foreground bg-muted/25 whitespace-nowrap border-l border-border/60">Employment Terms</th>
-                                                    <td className="py-3 px-4 font-semibold text-foreground">{employee.employment_type}</td>
-                                                </tr>
-                                                <tr className="hover:bg-muted/20 transition-colors">
-                                                    <th scope="row" className="py-3 px-4 font-medium text-muted-foreground bg-muted/25 whitespace-nowrap">Official Workplace</th>
-                                                    <td colSpan={3} className="py-3 px-4 font-semibold text-foreground">{employee.work_place}</td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                    </div>
+                                    <BoardSpecTable
+                                        ariaLabel="Career specification"
+                                        rows={[
+                                            {
+                                                id: 'grade-step',
+                                                label: 'Job Grade',
+                                                value: employee.grade ? `Grade ${employee.grade}` : '—',
+                                                secondaryLabel: 'Step Progression',
+                                                secondaryValue: employee.step ? `Step ${employee.step}` : '—',
+                                            },
+                                            {
+                                                id: 'contract-terms',
+                                                label: 'Contract Type',
+                                                value: employee.contract_type,
+                                                secondaryLabel: 'Employment Terms',
+                                                secondaryValue: employee.employment_type,
+                                            },
+                                            {
+                                                id: 'workplace',
+                                                label: 'Official Workplace',
+                                                value: employee.work_place,
+                                            },
+                                        ]}
+                                    />
 
                                     <AssignedVehicleCard
                                         plateNumber={employee.plate_number}
@@ -1035,52 +1052,62 @@ export default function Profile({
                                         workPlace={employee.work_place}
                                         contractType={employee.contract_type}
                                     />
-                                </CardContent>
-                            </Card>
+                                </BoardCardContent>
+                            </BoardCard>
 
                             {/* Academic & Professional Licensing */}
-                            <Card className="border-border bg-card shadow-xs rounded-xl overflow-hidden">
-                                <CardHeader className="py-4 px-6 border-b border-border/70">
-                                    <CardTitle className="text-base sm:text-lg font-bold text-foreground flex items-center gap-2.5">
-                                        <GraduationCap className="w-5 h-5 text-primary" />
+                            <BoardCard className="border-border bg-card shadow-xs rounded-xl overflow-hidden">
+                                <BoardCardHeader className="py-4 px-6">
+                                    <BoardCardTitle className="text-base sm:text-lg font-bold text-foreground flex items-center gap-2.5">
+                                        <RiGraduationCapLine className="w-5 h-5 text-primary" />
                                         <span>Education, Certification &amp; Licensing</span>
-                                    </CardTitle>
-                                </CardHeader>
-                                <CardContent className="p-6">
-                                    <div className="border border-border/70 rounded-xl overflow-x-auto bg-card">
-                                        <table className="w-full text-xs sm:text-sm text-left border-collapse min-w-[500px]">
-                                            <tbody className="divide-y divide-border/60">
-                                                <tr className="hover:bg-muted/20 transition-colors">
-                                                    <th scope="row" className="py-3 px-4 font-medium text-muted-foreground bg-muted/25 w-1/4 whitespace-nowrap">Highest Qualification</th>
-                                                    <td className="py-3 px-4 font-bold text-foreground w-1/4">{employee.education_status || '—'}</td>
-                                                    <th scope="row" className="py-3 px-4 font-medium text-muted-foreground bg-muted/25 w-1/4 whitespace-nowrap border-l border-border/60">Graduating Institution</th>
-                                                    <td className="py-3 px-4 font-medium text-foreground w-1/4">{employee.institution || '—'}</td>
-                                                </tr>
-                                                <tr className="hover:bg-muted/20 transition-colors">
-                                                    <th scope="row" className="py-3 px-4 font-medium text-muted-foreground bg-muted/25 whitespace-nowrap">Graduation Year</th>
-                                                    <td className="py-3 px-4 font-mono font-bold text-foreground">{employee.graduation_year_ec ? `${employee.graduation_year_ec} E.C.` : '—'}</td>
-                                                    <th scope="row" className="py-3 px-4 font-medium text-muted-foreground bg-muted/25 whitespace-nowrap border-l border-border/60">Cost Sharing Status</th>
-                                                    <td className="py-3 px-4 font-medium text-foreground">{employee.cost_sharing_status || '—'}</td>
-                                                </tr>
-                                                <tr className="hover:bg-muted/20 transition-colors">
-                                                    <th scope="row" className="py-3 px-4 font-medium text-muted-foreground bg-muted/25 whitespace-nowrap">Professional License</th>
-                                                    <td colSpan={3} className="py-3 px-4 font-bold text-primary">{employee.professional_license || 'None on file'}</td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </CardContent>
-                            </Card>
+                                    </BoardCardTitle>
+                                </BoardCardHeader>
+                                <BoardCardContent className="p-6">
+                                    <BoardSpecTable
+                                        ariaLabel="Education, certification and licensing"
+                                        rows={[
+                                            {
+                                                id: 'qualification',
+                                                label: 'Highest Qualification',
+                                                value: employee.education_status || '—',
+                                                secondaryLabel: 'Graduating Institution',
+                                                secondaryValue: employee.institution || '—',
+                                            },
+                                            {
+                                                id: 'graduation',
+                                                label: 'Graduation Year',
+                                                value: (
+                                                    <span className="font-mono">
+                                                        {employee.graduation_year_ec ? `${employee.graduation_year_ec} E.C.` : '—'}
+                                                    </span>
+                                                ),
+                                                secondaryLabel: 'Cost Sharing Status',
+                                                secondaryValue: employee.cost_sharing_status || '—',
+                                            },
+                                            {
+                                                id: 'license',
+                                                label: 'Professional License',
+                                                value: (
+                                                    <span className="font-bold text-primary">
+                                                        {employee.professional_license || 'None on file'}
+                                                    </span>
+                                                ),
+                                            },
+                                        ]}
+                                    />
+                                </BoardCardContent>
+                            </BoardCard>
 
                             {/* Experience & Appraisal Scores */}
-                            <Card className="border-border bg-card shadow-xs rounded-xl overflow-hidden">
-                                <CardHeader className="py-4 px-6 border-b border-border/70">
-                                    <CardTitle className="text-base sm:text-lg font-bold text-foreground flex items-center gap-2.5">
-                                        <TrendingUp className="w-5 h-5 text-primary" />
+                            <BoardCard className="border-border bg-card shadow-xs rounded-xl overflow-hidden">
+                                <BoardCardHeader className="py-4 px-6">
+                                    <BoardCardTitle className="text-base sm:text-lg font-bold text-foreground flex items-center gap-2.5">
+                                        <RiLineChartLine className="w-5 h-5 text-primary" />
                                         <span>Work Experience &amp; Performance Record</span>
-                                    </CardTitle>
-                                </CardHeader>
-                                <CardContent className="p-6 space-y-5">
+                                    </BoardCardTitle>
+                                </BoardCardHeader>
+                                <BoardCardContent className="p-6 space-y-5">
                                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
                                         <div className="p-4 rounded-xl bg-muted/30 border border-border/70">
                                             <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground block">Company Tenure</span>
@@ -1097,34 +1124,37 @@ export default function Profile({
                                     </div>
 
                                     {/* Performance Appraisal & Standing Table */}
-                                    <div className="border border-border/70 rounded-xl overflow-x-auto bg-card">
-                                        <table className="w-full text-xs sm:text-sm text-left border-collapse min-w-[500px]">
-                                            <tbody className="divide-y divide-border/60">
-                                                <tr className="hover:bg-muted/20 transition-colors">
-                                                    <th scope="row" className="py-3 px-4 font-medium text-muted-foreground bg-muted/25 w-1/4 whitespace-nowrap">Appraisal Score (Round 1)</th>
-                                                    <td className="py-3 px-4 font-mono font-bold text-foreground w-1/4">{employee.performance_score_round_1 || '—'}</td>
-                                                    <th scope="row" className="py-3 px-4 font-medium text-muted-foreground bg-muted/25 w-1/4 whitespace-nowrap border-l border-border/60">Appraisal Score (Round 2)</th>
-                                                    <td className="py-3 px-4 font-mono font-bold text-foreground w-1/4">{employee.performance_score_round_2 || '—'}</td>
-                                                </tr>
-                                                <tr className="hover:bg-muted/20 transition-colors">
-                                                    <th scope="row" className="py-3 px-4 font-medium text-muted-foreground bg-muted/25 whitespace-nowrap">Disciplinary Standing</th>
-                                                    <td colSpan={3} className={`py-3 px-4 font-bold ${employee.disciplinary_action ? 'text-destructive' : 'text-emerald-600 dark:text-emerald-400'}`}>
+                                    <BoardSpecTable
+                                        ariaLabel="Appraisal and disciplinary standing"
+                                        rows={[
+                                            {
+                                                id: 'appraisal',
+                                                label: 'Appraisal Score (Round 1)',
+                                                value: <span className="font-mono">{employee.performance_score_round_1 || '—'}</span>,
+                                                secondaryLabel: 'Appraisal Score (Round 2)',
+                                                secondaryValue: <span className="font-mono">{employee.performance_score_round_2 || '—'}</span>,
+                                            },
+                                            {
+                                                id: 'disciplinary',
+                                                label: 'Disciplinary Standing',
+                                                value: (
+                                                    <span className={employee.disciplinary_action ? 'font-bold text-destructive' : 'font-bold text-emerald-600 dark:text-emerald-400'}>
                                                         {employee.disciplinary_action || 'Clean Standing (No disciplinary actions)'}
-                                                    </td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </CardContent>
-                            </Card>
+                                                    </span>
+                                                ),
+                                            },
+                                        ]}
+                                    />
+                                </BoardCardContent>
+                            </BoardCard>
 
                             {/* Remarks / Personnel Notes */}
-                            <BoardUIAccordion variant="separated" defaultExpandedKeys={employee.remarks ? ["remarks"] : []}>
+                            <BoardUIAccordion variant="separated" defaultExpandedKeys={employee.remarks ? ['remarks'] : []}>
                                 <BoardUIAccordionItem
                                     id="remarks"
                                     title="Personnel Notes & Remarks"
                                     description="Internal HR administrative notes and contractual remarks"
-                                    icon={FileText}
+                                    icon={RiFileTextLine}
                                 >
                                     <div className="text-sm text-foreground/90 whitespace-pre-wrap leading-relaxed py-1">
                                         {employee.remarks || (
@@ -1135,12 +1165,12 @@ export default function Profile({
                                     </div>
                                 </BoardUIAccordionItem>
                             </BoardUIAccordion>
-                        </TabsContent>
+                        </TabPanel>
 
                         {/* -------------------------------------------------------------
-                            TAB 2: COMPENSATION & PAYROLL (Table / Grid Style)
+                            TAB 2: COMPENSATION & PAYROLL
                            ------------------------------------------------------------- */}
-                        <TabsContent value="payroll" className="space-y-6 focus-visible:outline-none">
+                        <TabPanel id="payroll" className="space-y-6">
                             {/* Executive Wage KPI Header */}
                             <div data-tour="portal-payroll-kpis" className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                                 <div className="p-5 rounded-xl bg-card border border-border shadow-xs">
@@ -1180,313 +1210,225 @@ export default function Profile({
                                 </div>
                             </div>
 
-                            {/* Itemized Allowances Breakdown Card - Data Table */}
-                            <Card className="border-border bg-card shadow-xs rounded-xl overflow-hidden">
-                                <CardHeader className="py-4 px-6 border-b border-border/70">
-                                    <CardTitle className="text-base sm:text-lg font-bold text-foreground">
+                            {/* Itemized Allowances Breakdown Card */}
+                            <BoardCard className="border-border bg-card shadow-xs rounded-xl overflow-hidden">
+                                <BoardCardHeader className="py-4 px-6">
+                                    <BoardCardTitle className="text-base sm:text-lg font-bold text-foreground">
                                         Earnings &amp; Contractual Allowances
-                                    </CardTitle>
-                                    <CardDescription className="text-xs sm:text-sm text-muted-foreground mt-0.5">
+                                    </BoardCardTitle>
+                                    <BoardCardDescription className="text-xs sm:text-sm text-muted-foreground mt-0.5">
                                         Itemized monthly compensation breakdown based on role and site policies
-                                    </CardDescription>
-                                </CardHeader>
-                                <CardContent className="p-6">
-                                    <div className="border border-border/70 rounded-xl overflow-x-auto bg-card">
-                                        <table className="w-full text-xs sm:text-sm text-left border-collapse">
-                                            <thead className="bg-muted/40 border-b border-border/70">
-                                                <tr>
-                                                    <th className="py-2.5 px-4 font-semibold text-muted-foreground uppercase text-[11px] tracking-wider">Earnings Component</th>
-                                                    <th className="py-2.5 px-4 font-semibold text-muted-foreground uppercase text-[11px] tracking-wider hidden sm:table-cell">Classification / Policy</th>
-                                                    <th className="py-2.5 px-4 font-semibold text-muted-foreground uppercase text-[11px] tracking-wider text-right">Monthly Amount</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody className="divide-y divide-border/50">
-                                                <tr className="hover:bg-muted/20 transition-colors">
-                                                    <td className="py-2.5 px-4 font-bold text-foreground">Contractual Basic Salary</td>
-                                                    <td className="py-2.5 px-4 text-muted-foreground hidden sm:table-cell text-xs">Standard Contract Baseline</td>
-                                                    <td className="py-2.5 px-4 font-mono font-bold text-primary text-right tabular-nums">{formatCurrency(salary?.basic_salary)}</td>
-                                                </tr>
-                                                {Number(salary?.responsibility_allowance) > 0 && (
-                                                    <tr className="hover:bg-muted/20 transition-colors">
-                                                        <td className="py-2.5 px-4 font-medium text-foreground">Responsibility Allowance</td>
-                                                        <td className="py-2.5 px-4 text-muted-foreground hidden sm:table-cell text-xs">Executive / Duty Allowance</td>
-                                                        <td className="py-2.5 px-4 font-mono font-semibold text-foreground text-right tabular-nums">{formatCurrency(salary?.responsibility_allowance)}</td>
-                                                    </tr>
-                                                )}
-                                                {Number(salary?.project_allowance) > 0 && (
-                                                    <tr className="hover:bg-muted/20 transition-colors">
-                                                        <td className="py-2.5 px-4 font-medium text-foreground">Project Site Allowance</td>
-                                                        <td className="py-2.5 px-4 text-muted-foreground hidden sm:table-cell text-xs">Field Project Deployment</td>
-                                                        <td className="py-2.5 px-4 font-mono font-semibold text-foreground text-right tabular-nums">{formatCurrency(salary?.project_allowance)}</td>
-                                                    </tr>
-                                                )}
-                                                {Number(salary?.position_allowance) > 0 && (
-                                                    <tr className="hover:bg-muted/20 transition-colors">
-                                                        <td className="py-2.5 px-4 font-medium text-foreground">Position / Title Allowance</td>
-                                                        <td className="py-2.5 px-4 text-muted-foreground hidden sm:table-cell text-xs">Specialized Position Scope</td>
-                                                        <td className="py-2.5 px-4 font-mono font-semibold text-foreground text-right tabular-nums">{formatCurrency(salary?.position_allowance)}</td>
-                                                    </tr>
-                                                )}
-                                                {Number(salary?.house_allowance) > 0 && (
-                                                    <tr className="hover:bg-muted/20 transition-colors">
-                                                        <td className="py-2.5 px-4 font-medium text-foreground">Housing Allowance</td>
-                                                        <td className="py-2.5 px-4 text-muted-foreground hidden sm:table-cell text-xs">Residential Facility Subsidy</td>
-                                                        <td className="py-2.5 px-4 font-mono font-semibold text-foreground text-right tabular-nums">{formatCurrency(salary?.house_allowance)}</td>
-                                                    </tr>
-                                                )}
-                                                {Number(salary?.transport_allowance) > 0 && (
-                                                    <tr className="hover:bg-muted/20 transition-colors">
-                                                        <td className="py-2.5 px-4 font-medium text-foreground">Transport Allowance</td>
-                                                        <td className="py-2.5 px-4 text-muted-foreground hidden sm:table-cell text-xs">Commute &amp; Travel Subsidy</td>
-                                                        <td className="py-2.5 px-4 font-mono font-semibold text-foreground text-right tabular-nums">{formatCurrency(salary?.transport_allowance)}</td>
-                                                    </tr>
-                                                )}
-                                                {Number(salary?.hardship_allowance) > 0 && (
-                                                    <tr className="hover:bg-muted/20 transition-colors">
-                                                        <td className="py-2.5 px-4 font-medium text-foreground">Hardship Allowance</td>
-                                                        <td className="py-2.5 px-4 text-muted-foreground hidden sm:table-cell text-xs">Regional Hardship Factor</td>
-                                                        <td className="py-2.5 px-4 font-mono font-semibold text-foreground text-right tabular-nums">{formatCurrency(salary?.hardship_allowance)}</td>
-                                                    </tr>
-                                                )}
-                                                {Number(salary?.food_allowance) > 0 && (
-                                                    <tr className="hover:bg-muted/20 transition-colors">
-                                                        <td className="py-2.5 px-4 font-medium text-foreground">Food Allowance</td>
-                                                        <td className="py-2.5 px-4 text-muted-foreground hidden sm:table-cell text-xs">Meal &amp; Subsistence Stipend</td>
-                                                        <td className="py-2.5 px-4 font-mono font-semibold text-foreground text-right tabular-nums">{formatCurrency(salary?.food_allowance)}</td>
-                                                    </tr>
-                                                )}
-                                                {Number(salary?.mobile_allowance) > 0 && (
-                                                    <tr className="hover:bg-muted/20 transition-colors">
-                                                        <td className="py-2.5 px-4 font-medium text-foreground">Mobile Allowance</td>
-                                                        <td className="py-2.5 px-4 text-muted-foreground hidden sm:table-cell text-xs">Airtime &amp; Telecommunication</td>
-                                                        <td className="py-2.5 px-4 font-mono font-semibold text-foreground text-right tabular-nums">{formatCurrency(salary?.mobile_allowance)}</td>
-                                                    </tr>
-                                                )}
-                                                {Number(salary?.fuel_allowance_amount) > 0 && (
-                                                    <tr className="hover:bg-muted/20 transition-colors">
-                                                        <td className="py-2.5 px-4 font-medium text-foreground">Fuel Allowance</td>
-                                                        <td className="py-2.5 px-4 text-muted-foreground hidden sm:table-cell text-xs">
-                                                            Fuel Consumption {salary?.fuel_allowance_litres ? `(${salary.fuel_allowance_litres} Litres)` : ''}
-                                                        </td>
-                                                        <td className="py-2.5 px-4 font-mono font-semibold text-foreground text-right tabular-nums">{formatCurrency(salary?.fuel_allowance_amount)}</td>
-                                                    </tr>
-                                                )}
-                                                {Number(salary?.perdiem) > 0 && (
-                                                    <tr className="hover:bg-muted/20 transition-colors">
-                                                        <td className="py-2.5 px-4 font-medium text-foreground">Field Perdiem</td>
-                                                        <td className="py-2.5 px-4 text-muted-foreground hidden sm:table-cell text-xs">Project Site Field Duty</td>
-                                                        <td className="py-2.5 px-4 font-mono font-semibold text-foreground text-right tabular-nums">{formatCurrency(salary?.perdiem)}</td>
-                                                    </tr>
-                                                )}
-                                                {Number(salary?.other_allowance) > 0 && (
-                                                    <tr className="hover:bg-muted/20 transition-colors">
-                                                        <td className="py-2.5 px-4 font-medium text-foreground">Other Allowance</td>
-                                                        <td className="py-2.5 px-4 text-muted-foreground hidden sm:table-cell text-xs">Miscellaneous Policy</td>
-                                                        <td className="py-2.5 px-4 font-mono font-semibold text-foreground text-right tabular-nums">{formatCurrency(salary?.other_allowance)}</td>
-                                                    </tr>
-                                                )}
-                                            </tbody>
-                                            <tfoot className="bg-muted/30 border-t border-border/70 font-semibold">
-                                                <tr>
-                                                    <td className="py-3 px-4 font-bold text-foreground text-xs uppercase" colSpan={2}>Total Monthly Gross Earnings</td>
-                                                    <td className="py-3 px-4 font-mono font-extrabold text-foreground text-right text-base tabular-nums">
-                                                        {formatCurrency(salary?.total_salary || salary?.basic_salary)}
-                                                    </td>
-                                                </tr>
-                                            </tfoot>
-                                        </table>
-                                    </div>
-                                </CardContent>
-                            </Card>
+                                    </BoardCardDescription>
+                                </BoardCardHeader>
+                                <BoardCardContent className="p-6">
+                                    <BoardLedgerTable
+                                        ariaLabel="Earnings and contractual allowances"
+                                        headers={['Earnings Component', 'Classification / Policy', 'Monthly Amount']}
+                                        rows={earningRows}
+                                        footer={{
+                                            label: 'Total Monthly Gross Earnings',
+                                            amount: formatCurrency(salary?.total_salary || salary?.basic_salary),
+                                        }}
+                                    />
+                                </BoardCardContent>
+                            </BoardCard>
 
-                            {/* Statutory Deductions & Employer Contributions Card - Data Table */}
-                            <Card data-tour="portal-payroll-deductions" className="border-border bg-card shadow-xs rounded-xl overflow-hidden">
-                                <CardHeader className="py-4 px-6 border-b border-border/70">
-                                    <CardTitle className="text-base sm:text-lg font-bold text-foreground">
+                            {/* Statutory Deductions & Employer Contributions Card */}
+                            <BoardCard data-tour="portal-payroll-deductions" className="border-border bg-card shadow-xs rounded-xl overflow-hidden">
+                                <BoardCardHeader className="py-4 px-6">
+                                    <BoardCardTitle className="text-base sm:text-lg font-bold text-foreground">
                                         Statutory Tax &amp; Pension Obligations
-                                    </CardTitle>
-                                    <CardDescription className="text-xs sm:text-sm text-muted-foreground mt-0.5">
+                                    </BoardCardTitle>
+                                    <BoardCardDescription className="text-xs sm:text-sm text-muted-foreground mt-0.5">
                                         Ethiopian progressive income tax bands and statutory pension schemes
-                                    </CardDescription>
-                                </CardHeader>
-                                <CardContent className="p-6">
-                                    <div className="border border-border/70 rounded-xl overflow-x-auto bg-card">
-                                        <table className="w-full text-xs sm:text-sm text-left border-collapse">
-                                            <thead className="bg-muted/40 border-b border-border/70">
-                                                <tr>
-                                                    <th className="py-2.5 px-4 font-semibold text-muted-foreground uppercase text-[11px] tracking-wider">Statutory Obligation</th>
-                                                    <th className="py-2.5 px-4 font-semibold text-muted-foreground uppercase text-[11px] tracking-wider hidden sm:table-cell">Legal Mandate</th>
-                                                    <th className="py-2.5 px-4 font-semibold text-muted-foreground uppercase text-[11px] tracking-wider text-right">Amount (ETB)</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody className="divide-y divide-border/50">
-                                                <tr className="hover:bg-muted/20 transition-colors">
-                                                    <td className="py-2.5 px-4 font-medium text-foreground">Taxable Salary Base</td>
-                                                    <td className="py-2.5 px-4 text-muted-foreground hidden sm:table-cell text-xs">Proclamation 979/2016 Tax Base</td>
-                                                    <td className="py-2.5 px-4 font-mono font-semibold text-foreground text-right tabular-nums">{formatCurrency(salary?.taxable_salary)}</td>
-                                                </tr>
-                                                <tr className="hover:bg-muted/20 transition-colors">
-                                                    <td className="py-2.5 px-4 font-medium text-foreground">Employment Income Tax</td>
-                                                    <td className="py-2.5 px-4 text-muted-foreground hidden sm:table-cell text-xs">Progressive Statutory Withholding</td>
-                                                    <td className="py-2.5 px-4 font-mono font-bold text-destructive text-right tabular-nums">{formatCurrency(salary?.income_tax)}</td>
-                                                </tr>
-                                                <tr className="hover:bg-muted/20 transition-colors">
-                                                    <td className="py-2.5 px-4 font-medium text-foreground">Pension Contribution - Employee (7%)</td>
-                                                    <td className="py-2.5 px-4 text-muted-foreground hidden sm:table-cell text-xs">POESSA / PSSSA Mandatory Deduction</td>
-                                                    <td className="py-2.5 px-4 font-mono font-bold text-destructive text-right tabular-nums">{formatCurrency(salary?.pension_employee)}</td>
-                                                </tr>
-                                                <tr className="hover:bg-muted/20 transition-colors">
-                                                    <td className="py-2.5 px-4 font-medium text-foreground">Pension Contribution - Company (11%)</td>
-                                                    <td className="py-2.5 px-4 text-muted-foreground hidden sm:table-cell text-xs">Employer Statutory Contribution</td>
-                                                    <td className="py-2.5 px-4 font-mono font-bold text-primary text-right tabular-nums">{formatCurrency(salary?.pension_company)}</td>
-                                                </tr>
-                                            </tbody>
-                                            <tfoot className="bg-muted/30 border-t border-border/70 font-semibold">
-                                                <tr>
-                                                    <td className="py-3 px-4 font-bold text-foreground text-xs uppercase" colSpan={2}>Total Statutory Burden (Employee + Company)</td>
-                                                    <td className="py-3 px-4 font-mono font-extrabold text-foreground text-right text-base tabular-nums">
-                                                        {formatCurrency((salary?.pension_employee || 0) + (salary?.pension_company || 0) + (salary?.income_tax || 0))}
-                                                    </td>
-                                                </tr>
-                                            </tfoot>
-                                        </table>
-                                    </div>
-                                </CardContent>
-                            </Card>
-                        </TabsContent>
+                                    </BoardCardDescription>
+                                </BoardCardHeader>
+                                <BoardCardContent className="p-6">
+                                    <BoardLedgerTable
+                                        ariaLabel="Statutory tax and pension obligations"
+                                        headers={['Statutory Obligation', 'Legal Mandate', 'Amount (ETB)']}
+                                        rows={[
+                                            {
+                                                id: 'taxable-base',
+                                                label: 'Taxable Salary Base',
+                                                meta: 'Proclamation 979/2016 Tax Base',
+                                                amount: formatCurrency(salary?.taxable_salary),
+                                            },
+                                            {
+                                                id: 'income-tax',
+                                                label: 'Employment Income Tax',
+                                                meta: 'Progressive Statutory Withholding',
+                                                amount: formatCurrency(salary?.income_tax),
+                                                emphasize: true,
+                                                tone: 'danger',
+                                            },
+                                            {
+                                                id: 'pension-emp',
+                                                label: 'Pension Contribution - Employee (7%)',
+                                                meta: 'POESSA / PSSSA Mandatory Deduction',
+                                                amount: formatCurrency(salary?.pension_employee),
+                                                emphasize: true,
+                                                tone: 'danger',
+                                            },
+                                            {
+                                                id: 'pension-comp',
+                                                label: 'Pension Contribution - Company (11%)',
+                                                meta: 'Employer Statutory Contribution',
+                                                amount: formatCurrency(salary?.pension_company),
+                                                emphasize: true,
+                                                tone: 'primary',
+                                            },
+                                        ]}
+                                        footer={{
+                                            label: 'Total Statutory Burden (Employee + Company)',
+                                            amount: formatCurrency((salary?.pension_employee || 0) + (salary?.pension_company || 0) + (salary?.income_tax || 0)),
+                                        }}
+                                    />
+                                </BoardCardContent>
+                            </BoardCard>
+                        </TabPanel>
 
                         {/* -------------------------------------------------------------
-                            TAB 3: TENURE, LEAVE & STATUTORY REST (Table / Grid Style)
+                            TAB 3: TENURE, LEAVE & STATUTORY REST
                            ------------------------------------------------------------- */}
-                        <TabsContent value="statutory" className="space-y-6 focus-visible:outline-none">
-                            {/* Annual Leave Statutory Card - Table */}
-                            <Card data-tour="portal-leave-entitlement" className="border-border bg-card shadow-xs rounded-xl overflow-hidden">
-                                <CardHeader className="py-4 px-6 border-b border-border/70 flex flex-row items-center justify-between">
+                        <TabPanel id="statutory" className="space-y-6">
+                            {/* Annual Leave Statutory Card */}
+                            <BoardCard data-tour="portal-leave-entitlement" className="border-border bg-card shadow-xs rounded-xl overflow-hidden">
+                                <BoardCardHeader className="py-4 px-6 flex flex-row items-center justify-between space-y-0">
                                     <div>
-                                        <CardTitle className="text-base sm:text-lg font-bold text-foreground flex items-center gap-2.5">
-                                            <Award className="w-5 h-5 text-primary" />
+                                        <BoardCardTitle className="text-base sm:text-lg font-bold text-foreground flex items-center gap-2.5">
+                                            <RiAwardLine className="w-5 h-5 text-primary" />
                                             <span>Annual Leave Entitlement (Labour Proc. 1156/2019)</span>
-                                        </CardTitle>
-                                        <CardDescription className="text-xs sm:text-sm text-muted-foreground mt-0.5">
+                                        </BoardCardTitle>
+                                        <BoardCardDescription className="text-xs sm:text-sm text-muted-foreground mt-0.5">
                                             Statutory formula: 16 working days for year 1 + 1 day per 2 additional years
-                                        </CardDescription>
+                                        </BoardCardDescription>
                                     </div>
-                                </CardHeader>
-                                <CardContent className="p-6">
-                                    <div className="border border-border/70 rounded-xl overflow-x-auto bg-card">
-                                        <table className="w-full text-xs sm:text-sm text-left border-collapse min-w-[500px]">
-                                            <tbody className="divide-y divide-border/60">
-                                                <tr className="hover:bg-muted/20 transition-colors">
-                                                    <th scope="row" className="py-3 px-4 font-medium text-muted-foreground bg-muted/25 w-1/4 whitespace-nowrap">Baseline Entitlement</th>
-                                                    <td className="py-3 px-4 font-mono font-bold text-foreground w-1/4">16.0 Working Days (Year 1)</td>
-                                                    <th scope="row" className="py-3 px-4 font-medium text-muted-foreground bg-muted/25 w-1/4 whitespace-nowrap border-l border-border/60">Tenure Bonus Days</th>
-                                                    <td className="py-3 px-4 font-mono font-bold text-emerald-600 dark:text-emerald-400 w-1/4">+{Math.max(0, annualLeaveEntitlement - 16)} Days (1 day / 2 yrs)</td>
-                                                </tr>
-                                                <tr className="hover:bg-muted/20 transition-colors">
-                                                    <th scope="row" className="py-3 px-4 font-medium text-muted-foreground bg-muted/25 whitespace-nowrap">Verified Service Years</th>
-                                                    <td className="py-3 px-4 font-semibold text-foreground">{tenure.years} full years completed</td>
-                                                    <th scope="row" className="py-3 px-4 font-medium text-muted-foreground bg-muted/25 whitespace-nowrap border-l border-border/60">Statutory Governing Law</th>
-                                                    <td className="py-3 px-4 text-xs text-muted-foreground">Ethiopian Labour Proc. 1156/2019 (Arts. 77–78)</td>
-                                                </tr>
-                                                <tr className="bg-primary/5 hover:bg-primary/10 transition-colors">
-                                                    <th scope="row" className="py-3.5 px-4 font-bold text-primary uppercase text-xs">Total Active Annual Leave</th>
-                                                    <td colSpan={3} className="py-3.5 px-4 font-mono font-extrabold text-primary text-lg sm:text-xl">
+                                </BoardCardHeader>
+                                <BoardCardContent className="p-6">
+                                    <BoardSpecTable
+                                        ariaLabel="Annual leave entitlement"
+                                        rows={[
+                                            {
+                                                id: 'baseline-bonus',
+                                                label: 'Baseline Entitlement',
+                                                value: <span className="font-mono">16.0 Working Days (Year 1)</span>,
+                                                secondaryLabel: 'Tenure Bonus Days',
+                                                secondaryValue: (
+                                                    <span className="font-mono text-emerald-600 dark:text-emerald-400">
+                                                        +{Math.max(0, annualLeaveEntitlement - 16)} Days (1 day / 2 yrs)
+                                                    </span>
+                                                ),
+                                            },
+                                            {
+                                                id: 'service-law',
+                                                label: 'Verified Service Years',
+                                                value: `${tenure.years} full years completed`,
+                                                secondaryLabel: 'Statutory Governing Law',
+                                                secondaryValue: (
+                                                    <span className="text-xs text-muted-foreground font-normal">
+                                                        Ethiopian Labour Proc. 1156/2019 (Arts. 77–78)
+                                                    </span>
+                                                ),
+                                            },
+                                            {
+                                                id: 'total-leave',
+                                                label: 'Total Active Annual Leave',
+                                                value: (
+                                                    <span className="font-mono font-extrabold text-primary text-base sm:text-lg">
                                                         {annualLeaveEntitlement} Working Days
-                                                    </td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </CardContent>
-                            </Card>
+                                                    </span>
+                                                ),
+                                                highlight: true,
+                                            },
+                                        ]}
+                                    />
+                                </BoardCardContent>
+                            </BoardCard>
 
                             {/* Annual Leave Remaining Balance Summary Card */}
                             {employee.leave_balances && employee.leave_balances.length > 0 && (
                                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                                    <Card className="border-border bg-card shadow-xs rounded-xl p-4">
+                                    <BoardCard className="border-border bg-card shadow-xs rounded-xl p-4">
                                         <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Leave Year</p>
                                         <p className="text-xl font-bold text-foreground mt-1">{employee.leave_balances[0].leave_year} G.C.</p>
                                         <p className="text-xs text-muted-foreground mt-0.5">Active statutory cycle</p>
-                                    </Card>
-                                    <Card className="border-border bg-card shadow-xs rounded-xl p-4">
+                                    </BoardCard>
+                                    <BoardCard className="border-border bg-card shadow-xs rounded-xl p-4">
                                         <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Annual Entitlement</p>
                                         <p className="text-xl font-bold text-foreground mt-1">
                                             {employee.leave_balances[0].annual_entitlement ?? annualLeaveEntitlement} Days
                                         </p>
                                         <p className="text-xs text-muted-foreground mt-0.5">Calculated by years of service</p>
-                                    </Card>
-                                    <Card className="border-primary/20 bg-primary/5 shadow-xs rounded-xl p-4">
+                                    </BoardCard>
+                                    <BoardCard className="border-primary/20 bg-primary/5 shadow-xs rounded-xl p-4">
                                         <p className="text-[11px] font-semibold text-primary uppercase tracking-wider">Remaining Balance</p>
                                         <p className="text-xl font-extrabold text-primary mt-1">
                                             {employee.leave_balances[0].remaining_days} Working Days
                                         </p>
                                         <p className="text-xs text-muted-foreground mt-0.5">Available for rest application</p>
-                                    </Card>
+                                    </BoardCard>
                                 </div>
                             )}
 
                             {/* Official Leave Applications & Ledger Card */}
-                            <Card data-tour="portal-leave-ledger" className="border-border bg-card shadow-xs rounded-xl overflow-hidden">
-                                <CardHeader className="py-4 px-6 border-b border-border/70 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                            <BoardCard data-tour="portal-leave-ledger" className="border-border bg-card shadow-xs rounded-xl overflow-hidden">
+                                <BoardCardHeader className="py-4 px-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 space-y-0">
                                     <div>
-                                        <CardTitle className="text-base sm:text-lg font-bold text-foreground flex items-center gap-2">
-                                            <CalendarDays className="w-5 h-5 text-primary" />
+                                        <BoardCardTitle className="text-base sm:text-lg font-bold text-foreground flex items-center gap-2">
+                                            <RiCalendar2Line className="w-5 h-5 text-primary" />
                                             <span>Official Leave Applications &amp; History</span>
-                                        </CardTitle>
-                                        <CardDescription className="text-xs sm:text-sm text-muted-foreground mt-0.5">
+                                        </BoardCardTitle>
+                                        <BoardCardDescription className="text-xs sm:text-sm text-muted-foreground mt-0.5">
                                             Track pending, approved, and historic leave requests with balance impact
-                                        </CardDescription>
+                                        </BoardCardDescription>
                                     </div>
-                                    <Link href={route('portal.leave.index')}>
-                                        <BoardUIButton
-                                            type="button"
-                                            variant="primary"
-                                            size="small"
-                                            className="h-8 px-3 text-xs font-semibold gap-1.5 rounded-full shadow-xs cursor-pointer self-start sm:self-auto"
-                                        >
-                                            <CalendarCheck className="w-3.5 h-3.5" />
-                                            <span>Apply for Leave</span>
-                                        </BoardUIButton>
-                                    </Link>
-                                </CardHeader>
-                                <CardContent className="p-6">
+                                    <BoardUIButton
+                                        type="button"
+                                        variant="primary"
+                                        size="small"
+                                        leadingIcon={RiCalendarCheckLine}
+                                        onClick={() => router.visit(route('portal.leave.index'))}
+                                        className="rounded-full self-start sm:self-auto"
+                                    >
+                                        Apply for Leave
+                                    </BoardUIButton>
+                                </BoardCardHeader>
+                                <BoardCardContent className="p-6">
                                     {leaveRequests.length === 0 ? (
                                         <div className="py-12 flex flex-col items-center justify-center text-center">
                                             <div className="w-12 h-12 rounded-full bg-muted/60 flex items-center justify-center text-muted-foreground mb-3">
-                                                <Calendar className="w-6 h-6 text-muted-foreground" />
+                                                <RiCalendarLine className="w-6 h-6 text-muted-foreground" />
                                             </div>
                                             <h4 className="text-sm font-semibold text-foreground">No Leave Applications on File</h4>
                                             <p className="text-xs text-muted-foreground mt-1 max-w-sm">
                                                 You have not submitted any leave requests yet. Click &ldquo;Apply for Leave&rdquo; whenever you need to schedule statutory rest or excused leave.
                                             </p>
-                                            <Link href={route('portal.leave.index')}>
-                                                <BoardUIButton
-                                                    type="button"
-                                                    variant="secondary"
-                                                    size="small"
-                                                    className="mt-4 text-xs font-medium"
-                                                >
-                                                    Apply for Leave
-                                                </BoardUIButton>
-                                            </Link>
+                                            <BoardUIButton
+                                                type="button"
+                                                variant="secondary"
+                                                size="small"
+                                                onClick={() => router.visit(route('portal.leave.index'))}
+                                                className="mt-4"
+                                            >
+                                                Apply for Leave
+                                            </BoardUIButton>
                                         </div>
                                     ) : (
-                                        <div className="border border-border/70 rounded-xl overflow-x-auto bg-card">
-                                            <table className="w-full text-xs sm:text-sm text-left border-collapse min-w-[750px]">
-                                                <thead className="bg-muted/40 border-b border-border/70">
-                                                    <tr>
-                                                        <th className="py-2.5 px-4 font-semibold text-muted-foreground uppercase text-[11px] tracking-wider">Leave Type</th>
-                                                        <th className="py-2.5 px-4 font-semibold text-muted-foreground uppercase text-[11px] tracking-wider">Duration &amp; Period</th>
-                                                        <th className="py-2.5 px-4 font-semibold text-muted-foreground uppercase text-[11px] tracking-wider">Handover &amp; Contact</th>
-                                                        <th className="py-2.5 px-4 font-semibold text-muted-foreground uppercase text-[11px] tracking-wider">Balance Impact</th>
-                                                        <th className="py-2.5 px-4 font-semibold text-muted-foreground uppercase text-[11px] tracking-wider">Status</th>
-                                                        <th className="py-2.5 px-4 font-semibold text-muted-foreground uppercase text-[11px] tracking-wider text-right">Actions</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody className="divide-y divide-border/50">
+                                        <div className="border border-border/70 rounded-xl overflow-hidden bg-card">
+                                            <Table aria-label="Official leave applications and history" size="sm" selectionMode="none">
+                                                <TableHeader className="bg-muted/40">
+                                                    <TableColumn isRowHeader className="text-[11px] uppercase tracking-wider">Leave Type</TableColumn>
+                                                    <TableColumn className="text-[11px] uppercase tracking-wider">Duration &amp; Period</TableColumn>
+                                                    <TableColumn className="text-[11px] uppercase tracking-wider">Handover &amp; Contact</TableColumn>
+                                                    <TableColumn className="text-[11px] uppercase tracking-wider">Balance Impact</TableColumn>
+                                                    <TableColumn className="text-[11px] uppercase tracking-wider">Status</TableColumn>
+                                                    <TableColumn className="text-right text-[11px] uppercase tracking-wider">Actions</TableColumn>
+                                                </TableHeader>
+                                                <TableBody>
                                                     {leaveRequests.map((req) => (
-                                                        <tr key={req.id} className="hover:bg-muted/20 transition-colors">
-                                                            <td className="py-3 px-4 font-bold text-foreground">
+                                                        <TableRow key={req.id} id={String(req.id)}>
+                                                            <TableCell className="font-bold text-foreground">
                                                                 <div className="flex items-center gap-2">
                                                                     <span>{req.leave_type} Leave</span>
                                                                     {req.attachment_path && (
@@ -1497,15 +1439,15 @@ export default function Profile({
                                                                             className="text-primary hover:underline"
                                                                             title="View supporting attachment"
                                                                         >
-                                                                            <Paperclip className="w-3.5 h-3.5" />
+                                                                            <RiAttachment2 className="w-3.5 h-3.5" />
                                                                         </a>
                                                                     )}
                                                                 </div>
                                                                 <div className="text-[11px] text-muted-foreground font-normal line-clamp-1 max-w-xs mt-0.5" title={req.reason}>
                                                                     {req.reason}
                                                                 </div>
-                                                            </td>
-                                                            <td className="py-3 px-4">
+                                                            </TableCell>
+                                                            <TableCell>
                                                                 <div className="font-semibold text-foreground">
                                                                     {req.requested_days} Working Day{req.requested_days > 1 ? 's' : ''}
                                                                 </div>
@@ -1515,23 +1457,23 @@ export default function Profile({
                                                                 <div className="text-[10px] text-muted-foreground">
                                                                     {req.start_date} to {req.end_date} (G.C.)
                                                                 </div>
-                                                            </td>
-                                                            <td className="py-3 px-4">
+                                                            </TableCell>
+                                                            <TableCell>
                                                                 <div className="font-medium text-foreground">
                                                                     {req.handover_employee?.full_name || 'None designated'}
                                                                 </div>
                                                                 <div className="text-[11px] font-mono text-muted-foreground">
                                                                     {req.contact_phone || '—'}
                                                                 </div>
-                                                            </td>
-                                                            <td className="py-3 px-4">
+                                                            </TableCell>
+                                                            <TableCell>
                                                                 {req.status === 'Approved' ? (
                                                                     req.is_deducted ? (
-                                                                        <BoardUIChip variant="caption" color="yellow" className="text-[11px] font-semibold">
+                                                                        <BoardUIChip variant="caption" color="yellow">
                                                                             -{req.days_deducted} days deducted
                                                                         </BoardUIChip>
                                                                     ) : (
-                                                                        <BoardUIChip variant="caption" color="lime" className="text-[11px] font-semibold">
+                                                                        <BoardUIChip variant="caption" color="lime">
                                                                             Excused (0 Deduction)
                                                                         </BoardUIChip>
                                                                     )
@@ -1540,174 +1482,173 @@ export default function Profile({
                                                                 ) : (
                                                                     <span className="text-xs text-muted-foreground">—</span>
                                                                 )}
-                                                            </td>
-                                                            <td className="py-3 px-4 whitespace-nowrap">
-                                                                <BoardUIChip
-                                                                    variant="subtle"
-                                                                    color={
-                                                                        req.status === 'Approved'
-                                                                            ? 'lime'
-                                                                            : req.status === 'Pending'
-                                                                            ? 'yellow'
-                                                                            : req.status === 'Rejected'
-                                                                            ? 'rose'
-                                                                            : 'neutral'
-                                                                    }
-                                                                    className="gap-1 px-2.5 py-0.5 text-xs font-semibold"
-                                                                >
-                                                                    {req.status === 'Approved' && <BoardUIStatusDot color="green" />}
-                                                                    {req.status === 'Pending' && <BoardUIStatusDot color="yellow" />}
-                                                                    <span>{req.status}</span>
-                                                                </BoardUIChip>
+                                                            </TableCell>
+                                                            <TableCell className="whitespace-nowrap">
+                                                                <StatusChip status={req.status} />
                                                                 {req.reviewer_notes && (
                                                                     <p className="text-[10px] text-muted-foreground mt-1 max-w-[180px] truncate" title={req.reviewer_notes}>
                                                                         Note: {req.reviewer_notes}
                                                                     </p>
                                                                 )}
-                                                            </td>
-                                                            <td className="py-3 px-4 text-right whitespace-nowrap">
+                                                            </TableCell>
+                                                            <TableCell className="text-right whitespace-nowrap">
                                                                 {req.status === 'Pending' ? (
                                                                     <BoardUIButton
                                                                         type="button"
                                                                         variant="ghost"
                                                                         size="xs"
+                                                                        leadingIcon={RiCloseCircleLine}
                                                                         onClick={() => {
                                                                             setRequestToCancel(req);
                                                                             setCancelDialogOpen(true);
                                                                         }}
-                                                                        className="h-8 px-2.5 text-xs font-medium text-destructive hover:bg-destructive/10 gap-1"
+                                                                        className="text-destructive hover:bg-destructive/10"
                                                                     >
-                                                                        <XCircle className="w-3.5 h-3.5" />
-                                                                        <span>Cancel</span>
+                                                                        Cancel
                                                                     </BoardUIButton>
                                                                 ) : (
                                                                     <span className="text-xs text-muted-foreground">—</span>
                                                                 )}
-                                                            </td>
-                                                        </tr>
+                                                            </TableCell>
+                                                        </TableRow>
                                                     ))}
-                                                </tbody>
-                                            </table>
+                                                </TableBody>
+                                            </Table>
                                         </div>
                                     )}
-                                </CardContent>
-                            </Card>
+                                </BoardCardContent>
+                            </BoardCard>
 
-                            {/* Statutory Retirement Status - Table */}
-                            <Card data-tour="portal-retirement" className="border-border bg-card shadow-xs rounded-xl overflow-hidden">
-                                <CardHeader className="py-4 px-6 border-b border-border/70">
-                                    <CardTitle className="text-base sm:text-lg font-bold text-foreground">
+                            {/* Statutory Retirement Status */}
+                            <BoardCard data-tour="portal-retirement" className="border-border bg-card shadow-xs rounded-xl overflow-hidden">
+                                <BoardCardHeader className="py-4 px-6">
+                                    <BoardCardTitle className="text-base sm:text-lg font-bold text-foreground">
                                         Statutory Retirement Forecast
-                                    </CardTitle>
-                                    <CardDescription className="text-xs sm:text-sm text-muted-foreground mt-0.5">
+                                    </BoardCardTitle>
+                                    <BoardCardDescription className="text-xs sm:text-sm text-muted-foreground mt-0.5">
                                         Based on 60 years statutory retirement milestone under Ethiopian public/private pensions
-                                    </CardDescription>
-                                </CardHeader>
-                                <CardContent className="p-6">
-                                    <div className="border border-border/70 rounded-xl overflow-x-auto bg-card">
-                                        <table className="w-full text-xs sm:text-sm text-left border-collapse min-w-[500px]">
-                                            <tbody className="divide-y divide-border/60">
-                                                <tr className="hover:bg-muted/20 transition-colors">
-                                                    <th scope="row" className="py-3 px-4 font-medium text-muted-foreground bg-muted/25 w-1/4 whitespace-nowrap">Date of Birth (E.C.)</th>
-                                                    <td className="py-3 px-4 font-mono font-bold text-foreground w-1/4">{employee.birth_date_ec ? `${employee.birth_date_ec} E.C.` : 'Not on file'}</td>
-                                                    <th scope="row" className="py-3 px-4 font-medium text-muted-foreground bg-muted/25 w-1/4 whitespace-nowrap border-l border-border/60">Calculated Age</th>
-                                                    <td className="py-3 px-4 font-extrabold text-primary w-1/4">{employee.age ? `${employee.age} Years Old` : '—'}</td>
-                                                </tr>
-                                                <tr className="hover:bg-muted/20 transition-colors">
-                                                    <th scope="row" className="py-3 px-4 font-medium text-muted-foreground bg-muted/25 whitespace-nowrap">Retirement Target Date</th>
-                                                    <td className="py-3 px-4 font-mono font-bold text-foreground">{retirementInfo?.retirement_date || 'Calculated on DOB'}</td>
-                                                    <th scope="row" className="py-3 px-4 font-medium text-muted-foreground bg-muted/25 whitespace-nowrap border-l border-border/60">Remaining Service Time</th>
-                                                    <td className="py-3 px-4 font-semibold text-foreground">
-                                                        {retirementInfo ? (retirementInfo.is_retired ? 'Statutory age reached (60 yrs)' : `${Math.round(retirementInfo.days_remaining / 365)} years (${retirementInfo.days_remaining} days)`) : '—'}
-                                                    </td>
-                                                </tr>
-                                                <tr className="hover:bg-muted/20 transition-colors">
-                                                    <th scope="row" className="py-3 px-4 font-medium text-muted-foreground bg-muted/25 whitespace-nowrap">Current Standing</th>
-                                                    <td colSpan={3} className="py-3 px-4">
-                                                        <Badge className="text-xs px-3 py-1 font-semibold" variant={retirementInfo?.is_retired ? 'destructive' : (retirementInfo?.is_near ? 'outline' : 'secondary')}>
-                                                            {retirementInfo?.status_label || (retirementInfo?.is_retired ? 'Retired' : 'Active (Not Retired)')}
-                                                        </Badge>
-                                                    </td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </CardContent>
-                            </Card>
+                                    </BoardCardDescription>
+                                </BoardCardHeader>
+                                <BoardCardContent className="p-6">
+                                    <BoardSpecTable
+                                        ariaLabel="Statutory retirement forecast"
+                                        rows={[
+                                            {
+                                                id: 'dob-age',
+                                                label: 'Date of Birth (E.C.)',
+                                                value: <span className="font-mono">{employee.birth_date_ec ? `${employee.birth_date_ec} E.C.` : 'Not on file'}</span>,
+                                                secondaryLabel: 'Calculated Age',
+                                                secondaryValue: <span className="font-extrabold text-primary">{employee.age ? `${employee.age} Years Old` : '—'}</span>,
+                                            },
+                                            {
+                                                id: 'target-remaining',
+                                                label: 'Retirement Target Date',
+                                                value: <span className="font-mono">{retirementInfo?.retirement_date || 'Calculated on DOB'}</span>,
+                                                secondaryLabel: 'Remaining Service Time',
+                                                secondaryValue: retirementInfo
+                                                    ? retirementInfo.is_retired
+                                                        ? 'Statutory age reached (60 yrs)'
+                                                        : `${Math.round(retirementInfo.days_remaining / 365)} years (${retirementInfo.days_remaining} days)`
+                                                    : '—',
+                                            },
+                                            {
+                                                id: 'standing',
+                                                label: 'Current Standing',
+                                                value: (
+                                                    <StatusChip
+                                                        status={
+                                                            retirementInfo?.is_retired
+                                                                ? 'Retired'
+                                                                : retirementInfo?.is_near
+                                                                ? 'Upcoming'
+                                                                : 'Active'
+                                                        }
+                                                        label={
+                                                            retirementInfo?.status_label ||
+                                                            (retirementInfo?.is_retired ? 'Retired' : 'Active (Not Retired)')
+                                                        }
+                                                    />
+                                                ),
+                                            },
+                                        ]}
+                                    />
+                                </BoardCardContent>
+                            </BoardCard>
 
                             {/* Termination / Separation Record (If Separated) */}
                             {(employee.status === 'Separated' || employee.separation) && (
-                                <Card className="border-destructive/30 bg-destructive/5 shadow-xs rounded-xl overflow-hidden">
-                                    <CardHeader className="py-4 px-6 border-b border-destructive/20">
+                                <BoardCard className="border-destructive/30 bg-destructive/5 shadow-xs rounded-xl overflow-hidden">
+                                    <BoardCardHeader className="py-4 px-6 border-b border-destructive/20">
                                         <div className="flex items-center justify-between">
-                                            <CardTitle className="text-base sm:text-lg font-bold text-destructive flex items-center gap-2">
-                                                <AlertCircle className="w-5 h-5" />
+                                            <BoardCardTitle className="text-base sm:text-lg font-bold text-destructive flex items-center gap-2">
+                                                <RiErrorWarningLine className="w-5 h-5" />
                                                 <span>Official Termination &amp; Separation Record</span>
-                                            </CardTitle>
-                                            <Badge variant="destructive" className="text-xs px-2.5 py-0.5">Archived</Badge>
+                                            </BoardCardTitle>
+                                            <BoardUIChip variant="bold" color="rose">Archived</BoardUIChip>
                                         </div>
-                                    </CardHeader>
-                                    <CardContent className="p-6">
-                                        <div className="border border-destructive/25 rounded-xl overflow-x-auto bg-card">
-                                            <table className="w-full text-xs sm:text-sm text-left border-collapse min-w-[500px]">
-                                                <tbody className="divide-y divide-destructive/20">
-                                                    <tr className="hover:bg-destructive/5 transition-colors">
-                                                        <th scope="row" className="py-3 px-4 font-medium text-muted-foreground bg-destructive/5 w-1/4 whitespace-nowrap">Termination Date (E.C.)</th>
-                                                        <td className="py-3 px-4 font-mono font-bold text-destructive w-1/4">{employee.separation?.termination_date_ec || '—'} E.C.</td>
-                                                        <th scope="row" className="py-3 px-4 font-medium text-muted-foreground bg-destructive/5 w-1/4 whitespace-nowrap border-l border-destructive/20">Gregorian Equivalent</th>
-                                                        <td className="py-3 px-4 font-mono font-medium text-foreground w-1/4">{employee.separation?.effective_date || '—'}</td>
-                                                    </tr>
-                                                    <tr className="hover:bg-destructive/5 transition-colors">
-                                                        <th scope="row" className="py-3 px-4 font-medium text-muted-foreground bg-destructive/5 whitespace-nowrap">Separation Classification</th>
-                                                        <td className="py-3 px-4 font-semibold text-foreground">{employee.separation?.separation_type?.replace(/_/g, ' ') || 'Resigned'}</td>
-                                                        <th scope="row" className="py-3 px-4 font-medium text-muted-foreground bg-destructive/5 whitespace-nowrap border-l border-destructive/20">Completed Service</th>
-                                                        <td className="py-3 px-4 font-semibold text-foreground">{employee.separation?.completed_years_service ? `${employee.separation.completed_years_service} Years` : '—'}</td>
-                                                    </tr>
-                                                    {employee.separation?.reason && (
-                                                        <tr className="hover:bg-destructive/5 transition-colors">
-                                                            <th scope="row" className="py-3 px-4 font-medium text-muted-foreground bg-destructive/5 whitespace-nowrap">Official Reason</th>
-                                                            <td colSpan={3} className="py-3 px-4 text-foreground font-medium">{employee.separation.reason}</td>
-                                                        </tr>
-                                                    )}
-                                                </tbody>
-                                            </table>
-                                        </div>
-                                    </CardContent>
-                                </Card>
+                                    </BoardCardHeader>
+                                    <BoardCardContent className="p-6">
+                                        <BoardSpecTable
+                                            ariaLabel="Official termination and separation record"
+                                            tone="danger"
+                                            rows={[
+                                                {
+                                                    id: 'term-date',
+                                                    label: 'Termination Date (E.C.)',
+                                                    value: <span className="font-mono font-bold text-destructive">{employee.separation?.termination_date_ec || '—'} E.C.</span>,
+                                                    secondaryLabel: 'Gregorian Equivalent',
+                                                    secondaryValue: <span className="font-mono">{employee.separation?.effective_date || '—'}</span>,
+                                                },
+                                                {
+                                                    id: 'sep-type',
+                                                    label: 'Separation Classification',
+                                                    value: employee.separation?.separation_type?.replace(/_/g, ' ') || 'Resigned',
+                                                    secondaryLabel: 'Completed Service',
+                                                    secondaryValue: employee.separation?.completed_years_service
+                                                        ? `${employee.separation.completed_years_service} Years`
+                                                        : '—',
+                                                },
+                                                ...(employee.separation?.reason
+                                                    ? [{ id: 'sep-reason', label: 'Official Reason', value: employee.separation.reason }]
+                                                    : []),
+                                            ]}
+                                        />
+                                    </BoardCardContent>
+                                </BoardCard>
                             )}
-                        </TabsContent>
+                        </TabPanel>
 
                         {/* -------------------------------------------------------------
                             TAB 4: CORRECTION REQUESTS HISTORY
                            ------------------------------------------------------------- */}
-                        <TabsContent value="corrections" className="space-y-6 focus-visible:outline-none">
-                            <Card data-tour="portal-corrections" className="border-border bg-card shadow-xs rounded-xl overflow-hidden">
-                                <CardHeader className="py-4 px-6 border-b border-border/70 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                        <TabPanel id="corrections" className="space-y-6">
+                            <BoardCard data-tour="portal-corrections" className="border-border bg-card shadow-xs rounded-xl overflow-hidden">
+                                <BoardCardHeader className="py-4 px-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 space-y-0">
                                     <div>
-                                        <CardTitle className="text-base sm:text-lg font-bold text-foreground flex items-center gap-2">
-                                            <History className="w-5 h-5 text-primary" />
+                                        <BoardCardTitle className="text-base sm:text-lg font-bold text-foreground flex items-center gap-2">
+                                            <RiHistoryLine className="w-5 h-5 text-primary" />
                                             <span>Data Correction Requests History</span>
-                                        </CardTitle>
-                                        <CardDescription className="text-xs sm:text-sm text-muted-foreground mt-0.5">
+                                        </BoardCardTitle>
+                                        <BoardCardDescription className="text-xs sm:text-sm text-muted-foreground mt-0.5">
                                             Audit trail of submitted discrepancy requests and HR administrative review status
-                                        </CardDescription>
+                                        </BoardCardDescription>
                                     </div>
                                     <BoardUIButton
                                         type="button"
                                         variant="primary"
                                         size="small"
+                                        leadingIcon={RiSendPlaneLine}
                                         onClick={() => setShowModal(true)}
-                                        className="h-8 px-3 text-xs font-semibold gap-1.5 rounded-full shadow-xs cursor-pointer self-start sm:self-auto"
+                                        className="rounded-full self-start sm:self-auto"
                                     >
-                                        <Send className="w-3.5 h-3.5" />
-                                        <span>New Correction Request</span>
+                                        New Correction Request
                                     </BoardUIButton>
-                                </CardHeader>
-                                <CardContent className="p-6">
+                                </BoardCardHeader>
+                                <BoardCardContent className="p-6">
                                     {discrepancyReports.length === 0 ? (
                                         <div className="py-12 flex flex-col items-center justify-center text-center">
                                             <div className="w-12 h-12 rounded-full bg-muted/60 flex items-center justify-center text-muted-foreground mb-3">
-                                                <CheckCircle2 className="w-6 h-6 text-emerald-600 dark:text-emerald-400" />
+                                                <RiCheckboxCircleLine className="w-6 h-6 text-emerald-600 dark:text-emerald-400" />
                                             </div>
                                             <h4 className="text-sm font-semibold text-foreground">No Discrepancy Reports Submitted</h4>
                                             <p className="text-xs text-muted-foreground mt-1 max-w-sm">
@@ -1718,242 +1659,169 @@ export default function Profile({
                                                 variant="secondary"
                                                 size="small"
                                                 onClick={() => setShowModal(true)}
-                                                className="mt-4 text-xs font-medium"
+                                                className="mt-4"
                                             >
                                                 Report a Discrepancy
                                             </BoardUIButton>
                                         </div>
                                     ) : (
-                                        <div className="border border-border/70 rounded-xl overflow-x-auto bg-card">
-                                            <table className="w-full text-xs sm:text-sm text-left border-collapse min-w-[650px]">
-                                                <thead className="bg-muted/40 border-b border-border/70">
-                                                    <tr>
-                                                        <th className="py-2.5 px-4 font-semibold text-muted-foreground uppercase text-[11px] tracking-wider">Field Name</th>
-                                                        <th className="py-2.5 px-4 font-semibold text-muted-foreground uppercase text-[11px] tracking-wider">Current Record</th>
-                                                        <th className="py-2.5 px-4 font-semibold text-muted-foreground uppercase text-[11px] tracking-wider">Proposed Correction</th>
-                                                        <th className="py-2.5 px-4 font-semibold text-muted-foreground uppercase text-[11px] tracking-wider hidden sm:table-cell">Explanation</th>
-                                                        <th className="py-2.5 px-4 font-semibold text-muted-foreground uppercase text-[11px] tracking-wider">Date</th>
-                                                        <th className="py-2.5 px-4 font-semibold text-muted-foreground uppercase text-[11px] tracking-wider text-right">Status</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody className="divide-y divide-border/50">
+                                        <div className="border border-border/70 rounded-xl overflow-hidden bg-card">
+                                            <Table aria-label="Data correction requests history" size="sm" selectionMode="none">
+                                                <TableHeader className="bg-muted/40">
+                                                    <TableColumn isRowHeader className="text-[11px] uppercase tracking-wider">Field Name</TableColumn>
+                                                    <TableColumn className="text-[11px] uppercase tracking-wider">Current Record</TableColumn>
+                                                    <TableColumn className="text-[11px] uppercase tracking-wider">Proposed Correction</TableColumn>
+                                                    <TableColumn className="hidden sm:table-cell text-[11px] uppercase tracking-wider">Explanation</TableColumn>
+                                                    <TableColumn className="text-[11px] uppercase tracking-wider">Date</TableColumn>
+                                                    <TableColumn className="text-right text-[11px] uppercase tracking-wider">Status</TableColumn>
+                                                </TableHeader>
+                                                <TableBody>
                                                     {discrepancyReports.map((report) => (
-                                                        <tr key={report.id} className="hover:bg-muted/20 transition-colors">
-                                                            <td className="py-3 px-4 font-bold text-foreground">{report.field_name}</td>
-                                                            <td className="py-3 px-4 text-muted-foreground">{report.current_value || '—'}</td>
-                                                            <td className="py-3 px-4 font-bold text-primary">{report.proposed_value}</td>
-                                                            <td className="py-3 px-4 text-foreground/80 max-w-xs truncate hidden sm:table-cell" title={report.explanation}>
-                                                                {report.explanation || '—'}
-                                                            </td>
-                                                            <td className="py-3 px-4 font-mono text-xs text-muted-foreground whitespace-nowrap">
+                                                        <TableRow key={report.id} id={String(report.id)}>
+                                                            <TableCell className="font-bold text-foreground">{report.field_name}</TableCell>
+                                                            <TableCell className="text-muted-foreground">{report.current_value || '—'}</TableCell>
+                                                            <TableCell className="font-bold text-primary">{report.proposed_value}</TableCell>
+                                                            <TableCell className="text-foreground/80 max-w-xs truncate hidden sm:table-cell">
+                                                                <span title={report.explanation || undefined}>
+                                                                    {report.explanation || '—'}
+                                                                </span>
+                                                            </TableCell>
+                                                            <TableCell className="font-mono text-xs text-muted-foreground whitespace-nowrap">
                                                                 {report.created_at ? new Date(report.created_at).toLocaleDateString() : '—'}
-                                                            </td>
-                                                            <td className="py-3 px-4 text-right whitespace-nowrap">
-                                                                <BoardUIChip
-                                                                    variant="subtle"
-                                                                    color={
-                                                                        report.status === 'Approved'
-                                                                            ? 'lime'
-                                                                            : report.status === 'Pending'
-                                                                            ? 'yellow'
-                                                                            : report.status === 'Rejected'
-                                                                            ? 'rose'
-                                                                            : 'neutral'
-                                                                    }
-                                                                    className="gap-1 px-2.5 py-0.5 text-xs font-semibold"
-                                                                >
-                                                                    {report.status === 'Approved' && <BoardUIStatusDot color="green" />}
-                                                                    {report.status === 'Pending' && <BoardUIStatusDot color="yellow" />}
-                                                                    <span>{report.status}</span>
-                                                                </BoardUIChip>
-                                                            </td>
-                                                        </tr>
+                                                            </TableCell>
+                                                            <TableCell className="text-right whitespace-nowrap">
+                                                                <StatusChip status={report.status} />
+                                                            </TableCell>
+                                                        </TableRow>
                                                     ))}
-                                                </tbody>
-                                            </table>
+                                                </TableBody>
+                                            </Table>
                                         </div>
                                     )}
-                                </CardContent>
-                            </Card>
-                        </TabsContent>
+                                </BoardCardContent>
+                            </BoardCard>
+                        </TabPanel>
                     </Tabs>
                 </div>
             </div>
 
-            {/* Discrepancy Reporting Modal (Shadcn UI Dialog) */}
-            <Dialog open={showModal} onOpenChange={setShowModal}>
-                <DialogContent className="max-w-md bg-card border-border text-foreground p-6 max-h-[90vh] overflow-y-auto rounded-2xl shadow-lg">
-                    <DialogHeader>
-                        <DialogTitle className="text-base sm:text-lg font-bold text-foreground flex items-center gap-2">
-                            <ShieldAlert className="w-5 h-5 text-primary" />
-                            <span>Report Data Discrepancy</span>
-                        </DialogTitle>
-                        <DialogDescription className="text-xs sm:text-sm text-muted-foreground mt-1">
-                            Submit an official correction request to HR Administration. All adjustments will be reviewed and audited.
-                        </DialogDescription>
-                    </DialogHeader>
+            {/* Discrepancy Reporting Modal */}
+            <Modal isOpen={showModal} onOpenChange={setShowModal} size="md" className="max-h-[90vh]">
+                <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col gap-4">
+                    <ModalHeader
+                        title="Report Data Discrepancy"
+                        description="Submit an official correction request to HR Administration. All adjustments will be reviewed and audited."
+                        icon={RiShieldFlashLine}
+                    />
 
-                    <form onSubmit={handleSubmit} className="space-y-4 pt-3">
-                        <div>
-                            <label className="block text-xs font-semibold text-foreground mb-1.5">
-                                Field with Discrepancy <span className="text-destructive">*</span>
-                            </label>
-                            <Select value={data.field_name} onValueChange={(v) => setData('field_name', v)}>
-                                <SelectTrigger className="w-full h-10 rounded-xl border-border bg-background text-foreground text-xs shadow-2xs">
-                                    <SelectValue placeholder="Select field" />
-                                </SelectTrigger>
-                                <SelectContent className="bg-card border-border">
-                                    <SelectGroup>
-                                        <SelectLabel className="text-xs font-bold text-muted-foreground">Personal &amp; Identity</SelectLabel>
-                                        <SelectItem value="Full Name">Full Name</SelectItem>
-                                        <SelectItem value="Gender">Gender</SelectItem>
-                                        <SelectItem value="DOB (E.C)">Date of Birth (E.C)</SelectItem>
-                                        <SelectItem value="DOB (G.C)">Date of Birth (G.C)</SelectItem>
-                                        <SelectItem value="Marital Status">Marital Status</SelectItem>
-                                        <SelectItem value="Phone Number">Phone Number</SelectItem>
-                                        <SelectItem value="Email Address">Email Address</SelectItem>
-                                    </SelectGroup>
-                                    <SelectGroup>
-                                        <SelectLabel className="text-xs font-bold text-muted-foreground">Residence &amp; Emergency</SelectLabel>
-                                        <SelectItem value="Region / City">Region / City / Woreda</SelectItem>
-                                        <SelectItem value="Emergency Contact Name">Emergency Contact Name</SelectItem>
-                                        <SelectItem value="Emergency Contact Phone">Emergency Contact Phone</SelectItem>
-                                        <SelectItem value="Emergency Relationship">Emergency Relationship</SelectItem>
-                                    </SelectGroup>
-                                    <SelectGroup>
-                                        <SelectLabel className="text-xs font-bold text-muted-foreground">Education &amp; Qualifications</SelectLabel>
-                                        <SelectItem value="Education Attainment">Education Attainment</SelectItem>
-                                        <SelectItem value="Institution">Institution</SelectItem>
-                                        <SelectItem value="Graduation Year">Graduation Year (E.C)</SelectItem>
-                                        <SelectItem value="Professional License">Professional License</SelectItem>
-                                    </SelectGroup>
-                                    <SelectGroup>
-                                        <SelectLabel className="text-xs font-bold text-muted-foreground">Employment &amp; Assignment</SelectLabel>
-                                        <SelectItem value="Department">Department</SelectItem>
-                                        <SelectItem value="Job Title">Job Title</SelectItem>
-                                        <SelectItem value="Work Place">Work Place</SelectItem>
-                                        <SelectItem value="Employment Date">Employment Date</SelectItem>
-                                        <SelectItem value="Previous Experience">Previous Experience</SelectItem>
-                                    </SelectGroup>
-                                    <SelectGroup>
-                                        <SelectLabel className="text-xs font-bold text-muted-foreground">Financial &amp; Legal IDs</SelectLabel>
-                                        <SelectItem value="TIN Number">TIN Number</SelectItem>
-                                        <SelectItem value="Bank Name">Bank Name</SelectItem>
-                                        <SelectItem value="Bank Account Number">Commercial Bank Account</SelectItem>
-                                        <SelectItem value="Social Security No">Social Security No</SelectItem>
-                                    </SelectGroup>
-                                </SelectContent>
-                            </Select>
-                        </div>
+                    <ModalBody className="space-y-4">
+                        <Select
+                            label="Field with Discrepancy"
+                            isRequired
+                            placeholder="Select field"
+                            selectedKey={data.field_name}
+                            onSelectionChange={(key) => key && setData('field_name', String(key))}
+                            triggerClassName="h-10 rounded-xl text-xs"
+                        >
+                            <SelectItem id="Full Name">Personal · Full Name</SelectItem>
+                            <SelectItem id="Gender">Personal · Gender</SelectItem>
+                            <SelectItem id="DOB (E.C)">Personal · Date of Birth (E.C)</SelectItem>
+                            <SelectItem id="DOB (G.C)">Personal · Date of Birth (G.C)</SelectItem>
+                            <SelectItem id="Marital Status">Personal · Marital Status</SelectItem>
+                            <SelectItem id="Phone Number">Personal · Phone Number</SelectItem>
+                            <SelectItem id="Email Address">Personal · Email Address</SelectItem>
+                            <SelectItem id="Region / City">Residence · Region / City / Woreda</SelectItem>
+                            <SelectItem id="Emergency Contact Name">Emergency · Contact Name</SelectItem>
+                            <SelectItem id="Emergency Contact Phone">Emergency · Contact Phone</SelectItem>
+                            <SelectItem id="Emergency Relationship">Emergency · Relationship</SelectItem>
+                            <SelectItem id="Education Attainment">Education · Attainment</SelectItem>
+                            <SelectItem id="Institution">Education · Institution</SelectItem>
+                            <SelectItem id="Graduation Year">Education · Graduation Year (E.C)</SelectItem>
+                            <SelectItem id="Professional License">Education · Professional License</SelectItem>
+                            <SelectItem id="Department">Employment · Department</SelectItem>
+                            <SelectItem id="Job Title">Employment · Job Title</SelectItem>
+                            <SelectItem id="Work Place">Employment · Work Place</SelectItem>
+                            <SelectItem id="Employment Date">Employment · Employment Date</SelectItem>
+                            <SelectItem id="Previous Experience">Employment · Previous Experience</SelectItem>
+                            <SelectItem id="TIN Number">Financial · TIN Number</SelectItem>
+                            <SelectItem id="Bank Name">Financial · Bank Name</SelectItem>
+                            <SelectItem id="Bank Account Number">Financial · Commercial Bank Account</SelectItem>
+                            <SelectItem id="Social Security No">Financial · Social Security No</SelectItem>
+                        </Select>
 
-                        <div>
-                            <label className="block text-xs font-semibold text-foreground mb-1.5">
-                                Current Value in System (Optional)
-                            </label>
-                            <Input
-                                value={data.current_value}
-                                onChange={(e) => setData('current_value', e.target.value)}
-                                placeholder="Value currently shown..."
-                                className="bg-background border-border text-foreground text-xs h-10 rounded-xl"
-                            />
-                        </div>
+                        <Input
+                            label="Current Value in System (Optional)"
+                            value={data.current_value}
+                            onChange={(val) => setData('current_value', val)}
+                            placeholder="Value currently shown..."
+                            fieldClassName="h-10 rounded-xl"
+                        />
 
-                        <div>
-                            <label className="block text-xs font-semibold text-foreground mb-1.5">
-                                Proposed Correct Value <span className="text-destructive">*</span>
-                            </label>
-                            <Input
-                                required
-                                value={data.proposed_value}
-                                onChange={(e) => setData('proposed_value', e.target.value)}
-                                placeholder="Enter correct information..."
-                                className="bg-background border-border text-foreground text-xs h-10 rounded-xl"
-                            />
-                            {errors.proposed_value && (
-                                <p className="text-xs text-destructive mt-1 font-medium">{errors.proposed_value}</p>
-                            )}
-                        </div>
+                        <Input
+                            label="Proposed Correct Value"
+                            isRequired
+                            value={data.proposed_value}
+                            onChange={(val) => setData('proposed_value', val)}
+                            placeholder="Enter correct information..."
+                            isInvalid={Boolean(errors.proposed_value)}
+                            hint={errors.proposed_value}
+                            fieldClassName="h-10 rounded-xl"
+                        />
 
-                        <div>
-                            <label className="block text-xs font-semibold text-foreground mb-1.5">
-                                Explanation / Supporting Notes
-                            </label>
-                            <BoardUITextarea
-                                aria-label="Explanation / Supporting Notes"
-                                value={data.explanation}
-                                onChange={(val) => setData('explanation', val)}
-                                rows={3}
-                                autoResize
-                                maxRows={8}
-                                placeholder="Provide supporting context or document reference for HR..."
-                                fieldClassName="p-3 rounded-xl border border-border bg-background text-foreground shadow-2xs hover:border-border/80"
-                                className="text-xs leading-relaxed"
-                            />
-                        </div>
+                        <BoardUITextarea
+                            label="Explanation / Supporting Notes"
+                            value={data.explanation}
+                            onChange={(val) => setData('explanation', val)}
+                            rows={3}
+                            autoResize
+                            maxRows={8}
+                            placeholder="Provide supporting context or document reference for HR..."
+                        />
+                    </ModalBody>
 
-                        <DialogFooter className="flex justify-end gap-2 pt-3 border-t border-border/70">
-                            <BoardUIButton
-                                type="button"
-                                variant="secondary"
-                                size="small"
-                                onClick={() => setShowModal(false)}
-                                className="text-xs rounded-xl h-9"
-                            >
-                                Cancel
-                            </BoardUIButton>
-                            <BoardUIButton
-                                type="submit"
-                                variant="primary"
-                                size="small"
-                                disabled={processing}
-                                className="text-xs font-semibold rounded-xl h-9 shadow-xs"
-                            >
-                                {processing ? 'Submitting...' : 'Submit Correction'}
-                            </BoardUIButton>
-                        </DialogFooter>
-                    </form>
-                </DialogContent>
-            </Dialog>
+                    <ModalFooter className="border-t border-border/70 pt-3">
+                        <BoardUIButton
+                            type="button"
+                            variant="secondary"
+                            size="small"
+                            onClick={() => setShowModal(false)}
+                        >
+                            Cancel
+                        </BoardUIButton>
+                        <BoardUIButton
+                            type="submit"
+                            variant="primary"
+                            size="small"
+                            disabled={processing}
+                        >
+                            {processing ? 'Submitting...' : 'Submit Correction'}
+                        </BoardUIButton>
+                    </ModalFooter>
+                </form>
+            </Modal>
 
             {/* Remove Profile Photo Confirmation Dialog */}
-            <AlertDialog open={deletePhotoOpen} onOpenChange={setDeletePhotoOpen}>
-                <AlertDialogContent className="border-border bg-card shadow-xs rounded-2xl">
-                    <AlertDialogHeader>
-                        <AlertDialogTitle className="text-base font-bold text-foreground">
-                            Remove Profile Photo?
-                        </AlertDialogTitle>
-                        <AlertDialogDescription className="text-xs text-muted-foreground mt-1">
-                            Are you sure you want to delete your profile photo? Your avatar will revert to your name initials.
-                        </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter className="gap-2 sm:gap-2">
-                        <AlertDialogCancel className="text-xs h-9 border-border bg-card hover:bg-muted rounded-xl">
-                            Cancel
-                        </AlertDialogCancel>
-                        <AlertDialogAction
-                            onClick={confirmDeletePhoto}
-                            className="text-xs h-9 bg-destructive hover:bg-destructive/90 text-destructive-foreground font-semibold rounded-xl"
-                        >
-                            Delete Photo
-                        </AlertDialogAction>
-                    </AlertDialogFooter>
-                </AlertDialogContent>
-            </AlertDialog>
+            <AlertDialog
+                isOpen={deletePhotoOpen}
+                onOpenChange={setDeletePhotoOpen}
+                title="Remove Profile Photo?"
+                description="Are you sure you want to delete your profile photo? Your avatar will revert to your name initials."
+                variant="danger"
+                cancelLabel="Cancel"
+                confirmLabel="Delete Photo"
+                onConfirm={confirmDeletePhoto}
+            />
 
-            {/* Leave Request Application Modal (Shadcn UI Dialog) */}
-            <Dialog open={showLeaveModal} onOpenChange={setShowLeaveModal}>
-                <DialogContent className="max-w-lg bg-card border-border text-foreground p-6 max-h-[90vh] overflow-y-auto rounded-2xl shadow-lg">
-                    <DialogHeader>
-                        <DialogTitle className="text-base sm:text-lg font-bold text-foreground flex items-center gap-2">
-                            <CalendarCheck className="w-5 h-5 text-primary" />
-                            <span>Submit Official Leave Request</span>
-                        </DialogTitle>
-                        <DialogDescription className="text-xs sm:text-sm text-muted-foreground mt-1">
-                            Formal leave request under Ethiopian Labour Proclamation 1156/2019 and company rest policy.
-                        </DialogDescription>
-                    </DialogHeader>
+            {/* Leave Request Application Modal */}
+            <Modal isOpen={showLeaveModal} onOpenChange={setShowLeaveModal} size="lg" className="max-h-[90vh]">
+                <form onSubmit={handleLeaveSubmit} className="flex min-h-0 flex-1 flex-col gap-4">
+                    <ModalHeader
+                        title="Submit Official Leave Request"
+                        description="Formal leave request under Ethiopian Labour Proclamation 1156/2019 and company rest policy."
+                        icon={RiCalendarCheckLine}
+                    />
 
-                    <form onSubmit={handleLeaveSubmit} className="space-y-4 pt-3">
+                    <ModalBody className="space-y-4">
                         {employee.leave_balances && employee.leave_balances[0] && (
                             <div className="p-3 bg-muted/40 border border-border/80 rounded-xl flex items-center justify-between text-xs">
                                 <span className="text-muted-foreground font-medium">Current Annual Balance:</span>
@@ -1964,26 +1832,22 @@ export default function Profile({
                         )}
 
                         <div>
-                            <label className="block text-xs font-semibold text-foreground mb-1.5">
-                                Leave Classification <span className="text-destructive">*</span>
-                            </label>
                             <Select
-                                value={leaveData.leave_type}
-                                onValueChange={(v) => setLeaveData('leave_type', v)}
+                                label="Leave Classification"
+                                isRequired
+                                placeholder="Select type of leave"
+                                selectedKey={leaveData.leave_type}
+                                onSelectionChange={(key) => key && setLeaveData('leave_type', String(key))}
+                                triggerClassName="h-10 rounded-xl text-xs"
                             >
-                                <SelectTrigger className="w-full h-10 rounded-xl border-border bg-background text-foreground text-xs shadow-2xs">
-                                    <SelectValue placeholder="Select type of leave" />
-                                </SelectTrigger>
-                                <SelectContent className="bg-card border-border">
-                                    <SelectItem value="Annual">Annual Statutory Rest (Art. 77)</SelectItem>
-                                    <SelectItem value="Sick">Sick Leave (Medical Certificate Required)</SelectItem>
-                                    <SelectItem value="Mourning">Mourning / Bereavement (Art. 81)</SelectItem>
-                                    <SelectItem value="Marriage">Marriage Leave (Art. 81)</SelectItem>
-                                    <SelectItem value="Paternity">Paternity Leave (Art. 81)</SelectItem>
-                                    <SelectItem value="Maternity">Maternity Confinement (Art. 88)</SelectItem>
-                                    <SelectItem value="Compassionate">Compassionate / Emergency Family</SelectItem>
-                                    <SelectItem value="Unpaid">Authorized Unpaid Leave</SelectItem>
-                                </SelectContent>
+                                <SelectItem id="Annual">Annual Statutory Rest (Art. 77)</SelectItem>
+                                <SelectItem id="Sick">Sick Leave (Medical Certificate Required)</SelectItem>
+                                <SelectItem id="Mourning">Mourning / Bereavement (Art. 81)</SelectItem>
+                                <SelectItem id="Marriage">Marriage Leave (Art. 81)</SelectItem>
+                                <SelectItem id="Paternity">Paternity Leave (Art. 81)</SelectItem>
+                                <SelectItem id="Maternity">Maternity Confinement (Art. 88)</SelectItem>
+                                <SelectItem id="Compassionate">Compassionate / Emergency Family</SelectItem>
+                                <SelectItem id="Unpaid">Authorized Unpaid Leave</SelectItem>
                             </Select>
                             {leaveErrors.leave_type && (
                                 <p className="text-xs text-destructive mt-1 font-medium">{leaveErrors.leave_type}</p>
@@ -1991,75 +1855,61 @@ export default function Profile({
                         </div>
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <div>
-                                <label className="block text-xs font-semibold text-foreground mb-1.5">
-                                    Start Date (G.C.) <span className="text-destructive">*</span>
-                                </label>
+                            <div className="flex flex-col gap-1">
+                                <Label isRequired>Start Date (G.C.)</Label>
                                 <BoardUIDatePicker
                                     value={toCalendarDate(leaveData.start_date)}
                                     onChange={(cDate) => handleStartDateChange(cDate ? cDate.toString() : '')}
                                     aria-label="Start Date (G.C.)"
-                                    className="w-full h-10 px-3 rounded-xl border border-border bg-background text-foreground text-xs justify-start"
+                                    className="w-full"
                                 />
                                 {leaveErrors.start_date && (
                                     <p className="text-xs text-destructive mt-1 font-medium">{leaveErrors.start_date}</p>
                                 )}
                             </div>
-                            <div>
-                                <label className="block text-xs font-semibold text-foreground mb-1.5">
-                                    Start Date (E.C.) <span className="text-destructive">*</span>
-                                </label>
-                                <Input
-                                    required
-                                    value={leaveData.start_date_ec}
-                                    onChange={(e) => setLeaveData('start_date_ec', e.target.value)}
-                                    placeholder="e.g. 05/03/2019 E.C."
-                                    className="bg-background border-border text-foreground text-xs h-10 rounded-xl font-mono"
-                                />
-                                {leaveErrors.start_date_ec && (
-                                    <p className="text-xs text-destructive mt-1 font-medium">{leaveErrors.start_date_ec}</p>
-                                )}
-                            </div>
+                            <Input
+                                label="Start Date (E.C.)"
+                                isRequired
+                                value={leaveData.start_date_ec}
+                                onChange={(val) => setLeaveData('start_date_ec', val)}
+                                placeholder="e.g. 05/03/2019 E.C."
+                                isInvalid={Boolean(leaveErrors.start_date_ec)}
+                                hint={leaveErrors.start_date_ec}
+                                inputClassName="font-mono"
+                                fieldClassName="h-10 rounded-xl"
+                            />
                         </div>
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <div>
-                                <label className="block text-xs font-semibold text-foreground mb-1.5">
-                                    End Date (G.C.) <span className="text-destructive">*</span>
-                                </label>
+                            <div className="flex flex-col gap-1">
+                                <Label isRequired>End Date (G.C.)</Label>
                                 <BoardUIDatePicker
                                     value={toCalendarDate(leaveData.end_date)}
                                     onChange={(cDate) => handleEndDateChange(cDate ? cDate.toString() : '')}
                                     aria-label="End Date (G.C.)"
-                                    className="w-full h-10 px-3 rounded-xl border border-border bg-background text-foreground text-xs justify-start"
+                                    className="w-full"
                                 />
                                 {leaveErrors.end_date && (
                                     <p className="text-xs text-destructive mt-1 font-medium">{leaveErrors.end_date}</p>
                                 )}
                             </div>
-                            <div>
-                                <label className="block text-xs font-semibold text-foreground mb-1.5">
-                                    End Date (E.C.) <span className="text-destructive">*</span>
-                                </label>
-                                <Input
-                                    required
-                                    value={leaveData.end_date_ec}
-                                    onChange={(e) => setLeaveData('end_date_ec', e.target.value)}
-                                    placeholder="e.g. 10/03/2019 E.C."
-                                    className="bg-background border-border text-foreground text-xs h-10 rounded-xl font-mono"
-                                />
-                                {leaveErrors.end_date_ec && (
-                                    <p className="text-xs text-destructive mt-1 font-medium">{leaveErrors.end_date_ec}</p>
-                                )}
-                            </div>
+                            <Input
+                                label="End Date (E.C.)"
+                                isRequired
+                                value={leaveData.end_date_ec}
+                                onChange={(val) => setLeaveData('end_date_ec', val)}
+                                placeholder="e.g. 10/03/2019 E.C."
+                                isInvalid={Boolean(leaveErrors.end_date_ec)}
+                                hint={leaveErrors.end_date_ec}
+                                inputClassName="font-mono"
+                                fieldClassName="h-10 rounded-xl"
+                            />
                         </div>
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
-                                <label className="block text-xs font-semibold text-foreground mb-1.5">
-                                    Requested Working Days <span className="text-destructive">*</span>
-                                </label>
                                 <BoardUINumberField
+                                    label="Requested Working Days"
                                     aria-label="Requested Working Days"
                                     value={Number(leaveData.requested_days) || 1}
                                     onChange={(val) => setLeaveData('requested_days', String(val))}
@@ -2068,29 +1918,29 @@ export default function Profile({
                                     step={0.5}
                                     isRequired
                                     className="w-full"
-                                    fieldClassName="h-10 rounded-xl border border-border bg-background text-foreground text-xs font-mono shadow-2xs hover:border-border/80"
+                                    fieldClassName="h-10 rounded-xl font-mono"
                                 />
                                 {leaveErrors.requested_days && (
                                     <p className="text-xs text-destructive mt-1 font-medium">{leaveErrors.requested_days}</p>
                                 )}
                             </div>
-                            <div>
-                                <label className="block text-xs font-semibold text-foreground mb-1.5">
-                                    Contact Phone on Leave
-                                </label>
-                                <div className="relative group">
-                                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-xs font-mono font-semibold pointer-events-none select-none flex items-center gap-1">
-                                        <Phone className="w-3.5 h-3.5 text-muted-foreground/80" />
+                            <div className="flex flex-col gap-1">
+                                <Label>Contact Phone on Leave</Label>
+                                <div className="relative">
+                                    <span className="absolute left-3 top-1/2 z-10 -translate-y-1/2 text-muted-foreground text-xs font-mono font-semibold pointer-events-none select-none flex items-center gap-1">
+                                        <RiPhoneLine className="w-3.5 h-3.5 text-muted-foreground/80" />
                                         <span>+251</span>
                                     </span>
                                     <Input
+                                        aria-label="Contact Phone on Leave"
                                         type="tel"
                                         inputMode="numeric"
                                         value={leavePhoneNational}
                                         onChange={handleLeavePhoneChange}
                                         placeholder="9XXXXXXXX"
                                         autoComplete="tel-national"
-                                        className="bg-background border-border text-foreground text-xs h-10 rounded-xl font-mono tracking-wider pl-[72px]"
+                                        inputClassName="pl-[72px] font-mono tracking-wider"
+                                        fieldClassName="h-10 rounded-xl"
                                     />
                                 </div>
                                 {leaveErrors.contact_phone && (
@@ -2099,40 +1949,38 @@ export default function Profile({
                             </div>
                         </div>
 
-                        <div>
-                            <label className="block text-xs font-semibold text-foreground mb-1.5">
-                                Handover Colleague (Optional)
-                            </label>
-                            <Select
-                                value={leaveData.handover_employee_id || 'none'}
-                                onValueChange={(v) => setLeaveData('handover_employee_id', v === 'none' ? '' : v)}
-                            >
-                                <SelectTrigger className="w-full h-10 rounded-xl border-border bg-background text-foreground text-xs shadow-2xs">
-                                    <SelectValue placeholder="Designate colleague during absence..." />
-                                </SelectTrigger>
-                                <SelectContent className="bg-card border-border max-h-56">
-                                    <SelectItem value="none">None / No Handover Required</SelectItem>
-                                    {colleagues.map((c) => (
-                                        <SelectItem key={c.id} value={String(c.id)}>
-                                            {c.full_name} ({c.file_no}) — {c.position}
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                        </div>
+                        <Select
+                            label="Handover Colleague (Optional)"
+                            placeholder="Designate colleague during absence..."
+                            selectedKey={leaveData.handover_employee_id || 'none'}
+                            onSelectionChange={(key) => {
+                                const v = key == null ? 'none' : String(key);
+                                setLeaveData('handover_employee_id', v === 'none' ? '' : v);
+                            }}
+                            triggerClassName="h-10 rounded-xl text-xs"
+                        >
+                            <SelectItem id="none">None / No Handover Required</SelectItem>
+                            {colleagues.map((c) => (
+                                <SelectItem
+                                    key={c.id}
+                                    id={String(c.id)}
+                                    textValue={`${c.full_name} (${c.file_no}) — ${c.position}`}
+                                >
+                                    {c.full_name} ({c.file_no}) — {c.position}
+                                </SelectItem>
+                            ))}
+                        </Select>
 
-                        <div>
-                            <label className="block text-xs font-semibold text-foreground mb-1.5">
-                                Supporting Document / Certificate (PDF or Image, max 5MB)
-                            </label>
-                            <Input
+                        <div className="flex flex-col gap-1.5">
+                            <Label>Supporting Document / Certificate (PDF or Image, max 5MB)</Label>
+                            <input
                                 type="file"
                                 accept=".pdf,.png,.jpg,.jpeg,.webp"
                                 onChange={(e) => {
                                     const file = e.target.files?.[0] || null;
                                     setLeaveData('attachment', file);
                                 }}
-                                className="bg-background border-border text-foreground text-xs h-10 rounded-xl file:mr-3 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/20"
+                                className="block w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground file:mr-3 file:rounded-lg file:border-0 file:bg-primary/10 file:px-2.5 file:py-1 file:text-xs file:font-semibold file:text-primary hover:file:bg-primary/20"
                             />
                             {leaveErrors.attachment && (
                                 <p className="text-xs text-destructive mt-1 font-medium">{leaveErrors.attachment}</p>
@@ -2141,9 +1989,7 @@ export default function Profile({
 
                         <div>
                             <div className="flex items-center justify-between mb-1.5">
-                                <label className="block text-xs font-semibold text-foreground">
-                                    Reason &amp; Justification <span className="text-destructive">*</span>
-                                </label>
+                                <Label isRequired>Reason &amp; Justification</Label>
                                 <span className="text-[11px] text-muted-foreground font-normal">
                                     {leaveData.reason.length} / 1000
                                 </span>
@@ -2158,62 +2004,44 @@ export default function Profile({
                                 value={leaveData.reason}
                                 onChange={(val) => setLeaveData('reason', val)}
                                 placeholder="Provide details regarding the nature of the request, travel, or medical circumstance..."
-                                fieldClassName="p-3 rounded-xl border border-border bg-background text-foreground shadow-2xs hover:border-border/80"
-                                className="text-xs leading-relaxed"
+                                isInvalid={Boolean(leaveErrors.reason)}
+                                hint={leaveErrors.reason}
                             />
-                            {leaveErrors.reason && (
-                                <p className="text-xs text-destructive mt-1 font-medium">{leaveErrors.reason}</p>
-                            )}
                         </div>
+                    </ModalBody>
 
-                        <DialogFooter className="flex justify-end gap-2 pt-3 border-t border-border/70">
-                            <BoardUIButton
-                                type="button"
-                                variant="secondary"
-                                size="small"
-                                onClick={() => setShowLeaveModal(false)}
-                                className="text-xs rounded-xl h-9"
-                            >
-                                Cancel
-                            </BoardUIButton>
-                            <BoardUIButton
-                                type="submit"
-                                variant="primary"
-                                size="small"
-                                disabled={leaveProcessing}
-                                className="text-xs font-semibold rounded-xl h-9 shadow-xs"
-                            >
-                                {leaveProcessing ? 'Submitting...' : 'Submit Application'}
-                            </BoardUIButton>
-                        </DialogFooter>
-                    </form>
-                </DialogContent>
-            </Dialog>
+                    <ModalFooter className="border-t border-border/70 pt-3">
+                        <BoardUIButton
+                            type="button"
+                            variant="secondary"
+                            size="small"
+                            onClick={() => setShowLeaveModal(false)}
+                        >
+                            Cancel
+                        </BoardUIButton>
+                        <BoardUIButton
+                            type="submit"
+                            variant="primary"
+                            size="small"
+                            disabled={leaveProcessing}
+                        >
+                            {leaveProcessing ? 'Submitting...' : 'Submit Application'}
+                        </BoardUIButton>
+                    </ModalFooter>
+                </form>
+            </Modal>
 
             {/* Cancel Request Confirmation Dialog */}
-            <AlertDialog open={cancelDialogOpen} onOpenChange={setCancelDialogOpen}>
-                <AlertDialogContent className="border-border bg-card shadow-xs rounded-2xl">
-                    <AlertDialogHeader>
-                        <AlertDialogTitle className="text-base font-bold text-foreground">
-                            Cancel Leave Application?
-                        </AlertDialogTitle>
-                        <AlertDialogDescription className="text-xs text-muted-foreground mt-1">
-                            Are you sure you want to cancel your leave request for {requestToCancel?.requested_days} day(s) from {requestToCancel?.start_date_ec} to {requestToCancel?.end_date_ec}? This action cannot be undone.
-                        </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter className="gap-2 sm:gap-2">
-                        <AlertDialogCancel className="text-xs h-9 border-border bg-card hover:bg-muted rounded-xl">
-                            Keep Request
-                        </AlertDialogCancel>
-                        <AlertDialogAction
-                            onClick={handleCancelLeave}
-                            className="text-xs h-9 bg-destructive hover:bg-destructive/90 text-destructive-foreground font-semibold rounded-xl"
-                        >
-                            Yes, Cancel Leave
-                        </AlertDialogAction>
-                    </AlertDialogFooter>
-                </AlertDialogContent>
-            </AlertDialog>
+            <AlertDialog
+                isOpen={cancelDialogOpen}
+                onOpenChange={setCancelDialogOpen}
+                title="Cancel Leave Application?"
+                description={`Are you sure you want to cancel your leave request for ${requestToCancel?.requested_days ?? 0} day(s) from ${requestToCancel?.start_date_ec ?? ''} to ${requestToCancel?.end_date_ec ?? ''}? This action cannot be undone.`}
+                variant="danger"
+                cancelLabel="Keep Request"
+                confirmLabel="Yes, Cancel Leave"
+                onConfirm={handleCancelLeave}
+            />
 
             {/* Premium guided self-service tour */}
             <InteractiveTour

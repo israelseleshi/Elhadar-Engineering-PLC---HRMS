@@ -1,23 +1,30 @@
 import React, { useState } from 'react';
 import {
-    Download,
-    FileCode,
-    FileSpreadsheet,
-    FileText,
-    FolderArchive,
-    Image as ImageIcon,
-    Mail,
-    MessageSquare,
-    Paperclip,
-    Phone,
-    Search,
-    Shield,
-    User as UserIcon,
-    Users,
-    X,
-} from 'lucide-react';
+    RiDownloadLine,
+    RiFileCodeLine,
+    RiFileExcelLine,
+    RiFileTextLine,
+    RiFolderZipLine,
+    RiImageLine,
+    RiMailLine,
+    RiMessage3Line,
+    RiAttachment2,
+    RiPhoneLine,
+    RiSearchLine,
+    RiShieldLine,
+    RiUserLine,
+    RiGroupLine,
+    RiCloseLine,
+} from '@remixicon/react';
 import EmployeeAvatar from '@/Components/EmployeeAvatar';
 import EmptyStateVisual from '@/Components/EmptyStateVisual';
+import { Button } from '@/Components/boardui/components/base/buttons/button';
+import { Input } from '@/Components/boardui/components/base/input/input';
+import { Modal, ModalBody, ModalHeader } from '@/Components/boardui/components/base/modal/modal';
+import {
+    SegmentedControl,
+    SegmentedControlItem,
+} from '@/Components/boardui/components/base/segmented-control/segmented-control';
 
 interface MediaItem {
     id: number;
@@ -98,15 +105,15 @@ export default function ChatVaultDrawer({
     const getFileIcon = (fileName: string) => {
         const ext = fileName.split('.').pop()?.toLowerCase();
         if (ext === 'xlsx' || ext === 'xls' || ext === 'csv') {
-            return <FileSpreadsheet className="w-5 h-5 text-emerald-600" />;
+            return <RiFileExcelLine className="w-5 h-5 text-emerald-600" />;
         }
         if (ext === 'dwg' || ext === 'dxf') {
-            return <FileCode className="w-5 h-5 text-indigo-600" />;
+            return <RiFileCodeLine className="w-5 h-5 text-indigo-600" />;
         }
         if (ext === 'zip' || ext === 'rar' || ext === '7z') {
-            return <FolderArchive className="w-5 h-5 text-amber-600" />;
+            return <RiFolderZipLine className="w-5 h-5 text-amber-600" />;
         }
-        return <FileText className="w-5 h-5 text-[#0066cc]" />;
+        return <RiFileTextLine className="w-5 h-5 text-[#0066cc]" />;
     };
 
     const filteredFiles = (vaultData?.files || []).filter((f) =>
@@ -145,48 +152,44 @@ export default function ChatVaultDrawer({
 
             {/* Segmented Pill Tabs */}
             <div className="px-3 py-2.5 border-b border-gray-200 dark:border-neutral-800 bg-white dark:bg-[#18181b]">
-                <div className="flex p-1 bg-gray-100 dark:bg-neutral-800/80 rounded-xl gap-1">
-                    <button
-                        onClick={() => setActiveTab('files')}
-                        className={`flex-1 py-1.5 text-xs font-medium rounded-lg transition-all flex items-center justify-center gap-1.5 ${
-                            activeTab === 'files'
-                                ? 'bg-white dark:bg-neutral-700 text-[#0066cc] dark:text-blue-400 shadow-xs'
-                                : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
-                        }`}
-                    >
-                        <Paperclip className="w-3.5 h-3.5" />
-                        Files ({vaultData?.files?.length || 0})
-                    </button>
-                    <button
-                        onClick={() => setActiveTab('media')}
-                        className={`flex-1 py-1.5 text-xs font-medium rounded-lg transition-all flex items-center justify-center gap-1.5 ${
-                            activeTab === 'media'
-                                ? 'bg-white dark:bg-neutral-700 text-[#0066cc] dark:text-blue-400 shadow-xs'
-                                : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
-                        }`}
-                    >
-                        <ImageIcon className="w-3.5 h-3.5" />
-                        Media ({vaultData?.media?.length || 0})
-                    </button>
-                    <button
-                        onClick={() => setActiveTab('members')}
-                        className={`flex-1 py-1.5 text-xs font-medium rounded-lg transition-all flex items-center justify-center gap-1.5 ${
-                            activeTab === 'members'
-                                ? 'bg-white dark:bg-neutral-700 text-[#0066cc] dark:text-blue-400 shadow-xs'
-                                : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
-                        }`}
-                    >
-                        <Users className="w-3.5 h-3.5" />
-                        {isDirect ? 'Profile' : `Staff (${vaultData?.members?.length || 0})`}
-                    </button>
-                </div>
+                <SegmentedControl
+                    aria-label="Vault sections"
+                    className="grid w-full grid-cols-3"
+                    selectedKeys={new Set([activeTab])}
+                    onSelectionChange={(keys) => {
+                        const next = Array.from(keys)[0];
+                        if (next === 'files' || next === 'media' || next === 'members') {
+                            setActiveTab(next);
+                        }
+                    }}
+                >
+                    <SegmentedControlItem id="files">
+                        <span className="inline-flex items-center gap-1.5">
+                            <RiAttachment2 className="w-3.5 h-3.5" />
+                            <span>Files ({vaultData?.files?.length || 0})</span>
+                        </span>
+                    </SegmentedControlItem>
+                    <SegmentedControlItem id="media">
+                        <span className="inline-flex items-center gap-1.5">
+                            <RiImageLine className="w-3.5 h-3.5" />
+                            <span>Media ({vaultData?.media?.length || 0})</span>
+                        </span>
+                    </SegmentedControlItem>
+                    <SegmentedControlItem id="members">
+                        <span className="inline-flex items-center gap-1.5">
+                            <RiGroupLine className="w-3.5 h-3.5" />
+                            <span>{isDirect ? 'Profile' : `Staff (${vaultData?.members?.length || 0})`}</span>
+                        </span>
+                    </SegmentedControlItem>
+                </SegmentedControl>
 
                 {/* Search Bar within Vault */}
                 {(!isDirect || activeTab !== 'members') && (
-                    <div className="mt-2.5 relative">
-                        <Search className="w-3.5 h-3.5 absolute left-3 top-2 text-gray-400" />
-                        <input
-                            type="text"
+                    <div className="mt-2.5">
+                        <Input
+                            leadingIcon={RiSearchLine}
+                            size="small"
+                            aria-label="Filter vault items"
                             placeholder={
                                 activeTab === 'files'
                                     ? 'Filter documents...'
@@ -195,8 +198,9 @@ export default function ChatVaultDrawer({
                                     : 'Filter photos...'
                             }
                             value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                            className="w-full pl-8 pr-3 py-1 text-xs rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50/50 dark:bg-neutral-900 focus:outline-none focus:border-[#0066cc] focus:ring-1 focus:ring-[#0066cc] dark:text-white transition"
+                            onChange={setSearchQuery}
+                            fieldClassName="rounded-xl"
+                            inputClassName="text-xs"
                         />
                     </div>
                 )}
@@ -245,7 +249,7 @@ export default function ChatVaultDrawer({
                                         className="p-1.5 rounded-lg text-gray-400 hover:text-[#0066cc] dark:hover:text-blue-400 hover:bg-white dark:hover:bg-neutral-700 transition shrink-0"
                                         title="Download document"
                                     >
-                                        <Download className="w-4 h-4" />
+                                        <RiDownloadLine className="w-4 h-4" />
                                     </a>
                                 </div>
                             ))}
@@ -257,7 +261,7 @@ export default function ChatVaultDrawer({
                 {activeTab === 'media' && (
                     (vaultData?.media || []).length === 0 ? (
                         <div className="py-12 text-center text-gray-400 dark:text-gray-500">
-                            <ImageIcon className="w-8 h-8 mx-auto mb-2 text-gray-300 dark:text-neutral-700" />
+                            <RiImageLine className="w-8 h-8 mx-auto mb-2 text-gray-300 dark:text-neutral-700" />
                             <p className="text-xs font-medium">No photos or media yet</p>
                             <p className="text-[11px] text-gray-400 mt-0.5">Photos uploaded in chat are saved here.</p>
                         </div>
@@ -275,7 +279,7 @@ export default function ChatVaultDrawer({
                                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
                                     />
                                     <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                                        <Download className="w-4 h-4 text-white" />
+                                        <RiDownloadLine className="w-4 h-4 text-white" />
                                     </div>
                                 </div>
                             ))}
@@ -303,7 +307,7 @@ export default function ChatVaultDrawer({
                                 <h4 className="text-sm font-semibold text-gray-900 dark:text-white flex items-center justify-center gap-1.5">
                                     <span>{colleague.name}</span>
                                     {['HRAdmin', 'SysAdmin', 'SuperAdmin'].includes(colleague.role) && (
-                                        <Shield className="w-3.5 h-3.5 text-[#0066cc]" />
+                                        <RiShieldLine className="w-3.5 h-3.5 text-[#0066cc]" />
                                     )}
                                 </h4>
                                 <p className="text-xs text-gray-600 dark:text-gray-300 mt-0.5">
@@ -316,7 +320,7 @@ export default function ChatVaultDrawer({
 
                             <div className="space-y-2 text-xs">
                                 <div className="p-2.5 rounded-xl border border-gray-100 dark:border-neutral-800 flex items-center gap-3">
-                                    <Phone className="w-4 h-4 text-gray-400 shrink-0" />
+                                    <RiPhoneLine className="w-4 h-4 text-gray-400 shrink-0" />
                                     <div className="min-w-0">
                                         <span className="text-[10px] text-gray-400 block">Phone</span>
                                         <span className="font-medium text-gray-800 dark:text-gray-200 truncate">
@@ -326,7 +330,7 @@ export default function ChatVaultDrawer({
                                 </div>
 
                                 <div className="p-2.5 rounded-xl border border-gray-100 dark:border-neutral-800 flex items-center gap-3">
-                                    <Shield className="w-4 h-4 text-gray-400 shrink-0" />
+                                    <RiShieldLine className="w-4 h-4 text-gray-400 shrink-0" />
                                     <div className="min-w-0">
                                         <span className="text-[10px] text-gray-400 block">Role Assignment</span>
                                         <span className="font-medium text-gray-800 dark:text-gray-200">
@@ -346,7 +350,7 @@ export default function ChatVaultDrawer({
                         /* Workspace Department Staff List with 1-to-1 Chat Buttons */
                         filteredMembers.length === 0 ? (
                             <div className="py-12 text-center text-gray-400 dark:text-gray-500">
-                                <Users className="w-8 h-8 mx-auto mb-2 text-gray-300 dark:text-neutral-700" />
+                                <RiGroupLine className="w-8 h-8 mx-auto mb-2 text-gray-300 dark:text-neutral-700" />
                                 <p className="text-xs font-medium">No staff members match search</p>
                             </div>
                         ) : (
@@ -380,7 +384,7 @@ export default function ChatVaultDrawer({
                                                             </span>
                                                         )}
                                                         {['HRAdmin', 'SysAdmin', 'SuperAdmin'].includes(member.role) && (
-                                                            <Shield className="w-3 h-3 text-[#0066cc] shrink-0" />
+                                                            <RiShieldLine className="w-3 h-3 text-[#0066cc] shrink-0" />
                                                         )}
                                                     </p>
                                                     <p className="text-[10px] text-gray-500 dark:text-gray-400 truncate">
@@ -391,13 +395,16 @@ export default function ChatVaultDrawer({
 
                                             {/* Action Button: 1-to-1 Direct Chat */}
                                             {!isMe && (
-                                                <button
+                                                <Button
+                                                    type="button"
+                                                    variant="ghost"
+                                                    size="xs"
+                                                    iconOnly
+                                                    leadingIcon={RiMessage3Line}
+                                                    aria-label={`Start 1-to-1 chat with ${member.name}`}
                                                     onClick={() => onSelectColleague(member)}
-                                                    className="p-1.5 rounded-lg text-gray-400 group-hover:text-[#0066cc] dark:group-hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/50 transition shrink-0"
-                                                    title={`Start 1-to-1 chat with ${member.name}`}
-                                                >
-                                                    <MessageSquare className="w-4 h-4" />
-                                                </button>
+                                                    className="shrink-0"
+                                                />
                                             )}
                                         </div>
                                     );
@@ -409,26 +416,23 @@ export default function ChatVaultDrawer({
             </div>
 
             {/* Image Lightbox Modal */}
-            {previewImage && (
-                <div
-                    className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md"
-                    onClick={() => setPreviewImage(null)}
-                >
-                    <div className="relative max-w-4xl max-h-[90vh]">
-                        <button
-                            onClick={() => setPreviewImage(null)}
-                            className="absolute -top-10 right-0 text-white hover:text-gray-300 transition"
-                        >
-                            <X className="w-6 h-6" />
-                        </button>
+            <Modal
+                isOpen={Boolean(previewImage)}
+                onOpenChange={(open) => !open && setPreviewImage(null)}
+                size="xl"
+                aria-label="Image preview"
+            >
+                <ModalHeader title="Shared Media Preview" />
+                <ModalBody className="flex items-center justify-center">
+                    {previewImage && (
                         <img
                             src={previewImage}
                             alt="Preview"
-                            className="max-h-[85vh] rounded-xl shadow-2xl object-contain"
+                            className="max-h-[75vh] rounded-xl object-contain"
                         />
-                    </div>
-                </div>
-            )}
+                    )}
+                </ModalBody>
+            </Modal>
         </aside>
     );
 }

@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react';
-import { LayoutGrid, List } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { RiLayoutGridLine, RiListUnordered } from '@remixicon/react';
+import {
+    SegmentedControl,
+    SegmentedControlItem,
+} from '@/Components/boardui/components/base/segmented-control/segmented-control';
 
 export type ViewMode = 'table' | 'grid';
 
@@ -12,50 +15,37 @@ interface ViewToggleProps {
     className?: string;
 }
 
-const options: { mode: ViewMode; label: string; Icon: typeof List }[] = [
-    { mode: 'table', label: 'Table view', Icon: List },
-    { mode: 'grid', label: 'Grid view', Icon: LayoutGrid },
+const options: { mode: ViewMode; label: string; Icon: typeof RiListUnordered }[] = [
+    { mode: 'table', label: 'Table view', Icon: RiListUnordered },
+    { mode: 'grid', label: 'Grid view', Icon: RiLayoutGridLine },
 ];
 
 /**
- * Segmented control for switching a record list between table and card grid.
- * Styled to match the shadcn control set used across the HRMS.
+ * Board UI segmented control for switching a record list between table and
+ * card grid views.
  */
 export default function ViewToggle({ value, onChange, className }: ViewToggleProps) {
     return (
-        <div
-            role="group"
+        <SegmentedControl
             aria-label="Switch between table and grid view"
-            className={cn(
-                'inline-flex items-center gap-0.5 rounded-lg border border-border bg-muted/60 p-0.5',
-                className
-            )}
+            selectedKeys={new Set([value])}
+            onSelectionChange={(keys) => {
+                const next = [...keys][0];
+                if (next === 'table' || next === 'grid') {
+                    onChange(next);
+                }
+            }}
+            className={className}
         >
-            {options.map(({ mode, label, Icon }) => {
-                const isActive = value === mode;
-
-                return (
-                    <button
-                        key={mode}
-                        type="button"
-                        aria-label={label}
-                        aria-pressed={isActive}
-                        title={label}
-                        onClick={() => onChange(mode)}
-                        className={cn(
-                            'inline-flex h-7 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition-colors',
-                            'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary',
-                            isActive
-                                ? 'bg-card text-foreground shadow-xs border border-border'
-                                : 'border border-transparent text-muted-foreground hover:text-foreground'
-                        )}
-                    >
-                        <Icon className="h-3.5 w-3.5" />
+            {options.map(({ mode, label, Icon }) => (
+                <SegmentedControlItem key={mode} id={mode} aria-label={label}>
+                    <span className="inline-flex items-center gap-1.5">
+                        <Icon className="size-3.5 shrink-0" aria-hidden />
                         <span className="hidden sm:inline">{mode === 'grid' ? 'Grid' : 'Table'}</span>
-                    </button>
-                );
-            })}
-        </div>
+                    </span>
+                </SegmentedControlItem>
+            ))}
+        </SegmentedControl>
     );
 }
 
@@ -79,4 +69,3 @@ export function useViewMode(storageKey: string, fallback: ViewMode = 'table') {
 
     return [viewMode, setViewMode] as const;
 }
-

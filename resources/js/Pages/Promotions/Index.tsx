@@ -1,30 +1,35 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { usePageTour } from '@/Components/TourProvider';
-import { Card, CardContent } from '@/Components/ui/card';
-import { Badge } from '@/Components/ui/badge';
-import { Button } from '@/Components/ui/button';
-import { Textarea } from '@/Components/ui/textarea';
+import { BoardCard, BoardCardContent } from '@/Components/board';
+import { Button } from '@/Components/boardui/components/base/buttons/button';
+import { Input } from '@/Components/boardui/components/base/input/input';
+import { Textarea } from '@/Components/boardui/components/base/textarea/textarea';
+import { Select, SelectItem } from '@/Components/boardui/components/base/select/select';
+import {
+    Table,
+    TableBody,
+    TableCell,
+    TableColumn,
+    TableHeader,
+    TableRow,
+} from '@/Components/boardui/components/base/table/table';
+import {
+    Modal,
+    ModalBody,
+    ModalFooter,
+    ModalHeader,
+} from '@/Components/boardui/components/base/modal/modal';
 import ViewToggle, { useViewMode } from '@/Components/ViewToggle';
 import EmptyStateVisual from '@/Components/EmptyStateVisual';
-import { Input } from '@/Components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
-import { 
-    Table, 
-    TableBody, 
-    TableCell, 
-    TableHead, 
-    TableHeader, 
-    TableRow 
-} from '@/Components/ui/table';
 import ExcelColumnFilter from '@/Components/ExcelColumnFilter';
-import { 
-    ArrowRight, 
-    Search, 
-    Eye, 
-    Plus
-} from 'lucide-react';
+import {
+    RiArrowRightLine,
+    RiSearchLine,
+    RiEyeLine,
+    RiAddLine,
+} from '@remixicon/react';
 
 interface PromotionItem {
     id: number;
@@ -157,19 +162,19 @@ export default function Index({ promotions, filters, stats, activeEmployees, dep
             <Head title="Promotions & Career Ledger - Elhadar Engineering HRMS" />
 
             {/* Filter and Action Bar */}
-            <Card data-tour="promotions-filters" className="border-border bg-card shadow-xs mb-6">
-                <CardContent className="p-4">
+            <BoardCard data-tour="promotions-filters" className="mb-6">
+                <BoardCardContent className="p-4">
                     <div className="flex flex-col sm:flex-row gap-3 items-center justify-between">
-                        <div className="relative w-full sm:w-80">
-                            <Search className="w-4 h-4 absolute left-3 top-3 text-muted-foreground" />
+                        <div className="w-full sm:w-80">
                             <Input
+                                leadingIcon={RiSearchLine}
                                 placeholder="Search by staff name, title..."
                                 value={search}
-                                onChange={(e) => setSearch(e.target.value)}
+                                onChange={(value) => setSearch(value)}
                                 onKeyDown={(e) => {
                                     if (e.key === 'Enter') handleFilter({ search });
                                 }}
-                                className="pl-9 bg-background border-input text-foreground text-xs h-10"
+                                className="text-xs"
                             />
                         </div>
 
@@ -178,23 +183,22 @@ export default function Index({ promotions, filters, stats, activeEmployees, dep
                             <Button
                                 data-tour="promotions-record-btn"
                                 onClick={() => setShowModal(true)}
-                                className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs text-xs font-medium rounded-full h-10 px-4 gap-2 shrink-0"
+                                leadingIcon={RiAddLine}
+                                className="h-10 px-4 shrink-0"
                             >
-                                <Plus className="w-4 h-4" />
                                 Record Career Promotion
                             </Button>
                         </div>
                     </div>
-                </CardContent>
-            </Card>
+                </BoardCardContent>
+            </BoardCard>
 
             {/* Promotions Table */}
-            <Card data-tour="promotions-ledger" className="border-border bg-card shadow-xs overflow-hidden shadow-sm">
+            <BoardCard data-tour="promotions-ledger" className="overflow-hidden">
                 {viewMode === 'table' ? (
-                <Table>
+                <Table aria-label="Promotions ledger" size="sm">
                     <TableHeader>
-                        <TableRow>
-                            <TableHead className="w-24">
+                            <TableColumn id="file_no" isRowHeader className="w-24">
                                 <ExcelColumnFilter
                                     title="File no"
                                     enableSort
@@ -203,8 +207,8 @@ export default function Index({ promotions, filters, stats, activeEmployees, dep
                                     currentSortDir={sortDirection}
                                     onSort={handleSort}
                                 />
-                            </TableHead>
-                            <TableHead>
+                            </TableColumn>
+                            <TableColumn id="full_name">
                                 <ExcelColumnFilter
                                     title="Staff name"
                                     enableSort
@@ -213,8 +217,8 @@ export default function Index({ promotions, filters, stats, activeEmployees, dep
                                     currentSortDir={sortDirection}
                                     onSort={handleSort}
                                 />
-                            </TableHead>
-                            <TableHead>
+                            </TableColumn>
+                            <TableColumn id="department_id">
                                 <ExcelColumnFilter
                                     title="Department"
                                     columnKey="department_id"
@@ -228,8 +232,8 @@ export default function Index({ promotions, filters, stats, activeEmployees, dep
                                     currentSortDir={sortDirection}
                                     onSort={handleSort}
                                 />
-                            </TableHead>
-                            <TableHead>
+                            </TableColumn>
+                            <TableColumn id="new_position">
                                 <ExcelColumnFilter
                                     title="Career transition"
                                     columnKey="new_position"
@@ -243,10 +247,10 @@ export default function Index({ promotions, filters, stats, activeEmployees, dep
                                     currentSortDir={sortDirection}
                                     onSort={handleSort}
                                 />
-                            </TableHead>
-                            <TableHead>Salary adjustment</TableHead>
-                            <TableHead className="text-center">Wage hike</TableHead>
-                            <TableHead>
+                            </TableColumn>
+                            <TableColumn id="salary_adjustment">Salary adjustment</TableColumn>
+                            <TableColumn id="wage_hike" className="text-center">Wage hike</TableColumn>
+                            <TableColumn id="promotion_date">
                                 <ExcelColumnFilter
                                     title="Effective date"
                                     enableSort
@@ -255,75 +259,72 @@ export default function Index({ promotions, filters, stats, activeEmployees, dep
                                     currentSortDir={sortDirection}
                                     onSort={handleSort}
                                 />
-                            </TableHead>
-                            <TableHead className="text-right"><span className="sr-only">Actions</span></TableHead>
-                        </TableRow>
+                            </TableColumn>
+                            <TableColumn id="actions" className="text-right"><span className="sr-only">Actions</span></TableColumn>
                     </TableHeader>
-                    <TableBody>
-                        {promotions.data.length === 0 ? (
-                            <TableRow>
-                                <TableCell colSpan={8} className="py-12">
-                                    <EmptyStateVisual
-                                        src="/images/illustrations/empty-promotions.png"
-                                        alt="Ascending steps with career promotion trophy"
-                                        title="No promotional records found"
-                                        description="No promotional records found matching your filter criteria."
-                                    />
-                                </TableCell>
-                            </TableRow>
-                        ) : (
-                            promotions.data.map((item) => {
-                                const diff = item.new_basic_salary - item.previous_basic_salary;
-                                return (
-                                    <TableRow key={item.id} className="hover:bg-muted/40/50">
-                                        <TableCell className="font-bold text-primary text-xs">
-                                            {item.employee.file_no}
-                                        </TableCell>
-                                        <TableCell>
-                                            <div className="font-bold text-foreground text-sm">{item.employee.full_name}</div>
-                                            <div className="text-xs text-muted-foreground truncate max-w-xs">{item.remarks || 'Standard promotion'}</div>
-                                        </TableCell>
-                                        <TableCell className="text-xs text-foreground/90">
-                                            {item.employee.department?.name || 'Operations'}
-                                        </TableCell>
-                                        <TableCell>
-                                            <div className="flex items-center gap-1.5 text-xs">
-                                                <span className="text-muted-foreground line-through">{item.previous_position}</span>
-                                                <ArrowRight className="w-3 h-3 text-primary shrink-0" />
-                                                <span className="font-bold text-foreground">{item.new_position}</span>
-                                            </div>
-                                        </TableCell>
-                                        <TableCell>
-                                            <div className="text-xs">
-                                                <span className="text-muted-foreground">{formatCurrency(item.previous_basic_salary)}</span>
-                                                <span className="mx-1 text-muted-foreground">â†’</span>
-                                                <span className="font-bold text-primary">{formatCurrency(item.new_basic_salary)}</span>
-                                            </div>
-                                        </TableCell>
-                                        <TableCell className="text-center">
-                                            <span className="inline-flex items-center px-2 py-0.5 rounded-xl bg-muted/40 text-primary border border-border font-bold text-xs">
-                                                +{formatCurrency(diff)}
-                                            </span>
-                                        </TableCell>
-                                        <TableCell className="text-xs font-semibold text-foreground">
-                                            {item.promotion_date_ec}
-                                        </TableCell>
-                                        <TableCell className="text-right">
-                                            <Link href={route('employees.show', item.employee.id)}>
-                                                <Button 
-                                                    variant="outline" 
-                                                    size="sm"
-                                                    className="border-border bg-card hover:bg-muted text-primary font-semibold text-xs h-8 px-2.5 rounded-xl"
-                                                >
-                                                    <Eye className="w-3.5 h-3.5 mr-1" />
-                                                    Profile
-                                                </Button>
-                                            </Link>
-                                        </TableCell>
-                                    </TableRow>
-                                );
-                            })
+                    <TableBody
+                        renderEmptyState={() => (
+                            <div className="py-12">
+                                <EmptyStateVisual
+                                    src="/images/illustrations/empty-promotions.png"
+                                    alt="Ascending steps with career promotion trophy"
+                                    title="No promotional records found"
+                                    description="No promotional records found matching your filter criteria."
+                                />
+                            </div>
                         )}
+                    >
+                        {promotions.data.map((item) => {
+                            const diff = item.new_basic_salary - item.previous_basic_salary;
+                            return (
+                                <TableRow key={item.id} id={item.id} className="hover:bg-muted/40/50">
+                                    <TableCell className="font-bold text-primary text-xs">
+                                        {item.employee.file_no}
+                                    </TableCell>
+                                    <TableCell>
+                                        <div className="font-bold text-foreground text-sm">{item.employee.full_name}</div>
+                                        <div className="text-xs text-muted-foreground truncate max-w-xs">{item.remarks || 'Standard promotion'}</div>
+                                    </TableCell>
+                                    <TableCell className="text-xs text-foreground/90">
+                                        {item.employee.department?.name || 'Operations'}
+                                    </TableCell>
+                                    <TableCell>
+                                        <div className="flex items-center gap-1.5 text-xs">
+                                            <span className="text-muted-foreground line-through">{item.previous_position}</span>
+                                            <RiArrowRightLine className="w-3 h-3 text-primary shrink-0" />
+                                            <span className="font-bold text-foreground">{item.new_position}</span>
+                                        </div>
+                                    </TableCell>
+                                    <TableCell>
+                                        <div className="text-xs">
+                                            <span className="text-muted-foreground">{formatCurrency(item.previous_basic_salary)}</span>
+                                            <span className="mx-1 text-muted-foreground">â†’</span>
+                                            <span className="font-bold text-primary">{formatCurrency(item.new_basic_salary)}</span>
+                                        </div>
+                                    </TableCell>
+                                    <TableCell className="text-center">
+                                        <span className="inline-flex items-center px-2 py-0.5 rounded-xl bg-muted/40 text-primary border border-border font-bold text-xs">
+                                            +{formatCurrency(diff)}
+                                        </span>
+                                    </TableCell>
+                                    <TableCell className="text-xs font-semibold text-foreground">
+                                        {item.promotion_date_ec}
+                                    </TableCell>
+                                    <TableCell className="text-right">
+                                        <Link href={route('employees.show', item.employee.id)}>
+                                            <Button
+                                                variant="secondary"
+                                                size="small"
+                                                leadingIcon={RiEyeLine}
+                                                className="text-xs h-8 px-2.5"
+                                            >
+                                                Profile
+                                            </Button>
+                                        </Link>
+                                    </TableCell>
+                                </TableRow>
+                            );
+                        })}
                     </TableBody>
                 </Table>
                 ) : (
@@ -361,7 +362,7 @@ export default function Index({ promotions, filters, stats, activeEmployees, dep
                                         <div className="mt-3 rounded-xl border border-border/60 bg-white p-2.5 text-[11px]">
                                             <div className="flex items-center gap-1.5">
                                                 <span className="truncate text-muted-foreground line-through">{item.previous_position}</span>
-                                                <ArrowRight className="h-3 w-3 shrink-0 text-primary" />
+                                                <RiArrowRightLine className="h-3 w-3 shrink-0 text-primary" />
                                                 <span className="truncate font-bold text-foreground">{item.new_position}</span>
                                             </div>
                                             <div className="mt-1.5 flex items-center justify-between gap-2">
@@ -381,11 +382,11 @@ export default function Index({ promotions, filters, stats, activeEmployees, dep
 
                                         <Link href={route('employees.show', item.employee.id)} className="mt-3 block">
                                             <Button
-                                                variant="outline"
-                                                size="sm"
-                                                className="w-full border-border bg-card hover:bg-muted text-primary font-semibold text-xs h-8 gap-1.5 rounded-xl"
+                                                variant="secondary"
+                                                size="small"
+                                                leadingIcon={RiEyeLine}
+                                                className="w-full text-xs h-8"
                                             >
-                                                <Eye className="w-3.5 h-3.5" />
                                                 View Profile
                                             </Button>
                                         </Link>
@@ -421,165 +422,147 @@ export default function Index({ promotions, filters, stats, activeEmployees, dep
                         </div>
                     </div>
                 )}
-            </Card>
+            </BoardCard>
 
             {/* Record Promotion Modal */}
-            {showModal && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40">
-                    <div className="bg-white rounded-lg border border-border shadow-lg max-w-lg w-full p-6 animate-in fade-in zoom-in-95 duration-150 max-h-[90vh] overflow-y-auto">
-                        <div className="flex justify-between items-center mb-4">
-                            <div>
-                                <h3 className="text-base font-bold text-foreground">Record Career Promotion</h3>
-                                <p className="text-xs text-muted-foreground">
-                                    Promote an active employee, update salary scale, and maintain an immutable audit trail.
-                                </p>
+            <Modal
+                isOpen={showModal}
+                onOpenChange={setShowModal}
+                size="md"
+                aria-label="Record Career Promotion"
+            >
+                <ModalHeader
+                    title="Record Career Promotion"
+                    description="Promote an active employee, update salary scale, and maintain an immutable audit trail."
+                />
+                <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col gap-4">
+                    <ModalBody className="space-y-4">
+                        <Select
+                            label={
+                                <span>
+                                    Promoted Employee <span className="text-[#de2828]">*</span>
+                                </span>
+                            }
+                            selectedKey={data.employee_id ? String(data.employee_id) : null}
+                            onSelectionChange={(key) => {
+                                if (key == null) return;
+                                const v = String(key);
+                                setData('employee_id', v);
+                                const found = activeEmployees.find(emp => String(emp.id) === v);
+                                if (found?.current_salary) {
+                                    setData(prev => ({
+                                        ...prev,
+                                        employee_id: v,
+                                        new_basic_salary: String(found.current_salary?.basic_salary ? found.current_salary.basic_salary + 2000 : ''),
+                                    }));
+                                }
+                            }}
+                            placeholder="Select employee"
+                            className="w-full"
+                        >
+                            {activeEmployees.map((emp) => (
+                                <SelectItem key={emp.id} id={String(emp.id)}>
+                                    {emp.file_no} â€” {emp.full_name} ({emp.position})
+                                </SelectItem>
+                            ))}
+                        </Select>
+
+                        {selectedEmployeeObj && (
+                            <div className="p-3 bg-muted/40 border border-border/60 rounded-xl text-xs flex justify-between">
+                                <span className="text-muted-foreground">Current Role: <strong>{selectedEmployeeObj.position}</strong></span>
+                                <span className="text-primary font-bold">
+                                    Current Basic: {formatCurrency(selectedEmployeeObj.current_salary?.basic_salary || 0)}
+                                </span>
                             </div>
-                            <button 
-                                onClick={() => setShowModal(false)}
-                                className="text-muted-foreground hover:text-foreground text-sm font-bold"
-                            >
-                                âœ•
-                            </button>
+                        )}
+
+                        <div className="grid grid-cols-2 gap-3">
+                            <Input
+                                label="New Position Title"
+                                isRequired
+                                isInvalid={Boolean(errors.new_position)}
+                                errorMessage={errors.new_position}
+                                value={data.new_position}
+                                onChange={(value) => setData('new_position', value)}
+                                placeholder="e.g. Senior Project Manager"
+                                className="text-xs"
+                            />
+                            <Input
+                                label="New Salary Grade"
+                                value={data.new_grade}
+                                onChange={(value) => setData('new_grade', value)}
+                                placeholder="e.g. Grade VIII / Step 2"
+                                className="text-xs"
+                            />
                         </div>
 
-                        <form onSubmit={handleSubmit} className="space-y-4">
-                            <div>
-                                <label className="block text-xs font-bold text-foreground mb-1">
-                                    Promoted Employee <span className="text-[#de2828]">*</span>
-                                </label>
-                                <Select value={String(data.employee_id)} onValueChange={(v) => { setData('employee_id', v); const found = activeEmployees.find(emp => String(emp.id) === v); if (found?.current_salary) { setData(prev => ({ ...prev, employee_id: v, new_basic_salary: String(found.current_salary?.basic_salary ? found.current_salary.basic_salary + 2000 : ''), })); } }}><SelectTrigger className="w-full h-10 rounded-xl border-input bg-background text-foreground text-xs text-foreground/90"><SelectValue placeholder="Select employee" /></SelectTrigger><SelectContent>{activeEmployees.map((emp) => (<SelectItem key={emp.id} value={String(emp.id)}>{emp.file_no} â€” {emp.full_name} ({emp.position})</SelectItem>))}</SelectContent></Select>
-                            </div>
+                        <div className="grid grid-cols-2 gap-3">
+                            <Input
+                                label="New Monthly Basic Salary (ETB)"
+                                type="number"
+                                isRequired
+                                value={data.new_basic_salary}
+                                onChange={(value) => setData('new_basic_salary', value)}
+                                placeholder="35000.00"
+                                className="text-xs"
+                            />
+                            <Input
+                                label="New Gross Total Salary (Optional)"
+                                type="number"
+                                value={data.new_total_salary}
+                                onChange={(value) => setData('new_total_salary', value)}
+                                placeholder="Leave empty to use basic"
+                                className="text-xs"
+                            />
+                        </div>
 
-                            {selectedEmployeeObj && (
-                                <div className="p-3 bg-muted/40 border border-border/60 rounded-xl text-xs flex justify-between">
-                                    <span className="text-muted-foreground">Current Role: <strong>{selectedEmployeeObj.position}</strong></span>
-                                    <span className="text-primary font-bold">
-                                        Current Basic: {formatCurrency(selectedEmployeeObj.current_salary?.basic_salary || 0)}
-                                    </span>
-                                </div>
-                            )}
+                        <div className="grid grid-cols-2 gap-3">
+                            <Input
+                                label="Effective Date (Gregorian)"
+                                type="date"
+                                isRequired
+                                value={data.promotion_date}
+                                onChange={(value) => setData('promotion_date', value)}
+                                className="text-xs"
+                            />
+                            <Input
+                                label="Effective Date (Ethiopian E.C)"
+                                value={data.promotion_date_ec}
+                                onChange={(value) => setData('promotion_date_ec', value)}
+                                placeholder="e.g. 20/02/2018 (Auto-calculated if blank)"
+                                className="text-xs"
+                            />
+                        </div>
 
-                            <div className="grid grid-cols-2 gap-3">
-                                <div>
-                                    <label className="block text-xs font-bold text-foreground mb-1">
-                                        New Position Title <span className="text-[#de2828]">*</span>
-                                    </label>
-                                    <Input
-                                        required
-                                        value={data.new_position}
-                                        onChange={(e) => setData('new_position', e.target.value)}
-                                        placeholder="e.g. Senior Project Manager"
-                                        className="bg-background border-input text-foreground text-xs h-10"
-                                    />
-                                    {errors.new_position && (
-                                        <p className="text-xs text-[#de2828] mt-1">{errors.new_position}</p>
-                                    )}
-                                </div>
-                                <div>
-                                    <label className="block text-xs font-bold text-foreground mb-1">
-                                        New Salary Grade
-                                    </label>
-                                    <Input
-                                        value={data.new_grade}
-                                        onChange={(e) => setData('new_grade', e.target.value)}
-                                        placeholder="e.g. Grade VIII / Step 2"
-                                        className="bg-background border-input text-foreground text-xs h-10"
-                                    />
-                                </div>
-                            </div>
+                        <Textarea
+                            label="Promotional Remarks / Executive Resolution"
+                            value={data.remarks}
+                            onChange={(value) => setData('remarks', value)}
+                            rows={2}
+                            placeholder="Approved during Q3 performance appraisal review..."
+                            className="text-xs"
+                        />
+                    </ModalBody>
 
-                            <div className="grid grid-cols-2 gap-3">
-                                <div>
-                                    <label className="block text-xs font-bold text-foreground mb-1">
-                                        New Monthly Basic Salary (ETB) <span className="text-[#de2828]">*</span>
-                                    </label>
-                                    <Input
-                                        type="number"
-                                        step="0.01"
-                                        required
-                                        value={data.new_basic_salary}
-                                        onChange={(e) => setData('new_basic_salary', e.target.value)}
-                                        placeholder="35000.00"
-                                        className="bg-background border-input text-foreground text-xs h-10"
-                                    />
-                                </div>
-                                <div>
-                                    <label className="block text-xs font-bold text-foreground mb-1">
-                                        New Gross Total Salary (Optional)
-                                    </label>
-                                    <Input
-                                        type="number"
-                                        step="0.01"
-                                        value={data.new_total_salary}
-                                        onChange={(e) => setData('new_total_salary', e.target.value)}
-                                        placeholder="Leave empty to use basic"
-                                        className="bg-background border-input text-foreground text-xs h-10"
-                                    />
-                                </div>
-                            </div>
-
-                            <div className="grid grid-cols-2 gap-3">
-                                <div>
-                                    <label className="block text-xs font-bold text-foreground mb-1">
-                                        Effective Date (Gregorian) <span className="text-[#de2828]">*</span>
-                                    </label>
-                                    <Input
-                                        type="date"
-                                        required
-                                        value={data.promotion_date}
-                                        onChange={(e) => setData('promotion_date', e.target.value)}
-                                        className="bg-background border-input text-foreground text-xs h-10"
-                                    />
-                                </div>
-                                <div>
-                                    <label className="block text-xs font-bold text-foreground mb-1">
-                                        Effective Date (Ethiopian E.C)
-                                    </label>
-                                    <Input
-                                        value={data.promotion_date_ec}
-                                        onChange={(e) => setData('promotion_date_ec', e.target.value)}
-                                        placeholder="e.g. 20/02/2018 (Auto-calculated if blank)"
-                                        className="bg-background border-input text-foreground text-xs h-10"
-                                    />
-                                </div>
-                            </div>
-
-                            <div>
-                                <label className="block text-xs font-bold text-foreground mb-1">
-                                    Promotional Remarks / Executive Resolution
-                                </label>
-                                <Textarea
-                                    value={data.remarks}
-                                    onChange={(e) => setData('remarks', e.target.value)}
-                                    rows={2}
-                                    placeholder="Approved during Q3 performance appraisal review..."
-                                    className="w-full rounded-xl border border-input bg-background text-foreground p-2.5 text-xs text-foreground/90 focus-visible:ring-[#0066cc]"
-                                />
-                            </div>
-
-                            <div className="flex justify-end gap-2 pt-2 border-t border-border/60">
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    onClick={() => setShowModal(false)}
-                                    className="text-xs border-border rounded-full"
-                                >
-                                    Cancel
-                                </Button>
-                                <Button
-                                    type="submit"
-                                    disabled={processing}
-                                    className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs text-xs font-medium rounded-full"
-                                >
-                                    {processing ? 'Registering...' : 'Confirm Promotion'}
-                                </Button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            )}
+                    <ModalFooter className="pt-2 border-t border-border/60">
+                        <Button
+                            type="button"
+                            variant="secondary"
+                            onClick={() => setShowModal(false)}
+                            className="text-xs"
+                        >
+                            Cancel
+                        </Button>
+                        <Button
+                            type="submit"
+                            disabled={processing}
+                            className="text-xs"
+                        >
+                            {processing ? 'Registering...' : 'Confirm Promotion'}
+                        </Button>
+                    </ModalFooter>
+                </form>
+            </Modal>
         </AuthenticatedLayout>
     );
 }
-
-

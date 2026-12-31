@@ -1,13 +1,19 @@
-import { Checkbox } from '@/Components/ui/checkbox';
-import InputError from '@/Components/InputError';
-import InputLabel from '@/Components/InputLabel';
-import PasswordInput from '@/Components/PasswordInput';
 import GuestLayout from '@/Layouts/GuestLayout';
-import { Button } from '@/Components/ui/button';
-import { Input } from '@/Components/ui/input';
+import { Button } from '@/Components/boardui/components/base/buttons/button';
+import { Input } from '@/Components/boardui/components/base/input/input';
+import { Checkbox } from '@/Components/boardui/components/base/checkbox/checkbox';
+import {
+    SegmentedControl,
+    SegmentedControlItem,
+} from '@/Components/boardui/components/base/segmented-control/segmented-control';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { FormEventHandler, useState } from 'react';
-import { Lock, ArrowRight, Phone, Mail } from 'lucide-react';
+import {
+    RiLockLine,
+    RiArrowRightLine,
+    RiPhoneLine,
+    RiMailLine,
+} from '@remixicon/react';
 
 export default function Login({
     status,
@@ -47,14 +53,14 @@ export default function Login({
         return digits.slice(0, 9);
     };
 
-    const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const sanitized = sanitizePhoneNumber(e.target.value);
+    const handlePhoneChange = (value: string) => {
+        const sanitized = sanitizePhoneNumber(value);
         setPhoneNumber(sanitized);
         setData('login', sanitized ? `+251${sanitized}` : '');
     };
 
-    const handleEmailChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const val = e.target.value.trim();
+    const handleEmailChange = (value: string) => {
+        const val = value.trim();
         setEmailAddress(val);
         setData('login', val);
     };
@@ -90,8 +96,8 @@ export default function Login({
             <Head title="Sign In - Elhadar Engineering HRMS" />
 
             <div className="mb-6">
-                <h2 className="text-xl font-bold text-foreground tracking-tight">Sign in</h2>
-                <p className="text-xs text-muted-foreground mt-1 font-light">
+                <h2 className="text-title-3-semibold text-text-primary tracking-tight">Sign in</h2>
+                <p className="text-xs text-text-secondary mt-1 font-light">
                     Access your employee records, leave and payroll tools.
                 </p>
             </div>
@@ -103,146 +109,110 @@ export default function Login({
             )}
 
             {/* Credential Type Selector Tabs */}
-            <div role="tablist" aria-label="Credential type" className="flex p-1 bg-muted border border-border rounded-xl mb-5 gap-1">
-                <button
-                    type="button"
-                    role="tab"
-                    aria-selected={authMethod === 'phone'}
-                    onClick={() => switchMethod('phone')}
-                    className={`flex-1 min-w-0 flex items-center justify-center gap-1.5 sm:gap-2 px-2 py-2 text-[11px] sm:text-xs font-semibold rounded-xl transition-all cursor-pointer ${authMethod === 'phone'
-                        ? 'bg-card text-primary border border-border shadow-sm'
-                        : 'text-muted-foreground hover:text-foreground'
-                    }`}
-                >
-                    <Phone className="w-3.5 h-3.5 shrink-0" />
+            <SegmentedControl
+                aria-label="Credential type"
+                selectedKeys={new Set([authMethod])}
+                onSelectionChange={(keys) => {
+                    const next = Array.from(keys)[0];
+                    if (next === 'phone' || next === 'email') {
+                        switchMethod(next);
+                    }
+                }}
+                className="mb-5 grid w-full grid-cols-2"
+            >
+                <SegmentedControlItem id="phone" className="gap-1.5 py-2">
+                    <RiPhoneLine className="w-3.5 h-3.5 shrink-0" aria-hidden />
                     <span className="truncate">Phone</span>
                     <span className="hidden sm:inline">number</span>
-                </button>
-                <button
-                    type="button"
-                    role="tab"
-                    aria-selected={authMethod === 'email'}
-                    onClick={() => switchMethod('email')}
-                    className={`flex-1 min-w-0 flex items-center justify-center gap-1.5 sm:gap-2 px-2 py-2 text-[11px] sm:text-xs font-semibold rounded-xl transition-all cursor-pointer ${authMethod === 'email'
-                        ? 'bg-card text-primary border border-border shadow-sm'
-                        : 'text-muted-foreground hover:text-foreground'
-                    }`}
-                >
-                    <Mail className="w-3.5 h-3.5 shrink-0" />
+                </SegmentedControlItem>
+                <SegmentedControlItem id="email" className="gap-1.5 py-2">
+                    <RiMailLine className="w-3.5 h-3.5 shrink-0" aria-hidden />
                     <span className="truncate">Email</span>
                     <span className="hidden sm:inline">address</span>
-                </button>
-            </div>
+                </SegmentedControlItem>
+            </SegmentedControl>
 
             <form onSubmit={submit} className="space-y-4" aria-busy={processing}>
                 {authMethod === 'phone' ? (
-                    <div>
-                        <InputLabel
-                            htmlFor="phone"
-                            value="Mobile phone number"
-                            className="text-xs font-semibold text-foreground"
-                        />
-
-                        <div className="relative mt-1 group">
-                            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm font-medium pointer-events-none select-none">
-                                +251
-                            </span>
-                            <Input
-                                id="phone"
-                                type="tel"
-                                name="phone"
-                                inputMode="numeric"
-                                value={phoneNumber}
-                                placeholder="9XXXXXXXX"
-                                className="pl-16 border-input bg-background text-sm text-foreground placeholder:text-muted-foreground font-medium tracking-wider"
-                                autoComplete="tel-national"
-                                autoFocus
-                                onChange={handlePhoneChange}
-                            />
-                        </div>
-
-                        <InputError message={errors.login} className="mt-1.5" />
-                    </div>
+                    <Input
+                        id="phone"
+                        label="Mobile phone number"
+                        isRequired
+                        type="tel"
+                        name="phone"
+                        value={phoneNumber}
+                        placeholder="9XXXXXXXX"
+                        leadingAddon={
+                            <span className="select-none text-sm font-medium text-muted-foreground">+251</span>
+                        }
+                        inputClassName="font-medium tracking-wider"
+                        autoComplete="tel-national"
+                        autoFocus
+                        isInvalid={Boolean(errors.login)}
+                        errorMessage={errors.login}
+                        onChange={handlePhoneChange}
+                    />
                 ) : (
-                    <div>
-                        <InputLabel
-                            htmlFor="email"
-                            value="Email address"
-                            className="text-xs font-semibold text-foreground"
-                        />
-
-                        <div className="mt-1">
-                            <Input
-                                id="email"
-                                type="email"
-                                name="email"
-                                value={emailAddress}
-                                placeholder="Enter your email"
-                                className="border-input bg-background text-sm text-foreground placeholder:text-muted-foreground"
-                                autoComplete="username"
-                                autoFocus
-                                onChange={handleEmailChange}
-                            />
-                        </div>
-
-                        <InputError message={errors.login} className="mt-1.5" />
-                    </div>
+                    <Input
+                        id="email"
+                        label="Email address"
+                        isRequired
+                        type="email"
+                        name="email"
+                        value={emailAddress}
+                        placeholder="Enter your email"
+                        autoComplete="username"
+                        autoFocus
+                        isInvalid={Boolean(errors.login)}
+                        errorMessage={errors.login}
+                        onChange={handleEmailChange}
+                    />
                 )}
 
                 <div>
-                    <div className="flex items-center justify-between">
-                        <InputLabel
-                            htmlFor="password"
-                            value="Password"
-                            className="text-xs font-semibold text-foreground"
-                        />
-                        {canResetPassword && (
+                    <Input
+                        id="password"
+                        label="Password"
+                        isRequired
+                        type="password"
+                        name="password"
+                        value={data.password}
+                        placeholder="Enter your password"
+                        autoComplete="current-password"
+                        isInvalid={Boolean(errors.password)}
+                        errorMessage={errors.password}
+                        onChange={(value) => setData('password', value)}
+                    />
+                    {canResetPassword && (
+                        <div className="mt-1.5 text-right">
                             <Link
                                 href={route('password.request')}
-                                className="text-xs text-primary underline-offset-4 hover:underline font-medium"
+                                className="text-xs font-medium text-primary underline-offset-4 hover:underline"
                             >
                                 Forgot password?
                             </Link>
-                        )}
-                    </div>
-
-                    <div className="mt-1">
-                        <PasswordInput
-                            id="password"
-                            name="password"
-                            value={data.password}
-                            placeholder="Enter your password"
-                            autoComplete="current-password"
-                            onChange={(e) => setData('password', e.target.value)}
-                        />
-                    </div>
-
-                    <InputError message={errors.password} className="mt-1.5" />
+                        </div>
+                    )}
                 </div>
 
                 <div className="flex items-center justify-between gap-3 flex-wrap pt-1">
-                    <label className="flex items-center cursor-pointer min-w-0">
-                        <Checkbox
-                            name="remember"
-                            checked={data.remember}
-                            className="rounded-sm text-primary border border-border shrink-0 focus-visible:ring-ring/30 data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground"
-                            onCheckedChange={(checked) => setData('remember', checked === true)}
-                        />
-                        <span className="ms-2 text-xs text-muted-foreground">
-                            Keep me signed in
-                        </span>
-                    </label>
+                    <Checkbox
+                        isSelected={data.remember}
+                        onChange={(checked) => setData('remember', checked)}
+                    >
+                        <span className="text-xs text-text-secondary">Keep me signed in</span>
+                    </Checkbox>
                 </div>
 
                 <div className="pt-2">
                     <Button
                         type="submit"
-                        className="w-full bg-primary text-primary-foreground hover:bg-primary/90 font-semibold py-2.5 text-sm rounded-xl shadow-sm flex items-center justify-center space-x-2 transition-all cursor-pointer disabled:pointer-events-none disabled:opacity-50"
+                        leadingIcon={RiLockLine}
+                        trailingIcon={processing ? undefined : RiArrowRightLine}
+                        className="w-full justify-center rounded-xl"
                         disabled={processing}
                     >
-                        <Lock className="h-3.5 w-3.5" />
-                        <span>{processing ? 'Signing in...' : 'Sign in'}</span>
-                        {!processing && <ArrowRight className="h-3.5 w-3.5 ml-1" />}
+                        {processing ? 'Signing in...' : 'Sign in'}
                     </Button>
                 </div>
             </form>

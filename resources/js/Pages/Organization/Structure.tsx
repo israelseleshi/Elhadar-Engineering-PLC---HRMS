@@ -3,31 +3,31 @@ import { Head } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { usePageTour } from '@/Components/TourProvider';
 import {
-    User,
-    Crown,
-    Building2,
-    Compass,
-    ShieldCheck,
-    AlertTriangle,
-    Scale,
-    Megaphone,
-    ShieldAlert,
-    HardHat,
-    Briefcase,
-    Banknote,
-    Wrench,
-    Users,
-    Rocket,
-    MoreVertical,
-    Search,
-    ZoomIn,
-    ZoomOut,
-    RotateCcw,
-    Maximize2,
-    Minimize2,
-    X,
-    FileText,
-} from 'lucide-react';
+    RiUserLine,
+    RiVipCrownLine,
+    RiBuilding2Line,
+    RiCompass3Line,
+    RiShieldCheckLine,
+    RiAlertLine,
+    RiScales3Line,
+    RiMegaphoneLine,
+    RiShieldFlashLine,
+    RiHammerLine,
+    RiBriefcaseLine,
+    RiMoneyDollarBoxLine,
+    RiToolsLine,
+    RiGroupLine,
+    RiRocketLine,
+    RiMore2Line,
+    RiSearchLine,
+    RiZoomInLine,
+    RiZoomOutLine,
+    RiRestartLine,
+    RiFullscreenLine,
+    RiFullscreenExitLine,
+    RiCloseLine,
+    RiFileTextLine,
+} from '@remixicon/react';
 import {
     ORGANOGRAM_APEX,
     STRATEGIC_SUPPORT_WINGS,
@@ -42,6 +42,13 @@ import {
 } from './employeeOrgMapping';
 import { CircleAvatar } from './CircleAvatar';
 import { EmployeeProfileDrawer } from './EmployeeProfileDrawer';
+import { Button } from '@/Components/boardui/components/base/buttons/button';
+import { Input } from '@/Components/boardui/components/base/input/input';
+import {
+    SegmentedControl,
+    SegmentedControlItem,
+} from '@/Components/boardui/components/base/segmented-control/segmented-control';
+import { Chip } from '@/Components/boardui/components/base/badges/chip';
 
 interface Props {
     metrics: {
@@ -421,162 +428,161 @@ export default function OrganizationStructure({ metrics, employees = [] }: Props
                     {/* Search Field */}
                     <div className="flex items-center gap-2 flex-1 min-w-[240px] max-w-sm">
                         <div className="relative w-full">
-                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 dark:text-gray-500" />
-                            <input
-                                type="text"
+                            <Input
+                                leadingIcon={RiSearchLine}
+                                size="small"
+                                aria-label="Search employees, positions, departments"
                                 value={searchQuery}
-                                onChange={(e) => setSearchQuery(e.target.value)}
+                                onChange={setSearchQuery}
                                 placeholder="Search employees, positions, departments..."
-                                className="w-full pl-9 pr-8 py-1.5 text-xs bg-gray-50 dark:bg-gray-800 border border-transparent focus:border-[#0066cc] focus:bg-white dark:focus:bg-gray-900 rounded-lg outline-none transition-all placeholder:text-gray-400 text-gray-900 dark:text-gray-100"
+                                inputClassName={searchQuery ? 'pr-8 text-xs' : 'text-xs'}
                             />
                             {searchQuery && (
-                                <button
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="xs"
+                                    iconOnly
+                                    leadingIcon={RiCloseLine}
+                                    aria-label="Clear search"
                                     onClick={() => setSearchQuery('')}
-                                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
-                                >
-                                    <X className="w-3.5 h-3.5" />
-                                </button>
+                                    className="absolute right-1.5 top-1/2 -translate-y-1/2"
+                                />
                             )}
                         </div>
                         {searchQuery && (
-                            <span className="text-[11px] font-medium text-blue-600 dark:text-blue-400 whitespace-nowrap px-2 py-0.5 bg-blue-50 dark:bg-blue-950/60 rounded-md">
+                            <Chip variant="caption" color="blue" className="text-[11px] font-medium whitespace-nowrap">
                                 {matchingEmpIds.size > 0
                                     ? `${matchingEmpIds.size} staff found`
                                     : `${totalMatches} ${totalMatches === 1 ? 'unit' : 'units'}`}
-                            </span>
+                            </Chip>
                         )}
                     </div>
 
                     {/* Track Filter Segmented Control */}
-                    <div className="inline-flex items-center bg-gray-100 dark:bg-gray-800 p-0.5 rounded-lg border border-gray-200 dark:border-gray-700/60">
-                        <button
-                            onClick={() => setActiveFilter('all')}
-                            className={`px-3 py-1 text-xs font-medium rounded-md transition-all ${
-                                activeFilter === 'all'
-                                    ? 'bg-white dark:bg-gray-900 text-[#0066cc] dark:text-[#2997ff] shadow-xs font-semibold'
-                                    : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
-                            }`}
-                        >
-                            All Wings (12)
-                        </button>
-                        <button
-                            onClick={() => setActiveFilter('strategic')}
-                            className={`px-3 py-1 text-xs font-medium rounded-md transition-all ${
-                                activeFilter === 'strategic'
-                                    ? 'bg-white dark:bg-gray-900 text-[#0066cc] dark:text-[#2997ff] shadow-xs font-semibold'
-                                    : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
-                            }`}
-                        >
-                            Strategic Support (6)
-                        </button>
-                        <button
-                            onClick={() => setActiveFilter('operating')}
-                            className={`px-3 py-1 text-xs font-medium rounded-md transition-all ${
-                                activeFilter === 'operating'
-                                    ? 'bg-white dark:bg-gray-900 text-[#0066cc] dark:text-[#2997ff] shadow-xs font-semibold'
-                                    : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
-                            }`}
-                        >
-                            Operations (6)
-                        </button>
-                    </div>
+                    <SegmentedControl
+                        aria-label="Filter organization tracks"
+                        selectedKeys={new Set([activeFilter])}
+                        onSelectionChange={(keys) => {
+                            const next = Array.from(keys)[0];
+                            if (next === 'all' || next === 'strategic' || next === 'operating') {
+                                setActiveFilter(next);
+                            }
+                        }}
+                    >
+                        <SegmentedControlItem id="all">All Wings (12)</SegmentedControlItem>
+                        <SegmentedControlItem id="strategic">Strategic Support (6)</SegmentedControlItem>
+                        <SegmentedControlItem id="operating">Operations (6)</SegmentedControlItem>
+                    </SegmentedControl>
                     </div>
 
                     {/* Toolbar Actions */}
                     <div data-tour="org-toolbar-controls" className="flex items-center gap-2 ml-auto flex-wrap">
                         {/* Option to switch between Compact Scroll (default) and Full Tree Roster */}
-                        <div className="inline-flex items-center bg-gray-100 dark:bg-gray-800 p-0.5 rounded-lg border border-gray-200 dark:border-gray-700/60">
-                            <button
-                                onClick={() => setIsScrollable(true)}
-                                className={`px-2.5 py-1 text-xs font-medium rounded-md transition-all ${
-                                    isScrollable
-                                        ? 'bg-white dark:bg-gray-900 text-[#0066cc] dark:text-[#2997ff] shadow-2xs font-semibold'
-                                        : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
-                                }`}
-                                title="Limit roster height with compact scrollable containers"
-                            >
-                                Compact Scroll
-                            </button>
-                            <button
-                                onClick={() => setIsScrollable(false)}
-                                className={`px-2.5 py-1 text-xs font-medium rounded-md transition-all ${
-                                    !isScrollable
-                                        ? 'bg-white dark:bg-gray-900 text-[#0066cc] dark:text-[#2997ff] shadow-2xs font-semibold'
-                                        : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
-                                }`}
-                                title="Display all team members continuously in the organization tree"
-                            >
-                                Full Tree Roster
-                            </button>
-                        </div>
+                        <SegmentedControl
+                            aria-label="Roster layout"
+                            selectedKeys={new Set([isScrollable ? 'compact' : 'full'])}
+                            onSelectionChange={(keys) => {
+                                const next = Array.from(keys)[0];
+                                if (next === 'compact') setIsScrollable(true);
+                                else if (next === 'full') setIsScrollable(false);
+                            }}
+                        >
+                            <SegmentedControlItem id="compact">Compact Scroll</SegmentedControlItem>
+                            <SegmentedControlItem id="full">Full Tree Roster</SegmentedControlItem>
+                        </SegmentedControl>
 
-                        <div className="flex items-center border border-gray-200 dark:border-gray-800 rounded-lg overflow-hidden bg-white dark:bg-gray-900">
-                            <button
+                        <div className="flex items-center border border-border rounded-lg overflow-hidden bg-card">
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="xs"
                                 onClick={expandAll}
                                 title="Expand All Nodes & Rosters"
-                                className="px-2.5 py-1.5 text-xs text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors border-r border-gray-200 dark:border-gray-800"
+                                className="rounded-none border-r border-border"
                             >
                                 Expand All
-                            </button>
-                            <button
+                            </Button>
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="xs"
                                 onClick={collapseAll}
                                 title="Collapse All Sub-units"
-                                className="px-2.5 py-1.5 text-xs text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors border-r border-gray-200 dark:border-gray-800"
+                                className="rounded-none border-r border-border"
                             >
                                 Collapse Sub-units
-                            </button>
-                            <button
+                            </Button>
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="xs"
                                 onClick={toggleAllStaffRosters}
                                 title="Toggle All Employee Rosters"
-                                className="px-2.5 py-1.5 text-xs text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-950/60 font-medium transition-colors"
+                                className="rounded-none text-primary font-medium"
                             >
                                 {expandedDivisionRosters.size > 0 ? 'Hide Staff' : 'Show Staff'}
-                            </button>
+                            </Button>
                         </div>
 
                         {/* Zoom toolbar */}
-                        <div className="flex items-center border border-gray-200 dark:border-gray-800 rounded-lg overflow-hidden bg-white dark:bg-gray-900">
-                            <button
+                        <div className="flex items-center border border-border rounded-lg overflow-hidden bg-card">
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="xs"
+                                iconOnly
+                                leadingIcon={RiZoomOutLine}
+                                aria-label="Zoom Out"
                                 onClick={handleZoomOut}
                                 disabled={zoomLevel <= 25}
                                 title="Zoom Out (Min 25%)"
-                                className="p-1.5 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-800 disabled:opacity-40 transition-colors"
-                            >
-                                <ZoomOut className="w-3.5 h-3.5" />
-                            </button>
-                            <button
+                                className="rounded-none"
+                            />
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="xs"
                                 onClick={handleFitWidth}
                                 title="Fit to Screen (70%)"
-                                className="px-2 text-[11px] font-mono text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 select-none transition-colors"
+                                className="rounded-none font-mono text-[11px]"
                             >
                                 {zoomLevel}%
-                            </button>
-                            <button
+                            </Button>
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="xs"
+                                iconOnly
+                                leadingIcon={RiZoomInLine}
+                                aria-label="Zoom In"
                                 onClick={handleZoomIn}
                                 disabled={zoomLevel >= 130}
                                 title="Zoom In"
-                                className="p-1.5 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-800 disabled:opacity-40 transition-colors"
-                            >
-                                <ZoomIn className="w-3.5 h-3.5" />
-                            </button>
-                            <button
+                                className="rounded-none"
+                            />
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="xs"
+                                iconOnly
+                                leadingIcon={RiRestartLine}
+                                aria-label="Reset Zoom"
                                 onClick={handleResetZoom}
                                 title="Reset Zoom (100%)"
-                                className="p-1.5 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-800 border-l border-gray-200 dark:border-gray-800 transition-colors"
-                            >
-                                <RotateCcw className="w-3.5 h-3.5" />
-                            </button>
-                            <button
+                                className="rounded-none border-l border-border"
+                            />
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="xs"
+                                iconOnly
+                                leadingIcon={isFullscreen ? RiFullscreenExitLine : RiFullscreenLine}
+                                aria-label={isFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}
                                 onClick={toggleFullscreen}
                                 title={isFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}
-                                className="p-1.5 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-800 border-l border-gray-200 dark:border-gray-800 transition-colors"
-                            >
-                                {isFullscreen ? (
-                                    <Minimize2 className="w-4.5 h-4.5" />
-                                ) : (
-                                    <Maximize2 className="w-4.5 h-4.5" />
-                                )}
-                            </button>
+                                className="rounded-none border-l border-border"
+                            />
                         </div>
                     </div>
                 </div>
@@ -603,7 +609,7 @@ export default function OrganizationStructure({ metrics, employees = [] }: Props
                             <TesseraOrgCard
                                 title="CHIEF EXECUTIVE OFFICER (CEO)"
                                 subtitle="Office of the CEO • Executive Committee Chair"
-                                icon={Crown}
+                                icon={RiVipCrownLine}
                                 isApex
                                 avatarBg="#0066cc"
                                 leader={ceoLeader}
@@ -618,13 +624,16 @@ export default function OrganizationStructure({ metrics, employees = [] }: Props
                             />
 
                             {/* Toggle Button [-] */}
-                            <button
+                            <Button
+                                type="button"
+                                variant="secondary"
+                                size="xs"
                                 onClick={() => setCollapseWings((prev) => !prev)}
-                                className="size-5 rounded border border-blue-400 dark:border-blue-500 bg-white dark:bg-gray-900 text-blue-600 dark:text-blue-400 text-xs font-bold flex items-center justify-center shadow-xs hover:bg-blue-50 dark:hover:bg-gray-800 transition-colors z-10 select-none cursor-pointer"
+                                className="size-5 min-w-5 h-5 px-0 rounded border border-blue-400 dark:border-blue-500 text-blue-600 dark:text-blue-400 text-xs font-bold z-10"
                                 title={collapseWings ? 'Expand enterprise wings' : 'Collapse enterprise wings'}
                             >
                                 {collapseWings ? '+' : '−'}
-                            </button>
+                            </Button>
 
                             {/* Stem down entering into wings */}
                             {!collapseWings && (
@@ -709,7 +718,7 @@ interface TesseraOrgCardProps {
 function TesseraOrgCard({
     title,
     subtitle,
-    icon: IconComponent = User,
+    icon: IconComponent = RiUserLine,
     isApex = false,
     isSubordinate = false,
     badge,
@@ -815,7 +824,7 @@ function TesseraOrgCard({
 
             {/* Three Dots Menu Icon */}
             <div className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 p-1 rounded transition-colors shrink-0">
-                <MoreVertical className="w-4 h-4" />
+                <RiMore2Line className="w-4 h-4" />
             </div>
         </div>
     );
@@ -859,33 +868,33 @@ function HorizontalOrgTree({
     const getWingIcon = (iconName: string) => {
         switch (iconName) {
             case 'Crown':
-                return Crown;
+                return RiVipCrownLine;
             case 'Compass':
-                return Compass;
+                return RiCompass3Line;
             case 'ShieldCheck':
-                return ShieldCheck;
+                return RiShieldCheckLine;
             case 'AlertTriangle':
-                return AlertTriangle;
+                return RiAlertLine;
             case 'Scale':
-                return Scale;
+                return RiScales3Line;
             case 'Megaphone':
-                return Megaphone;
+                return RiMegaphoneLine;
             case 'ShieldAlert':
-                return ShieldAlert;
+                return RiShieldFlashLine;
             case 'HardHat':
-                return HardHat;
+                return RiHammerLine;
             case 'Briefcase':
-                return Briefcase;
+                return RiBriefcaseLine;
             case 'Banknote':
-                return Banknote;
+                return RiMoneyDollarBoxLine;
             case 'Wrench':
-                return Wrench;
+                return RiToolsLine;
             case 'Users':
-                return Users;
+                return RiGroupLine;
             case 'Rocket':
-                return Rocket;
+                return RiRocketLine;
             default:
-                return User;
+                return RiUserLine;
         }
     };
 
@@ -1023,17 +1032,16 @@ function HorizontalOrgTree({
                             />
 
                             {/* Toggle Button [-] / [+] */}
-                            <button
+                            <Button
+                                type="button"
+                                variant={isExpanded ? 'primary' : 'secondary'}
+                                size="xs"
                                 onClick={() => onToggleWing(wing.id)}
-                                className={`size-5 rounded border text-[11px] font-bold flex items-center justify-center shadow-2xs transition-colors z-10 select-none cursor-pointer ${
-                                    isExpanded
-                                        ? 'border-blue-400 bg-blue-100 text-blue-700 dark:border-blue-600 dark:bg-blue-900/60 dark:text-blue-300 hover:bg-blue-200'
-                                        : 'border-gray-300 bg-white text-gray-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 hover:bg-gray-100'
-                                }`}
+                                className="size-5 min-w-5 h-5 px-0 rounded text-[11px] font-bold z-10"
                                 title={isExpanded ? 'Collapse sub-units' : `Expand (${wing.directorates.length} units)`}
                             >
                                 {isExpanded ? '−' : '+'}
-                            </button>
+                            </Button>
 
                             {/* ------------------------------------------------------------- */}
                             {/* SUBORDINATE UNITS: HORIZONTAL ROW OF DIRECTORATES             */}
@@ -1140,7 +1148,7 @@ function HorizontalOrgTree({
                                                                     ? `${dir.divisions.length} Divisions • Directorate`
                                                                     : 'Direct Functional Unit'
                                                             }
-                                                            icon={Building2}
+                                                            icon={RiBuilding2Line}
                                                             isSubordinate
                                                             badge={dir.badge}
                                                             isMatch={!!isDirMatch}
@@ -1180,13 +1188,12 @@ function HorizontalOrgTree({
                                                             />
 
                                                             {/* Toggle button for divisions */}
-                                                            <button
+                                                            <Button
+                                                                type="button"
+                                                                variant={isDirExpanded ? 'primary' : 'secondary'}
+                                                                size="xs"
                                                                 onClick={() => onToggleDir(dir.id)}
-                                                                className={`size-5 rounded border text-[11px] font-bold flex items-center justify-center shadow-2xs transition-colors z-10 select-none cursor-pointer ${
-                                                                    isDirExpanded
-                                                                        ? 'border-blue-400 bg-blue-100 text-blue-700 dark:border-blue-600 dark:bg-blue-900/60 dark:text-blue-300 hover:bg-blue-200'
-                                                                        : 'border-gray-300 bg-white text-gray-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 hover:bg-gray-100'
-                                                                }`}
+                                                                className="size-5 min-w-5 h-5 px-0 rounded text-[11px] font-bold z-10"
                                                                 title={
                                                                     isDirExpanded
                                                                         ? 'Collapse divisions'
@@ -1194,7 +1201,7 @@ function HorizontalOrgTree({
                                                                 }
                                                             >
                                                                 {isDirExpanded ? '−' : '+'}
-                                                            </button>
+                                                            </Button>
 
                                                             {/* Leaf-style Subordinate Division Cards */}
                                                             {isDirExpanded && (
@@ -1295,7 +1302,7 @@ function HorizontalOrgTree({
                                                                                 >
                                                                                     <div className="flex items-center gap-2 min-w-0 flex-1">
                                                                                         <div className="w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-900/60 text-blue-700 dark:text-blue-300 flex items-center justify-center shrink-0">
-                                                                                            <FileText className="w-3.5 h-3.5" />
+                                                                                            <RiFileTextLine className="w-3.5 h-3.5" />
                                                                                         </div>
                                                                                         <span className="text-xs sm:text-sm font-semibold text-gray-800 dark:text-gray-200 break-words leading-snug">
                                                                                             {div.name}
@@ -1327,16 +1334,15 @@ function HorizontalOrgTree({
                                                                                         />
 
                                                                                         {/* Toggle Button [-] / [+] for People */}
-                                                                                        <button
+                                                                                        <Button
+                                                                                            type="button"
+                                                                                            variant={isRosterExpanded ? 'primary' : 'secondary'}
+                                                                                            size="xs"
                                                                                             onClick={(e) => {
                                                                                                 e.stopPropagation();
                                                                                                 onToggleDivisionRoster(div.id);
                                                                                             }}
-                                                                                            className={`size-5 rounded border text-[11px] font-bold flex items-center justify-center shadow-2xs transition-colors z-10 select-none cursor-pointer ${
-                                                                                                isRosterExpanded
-                                                                                                    ? 'border-blue-400 bg-blue-100 text-blue-700 dark:border-blue-600 dark:bg-blue-900/60 dark:text-blue-300 hover:bg-blue-200'
-                                                                                                    : 'border-gray-300 bg-white text-gray-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 hover:bg-gray-100'
-                                                                                            }`}
+                                                                                            className="size-5 min-w-5 h-5 px-0 rounded text-[11px] font-bold z-10"
                                                                                             title={
                                                                                                 isRosterExpanded
                                                                                                     ? 'Collapse team members'
@@ -1344,7 +1350,7 @@ function HorizontalOrgTree({
                                                                                             }
                                                                                         >
                                                                                             {isRosterExpanded ? '−' : '+'}
-                                                                                        </button>
+                                                                                        </Button>
 
                                                                                         {/* When expanded: Connector and Leaf List for Employees */}
                                                                                         {isRosterExpanded && (

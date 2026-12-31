@@ -1,47 +1,48 @@
 import { useState, useEffect } from 'react';
-import { motion, useSpring, type Variants } from 'framer-motion';
+import { motion, useSpring, type Variants } from 'motion/react';
 import { Head, Link, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import InteractiveTour, { TourStep } from '@/Components/InteractiveTour';
 import NoticeBoardWidget from '@/Components/NoticeBoardWidget';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/Components/ui/card';
-import { Badge } from '@/Components/ui/badge';
-import { Button } from '@/Components/ui/button';
 import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-} from '@/Components/ui/alert-dialog';
-import { toast } from 'sonner';
+    BoardCard,
+    BoardCardContent,
+    BoardCardDescription,
+    BoardCardHeader,
+    BoardCardTitle,
+    ChartContainer,
+    ChartTooltip,
+    ChartTooltipContent,
+    type ChartConfig,
+} from '@/Components/board';
+import { Chip } from '@/Components/boardui/components/base/badges/chip';
+import { Button } from '@/Components/boardui/components/base/buttons/button';
+import { AlertDialog } from '@/Components/boardui/components/base/modal/modal';
 import {
     Table,
     TableBody,
     TableCell,
-    TableHead,
+    TableColumn,
     TableHeader,
     TableRow,
-} from '@/Components/ui/table';
+} from '@/Components/boardui/components/base/table/table';
+import { toast } from '@/Components/board/toast';
 import {
-    Building2,
-    AlertTriangle,
-    CalendarClock,
-    CreditCard,
-    ArrowUpRight,
-    Eye,
-    CheckCircle2,
-    FileEdit,
-    Check,
-    X,
-    Clock,
-    Briefcase,
-    Layers,
-    Map,
-} from 'lucide-react';
+    RiBuilding2Line,
+    RiAlertLine,
+    RiCalendarScheduleLine,
+    RiBankCardLine,
+    RiArrowRightUpLine,
+    RiEyeLine,
+    RiCheckboxCircleLine,
+    RiFileEditLine,
+    RiCheckLine,
+    RiCloseLine,
+    RiTimeLine,
+    RiBriefcaseLine,
+    RiStackLine,
+    RiMap2Line,
+} from '@remixicon/react';
 import {
     BarChart,
     Bar,
@@ -53,13 +54,6 @@ import {
     PieChart,
     Pie,
 } from 'recharts';
-import {
-    ChartContainer,
-    ChartTooltip,
-    ChartTooltipContent,
-    type ChartConfig,
-} from '@/Components/ui/chart';
-
 interface Props {
     metrics: {
         total_active: number;
@@ -426,7 +420,7 @@ export default function Dashboard({
                         whileHover={{ y: -3, transition: { duration: 0.25, ease: 'easeOut' } }}
                         className="flex flex-col flex-1"
                     >
-                        <Card
+                        <BoardCard
                             className="group relative overflow-visible rounded-2xl border border-[#2b7de9]/40 bg-[#05142e] text-white p-5 sm:p-6 flex flex-col justify-end h-full shadow-[0_14px_32px_rgba(0,60,140,0.28)] hover:shadow-[0_20px_40px_rgba(0,80,180,0.38)] transition-all duration-300"
                             style={{
                                 backgroundImage:
@@ -473,7 +467,7 @@ export default function Dashboard({
                                     Total active workforce across all operational units
                                 </p>
                             </div>
-                        </Card>
+                        </BoardCard>
                     </motion.div>
 
                     {/* 2. Employee Turnover Rate — Full Cobalt Textured Card */}
@@ -482,7 +476,7 @@ export default function Dashboard({
                         whileHover={{ y: -3, transition: { duration: 0.25, ease: 'easeOut' } }}
                         className="flex flex-col flex-1"
                     >
-                        <Card
+                        <BoardCard
                             className="group relative overflow-visible rounded-2xl border border-[#2b7de9]/40 bg-[#05142e] text-white p-5 sm:p-6 flex flex-col justify-end h-full shadow-[0_14px_32px_rgba(0,60,140,0.28)] hover:shadow-[0_20px_40px_rgba(0,80,180,0.38)] transition-all duration-300"
                             style={{
                                 backgroundImage:
@@ -542,7 +536,7 @@ export default function Dashboard({
                                     </span>
                                 </div>
                             </div>
-                        </Card>
+                        </BoardCard>
                     </motion.div>
                 </div>
 
@@ -553,7 +547,7 @@ export default function Dashboard({
                     whileHover={{ y: -3, transition: { duration: 0.25, ease: 'easeOut' } }}
                     className="lg:col-span-7 flex flex-col"
                 >
-                    <Card
+                    <BoardCard
                         className="group relative overflow-visible rounded-2xl border border-[#2b7de9]/40 bg-[#05142e] text-white p-5 sm:p-6 flex flex-col justify-between h-full shadow-[0_14px_32px_rgba(0,60,140,0.28)] hover:shadow-[0_20px_40px_rgba(0,80,180,0.38)] transition-all duration-300"
                         style={{
                             backgroundImage:
@@ -708,49 +702,47 @@ export default function Dashboard({
                                 <span className="text-sky-300 font-semibold">{maleCount} male</span>
                             </span>
                         </motion.div>
-                    </Card>
+                    </BoardCard>
                 </motion.div>
             </motion.div>
 
             {/* Employee Data Correction Requests Card */}
             {alerts.discrepancies && alerts.discrepancies.length > 0 && (
-                <Card className="border-border bg-muted/50 mb-6 shadow-sm">
-                    <CardHeader className="pb-3 flex flex-row items-center justify-between">
+                <BoardCard className="border-border bg-muted/50 mb-6 shadow-sm">
+                    <BoardCardHeader className="pb-3 flex flex-row items-center justify-between">
                         <div className="flex items-center gap-2.5">
                             <div className="w-8 h-8 rounded-full bg-foreground text-background flex items-center justify-center shrink-0">
-                                <FileEdit className="w-4 h-4 text-background" />
+                                <RiFileEditLine className="w-4 h-4 text-background" />
                             </div>
                             <div>
                                 <div className="flex items-center gap-2">
-                                    <CardTitle className="text-base text-foreground">
+                                    <BoardCardTitle className="text-base text-foreground">
                                         Pending Profile Updates
-                                    </CardTitle>
-                                    <Badge className="bg-primary text-primary-foreground text-[10px] px-1.5 py-0 font-semibold rounded-full">
+                                    </BoardCardTitle>
+                                    <Chip color="blue" variant="caption" className="text-[10px] px-1.5 py-0 font-semibold rounded-full">
                                         {alerts.discrepancies.length} Pending
-                                    </Badge>
+                                    </Chip>
                                 </div>
-                                <CardDescription className="text-xs text-foreground/80">
+                                <BoardCardDescription className="text-xs text-foreground/80">
                                     Updates submitted by staff waiting for HR approval
-                                </CardDescription>
+                                </BoardCardDescription>
                             </div>
                         </div>
-                    </CardHeader>
-                    <CardContent className="pt-0">
+                    </BoardCardHeader>
+                    <BoardCardContent className="pt-0">
                         <div className="rounded-xl border border-border bg-background overflow-hidden shadow-sm">
-                            <Table>
+                            <Table aria-label="Pending profile updates">
                                 <TableHeader className="bg-muted">
-                                    <TableRow>
-                                        <TableHead className="text-xs font-bold py-2">Staff member</TableHead>
-                                        <TableHead className="text-xs font-bold py-2">Field</TableHead>
-                                        <TableHead className="text-xs font-bold py-2">Current Info</TableHead>
-                                        <TableHead className="text-xs font-bold py-2">Requested Change</TableHead>
-                                        <TableHead className="text-xs font-bold py-2">Reason</TableHead>
-                                        <TableHead className="text-xs font-bold py-2 text-right"><span className="sr-only">Actions</span></TableHead>
-                                    </TableRow>
+                                    <TableColumn className="text-xs font-bold py-2" isRowHeader>Staff member</TableColumn>
+                                    <TableColumn className="text-xs font-bold py-2">Field</TableColumn>
+                                    <TableColumn className="text-xs font-bold py-2">Current Info</TableColumn>
+                                    <TableColumn className="text-xs font-bold py-2">Requested Change</TableColumn>
+                                    <TableColumn className="text-xs font-bold py-2">Reason</TableColumn>
+                                    <TableColumn className="text-xs font-bold py-2 text-right"><span className="sr-only">Actions</span></TableColumn>
                                 </TableHeader>
                                 <TableBody>
                                     {alerts.discrepancies.map((item) => (
-                                        <TableRow key={item.id} className="hover:bg-accent/50">
+                                        <TableRow key={item.id} id={String(item.id)} className="hover:bg-accent/50">
                                             <TableCell className="py-2.5">
                                                 <Link
                                                     href={route('employees.show', item.employee_id)}
@@ -763,9 +755,9 @@ export default function Dashboard({
                                                 </div>
                                             </TableCell>
                                             <TableCell className="py-2.5">
-                                                <Badge variant="outline" className="text-[11px] uppercase tracking-wider font-mono bg-accent border-border">
+                                                <Chip variant="caption" color="neutral" className="text-[11px] uppercase tracking-wider font-mono bg-accent border border-border">
                                                     {item.field_name.replace(/_/g, ' ')}
-                                                </Badge>
+                                                </Chip>
                                             </TableCell>
                                             <TableCell className="py-2.5 text-xs text-muted-foreground font-mono">
                                                 {item.current_value || <span className="italic text-muted-foreground">Empty</span>}
@@ -773,25 +765,26 @@ export default function Dashboard({
                                             <TableCell className="py-2.5 text-xs font-semibold text-foreground font-mono">
                                                 {item.proposed_value}
                                             </TableCell>
-                                            <TableCell className="py-2.5 text-xs text-muted-foreground max-w-[200px] truncate" title={item.explanation}>
-                                                {item.explanation || '—'}
+                                            <TableCell className="py-2.5 text-xs text-muted-foreground max-w-[200px] truncate">
+                                                <span title={item.explanation}>{item.explanation || '—'}</span>
                                             </TableCell>
                                             <TableCell className="py-2.5 text-right space-x-1.5 whitespace-nowrap">
                                                 <Button
-                                                    size="sm"
-                                                    className="h-8 text-xs rounded-full bg-primary text-primary-foreground hover:bg-primary/90 px-3 font-medium"
+                                                    variant="primary"
+                                                    size="small"
+                                                    leadingIcon={RiCheckLine}
+                                                    className="text-xs rounded-full px-3 font-medium"
                                                     onClick={() => handleDiscrepancyReview(item.id, 'Approved')}
                                                 >
-                                                    <Check className="w-3.5 h-3.5 mr-1" />
                                                     Approve
                                                 </Button>
                                                 <Button
-                                                    size="sm"
-                                                    variant="destructive"
-                                                    className="h-8 text-xs rounded-full px-3"
+                                                    variant="danger"
+                                                    size="small"
+                                                    leadingIcon={RiCloseLine}
+                                                    className="text-xs rounded-full px-3"
                                                     onClick={() => handleDiscrepancyReview(item.id, 'Rejected')}
                                                 >
-                                                    <X className="w-3.5 h-3.5 mr-1" />
                                                     Reject
                                                 </Button>
                                             </TableCell>
@@ -800,14 +793,14 @@ export default function Dashboard({
                                 </TableBody>
                             </Table>
                         </div>
-                    </CardContent>
-                </Card>
+                    </BoardCardContent>
+                </BoardCard>
             )}
 
             {/* Mid Row: 2 Minimalistic Cobalt Analytical Cards (Staff by Location & Employment Types) */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
                 {/* Chart 1: Staff by Location — Minimalistic Cobalt Card */}
-                <Card
+                <BoardCard
                     data-tour="workplace-chart"
                     className="group relative overflow-visible rounded-2xl border border-[#2b7de9]/40 bg-[#05142e] text-white p-5 sm:p-6 flex flex-col justify-between shadow-[0_14px_32px_rgba(0,60,140,0.28)] hover:shadow-[0_20px_40px_rgba(0,80,180,0.38)] transition-all duration-300"
                     style={{
@@ -854,9 +847,9 @@ export default function Dashboard({
                                                 nameKey="name"
                                                 formatter={(val, name) => (
                                                     <div className="flex items-center justify-between gap-4 w-full">
-                                                        <span className="text-muted-foreground">{name}:</span>
+                                                        <span className="text-muted-foreground">{String(name ?? '')}:</span>
                                                         <span className="font-bold text-foreground font-mono">
-                                                            {val} ({Math.round(((val as number) / totalActiveStaff) * 100)}%)
+                                                            {String(val ?? 0)} ({Math.round((Number(val ?? 0) / totalActiveStaff) * 100)}%)
                                                         </span>
                                                     </div>
                                                 )}
@@ -912,10 +905,10 @@ export default function Dashboard({
                             </div>
                         </div>
                     </div>
-                </Card>
+                </BoardCard>
 
                 {/* Chart 2: Employment Types — Minimalistic Cobalt Card */}
-                <Card
+                <BoardCard
                     data-tour="tenure-chart"
                     className="group relative overflow-visible rounded-2xl border border-[#2b7de9]/40 bg-[#05142e] text-white p-5 sm:p-6 flex flex-col justify-between shadow-[0_14px_32px_rgba(0,60,140,0.28)] hover:shadow-[0_20px_40px_rgba(0,80,180,0.38)] transition-all duration-300"
                     style={{
@@ -1008,23 +1001,23 @@ export default function Dashboard({
                             </div>
                         </div>
                     </div>
-                </Card>
+                </BoardCard>
             </div>
 
             {/* Workforce Distribution by Department Card featuring Shadcn Bar Chart (All Operational Units) */}
-            <Card data-tour="department-chart" className="border-border bg-card shadow-xs">
-                <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-4 border-b border-border gap-3">
+            <BoardCard data-tour="department-chart" className="border-border bg-card shadow-xs">
+                <BoardCardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-4 border-b border-border gap-3">
                     <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded-md bg-muted text-primary flex items-center justify-center shrink-0 border border-border">
-                            <Building2 className="w-5 h-5" />
+                            <RiBuilding2Line className="w-5 h-5" />
                         </div>
                         <div>
-                            <CardTitle className="text-base text-foreground font-bold">
+                            <BoardCardTitle className="text-base text-foreground font-bold">
                                 Staff by Department
-                            </CardTitle>
-                            <CardDescription className="text-xs text-muted-foreground mt-0.5">
+                            </BoardCardTitle>
+                            <BoardCardDescription className="text-xs text-muted-foreground mt-0.5">
                                 Headcount across each department and operational division
-                            </CardDescription>
+                            </BoardCardDescription>
                         </div>
                     </div>
 
@@ -1038,15 +1031,14 @@ export default function Dashboard({
                             </span>
                         </div>
                         <Link href={route('employees.index')}>
-                            <Button variant="outline" size="sm" className="gap-1.5 text-xs font-semibold text-primary border-border">
-                                <span>Directory</span>
-                                <ArrowUpRight className="w-3.5 h-3.5" />
+                            <Button variant="secondary" size="small" trailingIcon={RiArrowRightUpLine} className="gap-1.5 text-xs font-semibold text-primary border-border">
+                                Directory
                             </Button>
                         </Link>
                     </div>
-                </CardHeader>
+                </BoardCardHeader>
 
-                <CardContent className="p-6">
+                <BoardCardContent className="p-6">
                     <div className="w-full flex flex-col justify-center">
                         <div className="flex items-center justify-between mb-3 text-xs text-muted-foreground">
                             <span className="font-semibold uppercase tracking-wider text-[11px] text-muted-foreground">
@@ -1083,11 +1075,11 @@ export default function Dashboard({
                                     content={
                                         <ChartTooltipContent
                                             indicator="dot"
-                                            formatter={(value, name, item) => (
+                                            formatter={(value, _name, item) => (
                                                 <div className="flex items-center justify-between gap-4 w-full">
                                                     <span className="text-muted-foreground">Active Staff:</span>
                                                     <span className="font-bold text-foreground font-mono">
-                                                        {value} ({item.payload.percentage}%)
+                                                        {String(value ?? 0)} ({(item?.payload as { percentage?: number } | undefined)?.percentage ?? 0}%)
                                                     </span>
                                                 </div>
                                             )}
@@ -1113,52 +1105,47 @@ export default function Dashboard({
                             </BarChart>
                         </ChartContainer>
                     </div>
-                </CardContent>
-            </Card>
+                </BoardCardContent>
+            </BoardCard>
 
             {/* Discrepancy Action Confirmation Dialog */}
-            <AlertDialog open={Boolean(reviewConfirm)} onOpenChange={(open) => !open && setReviewConfirm(null)}>
-                <AlertDialogContent className="bg-card border-border">
-                    <AlertDialogHeader>
-                        <AlertDialogTitle className="text-base font-bold text-foreground flex items-center gap-2">
-                            {reviewConfirm?.status === 'Approved' ? (
-                                <CheckCircle2 className="w-5 h-5 text-primary" />
-                            ) : (
-                                <AlertTriangle className="w-5 h-5 text-destructive" />
-                            )}
-                            {reviewConfirm?.status} Profile Update Request?
-                        </AlertDialogTitle>
-                        <AlertDialogDescription className="text-xs text-muted-foreground space-y-2">
-                            <p>
-                                Are you sure you want to mark this update request as <strong className="text-foreground">{reviewConfirm?.status}</strong>?
-                            </p>
-                            {reviewConfirm?.status === 'Approved' ? (
-                                <p className="bg-primary/10 border border-primary/20 p-2.5 rounded-sm text-primary font-medium text-[11px]">
-                                    This will update the employee's profile and notify them on their portal.
-                                </p>
-                            ) : (
-                                <p className="bg-destructive/10 border border-destructive/20 p-2.5 rounded-sm text-destructive font-medium text-[11px]">
-                                    This will decline the request without making any changes to their profile.
-                                </p>
-                            )}
-                        </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter className="gap-2 sm:gap-0">
-                        <AlertDialogCancel className="text-xs h-9 border-border hover:bg-accent">
-                            Cancel
-                        </AlertDialogCancel>
-                        <AlertDialogAction
-                            onClick={executeDiscrepancyReview}
-                            className={`text-xs h-9 text-white font-bold ${
-                                reviewConfirm?.status === 'Approved'
-                                    ? 'bg-primary hover:bg-primary/90'
-                                    : 'bg-destructive hover:bg-destructive/90'
-                            }`}
-                        >
-                            Confirm {reviewConfirm?.status}
-                        </AlertDialogAction>
-                    </AlertDialogFooter>
-                </AlertDialogContent>
+            <AlertDialog
+                isOpen={Boolean(reviewConfirm)}
+                onOpenChange={(open) => {
+                    if (!open) {
+                        setReviewConfirm(null);
+                    }
+                }}
+                title={
+                    <span className="text-base font-bold text-foreground flex items-center gap-2">
+                        {reviewConfirm?.status === 'Approved' ? (
+                            <RiCheckboxCircleLine className="w-5 h-5 text-primary" />
+                        ) : (
+                            <RiAlertLine className="w-5 h-5 text-destructive" />
+                        )}
+                        {reviewConfirm?.status} Profile Update Request?
+                    </span>
+                }
+                description={
+                    <span className="text-xs text-muted-foreground">
+                        Are you sure you want to mark this update request as <strong className="text-foreground">{reviewConfirm?.status}</strong>?
+                    </span>
+                }
+                variant={reviewConfirm?.status === 'Approved' ? 'default' : 'danger'}
+                icon={false}
+                confirmLabel={`Confirm ${reviewConfirm?.status ?? ''}`}
+                cancelLabel="Cancel"
+                onConfirm={executeDiscrepancyReview}
+            >
+                {reviewConfirm?.status === 'Approved' ? (
+                    <p className="bg-primary/10 border border-primary/20 p-2.5 rounded-sm text-primary font-medium text-[11px]">
+                        This will update the employee's profile and notify them on their portal.
+                    </p>
+                ) : (
+                    <p className="bg-destructive/10 border border-destructive/20 p-2.5 rounded-sm text-destructive font-medium text-[11px]">
+                        This will decline the request without making any changes to their profile.
+                    </p>
+                )}
             </AlertDialog>
 
             {/* Interactive Element-Spotlight Joyride Tour */}

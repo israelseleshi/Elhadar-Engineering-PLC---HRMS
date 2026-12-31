@@ -1,13 +1,14 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { Button } from '@/Components/ui/button';
-import { 
-    ChevronLeft, 
-    ChevronRight, 
-    X, 
-    Check, 
-    Compass,
-    Lightbulb
-} from 'lucide-react';
+import { Button } from '@/Components/boardui/components/base/buttons/button';
+import { Chip } from '@/Components/boardui/components/base/badges/chip';
+import {
+    RiArrowLeftSLine,
+    RiArrowRightSLine,
+    RiCloseLine,
+    RiCheckLine,
+    RiCompass3Line,
+    RiLightbulbLine,
+} from '@remixicon/react';
 
 export interface TourStep {
     target: string; // CSS selector, e.g. '[data-tour="onboard-btn"]'
@@ -321,7 +322,7 @@ export default function InteractiveTour({
                     width: '360px',
                     maxWidth: 'calc(100vw - 32px)',
                 }}
-                className="z-[9995] bg-card text-card-foreground rounded-2xl border border-border shadow-2xl flex flex-col overflow-hidden transition-all duration-200 ease-out animate-in fade-in zoom-in-95"
+                className="z-[9995] bg-card text-card-foreground rounded-2xl border border-border shadow-2xl flex flex-col overflow-hidden transition-all duration-200 ease-out"
             >
                 {/* Top Progress Strip */}
                 <div className="h-0.5 w-full bg-muted overflow-hidden">
@@ -335,28 +336,32 @@ export default function InteractiveTour({
                 <div className="px-4 pt-3 pb-2.5 flex items-center justify-between border-b border-border/50">
                     <div className="flex items-center gap-2 min-w-0">
                         <div className="w-5 h-5 rounded-md bg-primary/10 text-primary flex items-center justify-center shrink-0">
-                            <Compass className="w-3 h-3" />
+                            <RiCompass3Line className="w-3 h-3" />
                         </div>
                         <span className="text-xs font-medium text-muted-foreground truncate">
                             {tourTitle}
                         </span>
                     </div>
 
-                    <button
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        size="xs"
+                        iconOnly
+                        leadingIcon={RiCloseLine}
                         onClick={onClose}
-                        className="text-muted-foreground hover:text-foreground p-1 rounded-md hover:bg-muted transition-colors -mr-1"
+                        aria-label="Close tour (Esc)"
                         title="Close tour (Esc)"
-                    >
-                        <X className="w-3.5 h-3.5" />
-                    </button>
+                        className="-mr-1"
+                    />
                 </div>
 
                 {/* Popover Body */}
                 <div className="p-4 space-y-2">
                     {step.badge && (
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-primary/10 text-primary border border-primary/20">
+                        <Chip variant="caption" color="blue" className="uppercase">
                             {step.badge}
-                        </span>
+                        </Chip>
                     )}
                     <h3 className="text-sm font-semibold text-foreground tracking-tight leading-snug">
                         {step.title}
@@ -366,7 +371,7 @@ export default function InteractiveTour({
                     </p>
                     {step.tip && (
                         <div className="mt-2.5 flex items-start gap-2 rounded-xl bg-amber-500/[0.08] dark:bg-amber-400/[0.08] border border-amber-500/20 px-3 py-2 text-[11px] leading-relaxed text-foreground/90">
-                            <Lightbulb className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+                            <RiLightbulbLine className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
                             <span>{step.tip}</span>
                         </div>
                     )}
@@ -397,42 +402,45 @@ export default function InteractiveTour({
                     </div>
 
                     <div className="flex items-center gap-1.5">
-                        <button
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            size="xs"
                             onClick={onClose}
-                            className="text-xs font-medium text-muted-foreground hover:text-foreground px-2 py-1 transition-colors mr-1"
+                            className="mr-1"
                         >
                             Skip
-                        </button>
+                        </Button>
 
                         {!isFirstStep && (
                             <Button
-                                variant="outline"
-                                size="sm"
+                                type="button"
+                                variant="secondary"
+                                size="small"
+                                leadingIcon={RiArrowLeftSLine}
                                 onClick={() => setCurrentStepIndex((prev) => Math.max(0, prev - 1))}
-                                className="h-7 px-2.5 text-xs font-medium rounded-lg border-border bg-card hover:bg-muted text-foreground"
                             >
-                                <ChevronLeft className="w-3 h-3 mr-0.5" />
                                 Back
                             </Button>
                         )}
 
                         {isLastStep ? (
                             <Button
-                                size="sm"
+                                type="button"
+                                size="small"
+                                leadingIcon={RiCheckLine}
                                 onClick={onClose}
-                                className="h-7 px-3 text-xs font-semibold bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg shadow-xs"
                             >
-                                <Check className="w-3 h-3 mr-1" />
                                 Done
                             </Button>
                         ) : (
                             <Button
-                                size="sm"
+                                type="button"
+                                size="small"
+                                trailingIcon={RiArrowRightSLine}
                                 onClick={() => setCurrentStepIndex((prev) => Math.min(steps.length - 1, prev + 1))}
-                                className="h-7 px-3 text-xs font-semibold bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg shadow-xs"
                             >
                                 Next
-                                <ChevronRight className="w-3 h-3 ml-0.5" />
                             </Button>
                         )}
                     </div>

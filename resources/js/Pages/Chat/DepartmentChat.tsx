@@ -4,30 +4,35 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { usePageTour } from '@/Components/TourProvider';
 import axios from 'axios';
 import {
-    ArrowUp,
-    Check,
-    CheckCheck,
-    Download,
-    FileCode,
-    FileSpreadsheet,
-    FileText,
-    FolderArchive,
-    Hash,
-    Image as ImageIcon,
-    MessageSquare,
-    MessageSquarePlus,
-    Paperclip,
-    Pin,
-    PinOff,
-    Reply,
-    Search,
-    Shield,
-    Sparkles,
-    User as UserIcon,
-    Users,
-    X,
-} from 'lucide-react';
-import { toast } from 'sonner';
+    RiArrowUpLine,
+    RiCheckLine,
+    RiCheckDoubleLine,
+    RiDownloadLine,
+    RiFileCodeLine,
+    RiFileExcelLine,
+    RiFileTextLine,
+    RiFolderZipLine,
+    RiHashtag,
+    RiImageLine,
+    RiMessage3Line,
+    RiChatNewLine,
+    RiAttachment2,
+    RiPushpinLine,
+    RiUnpinLine,
+    RiReplyLine,
+    RiSearchLine,
+    RiShieldLine,
+    RiSparkling2Line,
+    RiUserLine,
+    RiGroupLine,
+    RiCloseLine,
+} from '@remixicon/react';
+import { toast } from '@/Components/board/toast';
+import { Button } from '@/Components/boardui/components/base/buttons/button';
+import { Input } from '@/Components/boardui/components/base/input/input';
+import { Textarea } from '@/Components/boardui/components/base/textarea/textarea';
+import { Chip } from '@/Components/boardui/components/base/badges/chip';
+import { ProgressCircle } from '@/Components/boardui/components/base/progress/progress';
 import getEchoInstance from '@/echo';
 import EmployeeAvatar from '@/Components/EmployeeAvatar';
 import EmptyStateVisual from '@/Components/EmptyStateVisual';
@@ -515,12 +520,12 @@ export default function DepartmentChat({
     const getFileIcon = (fileName: string) => {
         const ext = fileName.split('.').pop()?.toLowerCase();
         if (ext === 'xlsx' || ext === 'xls' || ext === 'csv') {
-            return <FileSpreadsheet className="w-4 h-4 text-emerald-600" />;
+            return <RiFileExcelLine className="w-4 h-4 text-emerald-600" />;
         }
         if (ext === 'dwg' || ext === 'dxf') {
-            return <FileCode className="w-4 h-4 text-indigo-600" />;
+            return <RiFileCodeLine className="w-4 h-4 text-indigo-600" />;
         }
-        return <FileText className="w-4 h-4 text-[#0066cc]" />;
+        return <RiFileTextLine className="w-4 h-4 text-[#0066cc]" />;
     };
 
     return (
@@ -541,7 +546,7 @@ export default function DepartmentChat({
                         <div className="flex items-center justify-between mb-2.5">
                             <div className="flex items-center gap-2">
                                 <div className="w-7 h-7 rounded-lg bg-[#0066cc] text-white flex items-center justify-center font-bold text-xs shadow-xs">
-                                    <MessageSquare className="w-4 h-4" />
+                                    <RiMessage3Line className="w-4 h-4" />
                                 </div>
                                 <h2 className="text-sm font-semibold text-gray-900 dark:text-white tracking-tight">
                                     Communications
@@ -553,21 +558,27 @@ export default function DepartmentChat({
                         </div>
 
                         <div className="relative">
-                            <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 text-gray-400" />
-                            <input
-                                type="text"
+                            <Input
+                                leadingIcon={RiSearchLine}
+                                size="small"
+                                aria-label="Search channels or colleagues"
                                 placeholder="Search channels or colleagues..."
                                 value={channelSearch}
-                                onChange={(e) => setChannelSearch(e.target.value)}
-                                className="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl border border-gray-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 focus:outline-none focus:border-[#0066cc] focus:ring-1 focus:ring-[#0066cc] dark:text-white transition"
+                                onChange={setChannelSearch}
+                                fieldClassName="rounded-xl"
+                                inputClassName={channelSearch ? 'pr-8 text-xs' : 'text-xs'}
                             />
                             {channelSearch && (
-                                <button
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="xs"
+                                    iconOnly
+                                    leadingIcon={RiCloseLine}
+                                    aria-label="Clear search"
                                     onClick={() => setChannelSearch('')}
-                                    className="absolute right-2.5 top-2.5 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
-                                >
-                                    <X className="w-3.5 h-3.5" />
-                                </button>
+                                    className="absolute right-1.5 top-1/2 -translate-y-1/2"
+                                />
                             )}
                         </div>
                     </div>
@@ -591,7 +602,7 @@ export default function DepartmentChat({
                                                     className="flex items-center gap-2.5 p-2 rounded-xl text-xs hover:bg-gray-100 dark:hover:bg-neutral-800 transition"
                                                 >
                                                     <div className="w-7 h-7 rounded-lg bg-blue-50 dark:bg-blue-950/40 text-[#0066cc] flex items-center justify-center shrink-0">
-                                                        {channel.is_all_company ? <Users className="w-3.5 h-3.5" /> : <Hash className="w-3.5 h-3.5" />}
+                                                        {channel.is_all_company ? <RiGroupLine className="w-3.5 h-3.5" /> : <RiHashtag className="w-3.5 h-3.5" />}
                                                     </div>
                                                     <span className="truncate font-medium text-gray-800 dark:text-gray-200">{channel.name}</span>
                                                 </Link>
@@ -645,10 +656,12 @@ export default function DepartmentChat({
                                     ) : (
                                         <div className="space-y-1">
                                             {searchedColleagues.map((colleague) => (
-                                                <button
+                                                <Button
                                                     key={colleague.id}
+                                                    type="button"
+                                                    variant="ghost"
                                                     onClick={() => handleSelectColleague(colleague)}
-                                                    className="w-full text-left flex items-center justify-between p-2 rounded-xl text-xs hover:bg-blue-50/70 dark:hover:bg-neutral-800 transition group border border-transparent hover:border-blue-200/50"
+                                                    className="w-full h-auto text-left justify-between p-2 rounded-xl text-xs"
                                                 >
                                                     <div className="flex items-center gap-2.5 min-w-0">
                                                         <EmployeeAvatar
@@ -658,18 +671,18 @@ export default function DepartmentChat({
                                                             className="shrink-0"
                                                         />
                                                         <div className="min-w-0">
-                                                            <p className="font-semibold text-gray-900 dark:text-white truncate">
+                                                            <p className="font-semibold text-foreground truncate">
                                                                 {colleague.name}
                                                             </p>
-                                                            <p className="text-[10px] text-gray-500 dark:text-gray-400 truncate">
+                                                            <p className="text-[10px] text-muted-foreground truncate">
                                                                 {colleague.position} • {colleague.department}
                                                             </p>
                                                         </div>
                                                     </div>
-                                                    <span className="text-[10px] font-semibold text-[#0066cc] dark:text-blue-400 shrink-0 bg-blue-50 dark:bg-blue-950/60 px-2 py-0.5 rounded-full group-hover:bg-[#0066cc] group-hover:text-white transition">
+                                                    <Chip variant="caption" color="blue" className="text-[10px] shrink-0">
                                                         {colleague.has_conversation ? 'Open' : '+ Chat'}
-                                                    </span>
-                                                </button>
+                                                    </Chip>
+                                                </Button>
                                             ))}
                                         </div>
                                     )}
@@ -710,9 +723,9 @@ export default function DepartmentChat({
                                                         }`}
                                                     >
                                                         {channel.is_all_company ? (
-                                                            <Users className="w-3.5 h-3.5" />
+                                                            <RiGroupLine className="w-3.5 h-3.5" />
                                                         ) : (
-                                                            <Hash className="w-3.5 h-3.5" />
+                                                            <RiHashtag className="w-3.5 h-3.5" />
                                                         )}
                                                     </div>
 
@@ -750,7 +763,7 @@ export default function DepartmentChat({
 
                                     {directs.length === 0 ? (
                                         <div className="px-3 py-3 text-center rounded-xl bg-gray-100/50 dark:bg-neutral-900/30 border border-dashed border-gray-200 dark:border-neutral-800">
-                                            <MessageSquarePlus className="w-5 h-5 mx-auto mb-1 text-gray-400" />
+                                            <RiChatNewLine className="w-5 h-5 mx-auto mb-1 text-gray-400" />
                                             <p className="text-[11px] font-medium text-gray-600 dark:text-gray-300">No direct chats yet</p>
                                             <p className="text-[10px] text-gray-400 mt-0.5">Click any colleague in the Staff Vault to start chatting.</p>
                                         </div>
@@ -827,7 +840,7 @@ export default function DepartmentChat({
                                         <h1 className="text-sm font-semibold text-gray-900 dark:text-white truncate flex items-center gap-1.5">
                                             <span>Chat with {initiatingColleague.name}</span>
                                             {['HRAdmin', 'SysAdmin', 'SuperAdmin'].includes(initiatingColleague.role) && (
-                                                <Shield className="w-3.5 h-3.5 text-[#0066cc]" />
+                                                <RiShieldLine className="w-3.5 h-3.5 text-[#0066cc]" />
                                             )}
                                         </h1>
                                         <p className="text-xs text-[#0066cc] dark:text-blue-400 truncate font-medium">
@@ -836,14 +849,17 @@ export default function DepartmentChat({
                                     </div>
                                 </div>
 
-                                <button
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="xs"
+                                    leadingIcon={RiCloseLine}
                                     onClick={() => setInitiatingColleague(null)}
-                                    className="px-2.5 py-1 text-xs text-gray-500 hover:text-gray-900 dark:hover:text-white rounded-lg hover:bg-gray-100 dark:hover:bg-neutral-800 transition flex items-center gap-1 shrink-0"
                                     title="Cancel and return to channel"
+                                    className="shrink-0"
                                 >
-                                    <X className="w-3.5 h-3.5" />
-                                    <span>Cancel</span>
-                                </button>
+                                    Cancel
+                                </Button>
                             </div>
                         ) : (
                             /* Top Bar: Standard Active Channel / Active Direct Chat */
@@ -862,7 +878,7 @@ export default function DepartmentChat({
                                         </div>
                                     ) : (
                                         <div className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-[#0066cc] dark:text-blue-400 border border-blue-100 dark:border-blue-900/50 flex items-center justify-center font-bold text-sm shrink-0">
-                                            {currentActiveChannel.is_all_company ? <Users className="w-4 h-4" /> : <Hash className="w-4 h-4" />}
+                                            {currentActiveChannel.is_all_company ? <RiGroupLine className="w-4 h-4" /> : <RiHashtag className="w-4 h-4" />}
                                         </div>
                                     )}
 
@@ -909,7 +925,7 @@ export default function DepartmentChat({
                     {pinnedMessage && !initiatingColleague && (
                         <div data-tour="chat-pinned-bar" className="px-5 py-2 bg-blue-50/70 dark:bg-blue-950/30 border-b border-blue-100 dark:border-blue-900/40 flex items-center justify-between gap-3 text-xs">
                             <div className="flex items-center gap-2 min-w-0">
-                                <Pin className="w-3.5 h-3.5 text-[#0066cc] shrink-0 fill-current" />
+                                <RiPushpinLine className="w-3.5 h-3.5 text-[#0066cc] shrink-0 fill-current" />
                                 <span className="font-semibold text-[#0066cc] dark:text-blue-400 shrink-0">
                                     Pinned Message:
                                 </span>
@@ -920,13 +936,16 @@ export default function DepartmentChat({
                             <div className="flex items-center gap-2 shrink-0 text-gray-400 text-[11px]">
                                 <span>by {pinnedMessage.pinned_by_name}</span>
                                 {['HRAdmin', 'SysAdmin', 'Manager'].includes(currentUser.role) && (
-                                    <button
+                                    <Button
+                                        type="button"
+                                        variant="ghost"
+                                        size="xs"
+                                        iconOnly
+                                        leadingIcon={RiUnpinLine}
+                                        aria-label="Unpin message"
                                         onClick={() => handleTogglePin(pinnedMessage.message_id)}
-                                        className="text-gray-400 hover:text-red-500 p-0.5 rounded transition"
                                         title="Unpin message"
-                                    >
-                                        <PinOff className="w-3 h-3" />
-                                    </button>
+                                    />
                                 )}
                             </div>
                         </div>
@@ -964,7 +983,7 @@ export default function DepartmentChat({
 
                                 <div className="max-w-md mt-5 p-4 rounded-2xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200/70 dark:border-blue-900/40 text-xs text-gray-700 dark:text-gray-300 space-y-2">
                                     <p className="font-medium flex items-center justify-center gap-1.5 text-blue-950 dark:text-blue-200">
-                                        <Sparkles className="w-4 h-4 text-[#0066cc]" />
+                                        <RiSparkling2Line className="w-4 h-4 text-[#0066cc]" />
                                         <span>No previous messages found</span>
                                     </p>
                                     <p className="text-[11px] text-gray-500 dark:text-gray-400 leading-relaxed">
@@ -1073,7 +1092,7 @@ export default function DepartmentChat({
                                                                     rel="noopener noreferrer"
                                                                     className="p-1 rounded-lg hover:bg-black/10 transition shrink-0"
                                                                 >
-                                                                    <Download className="w-3.5 h-3.5" />
+                                                                    <RiDownloadLine className="w-3.5 h-3.5" />
                                                                 </a>
                                                             </div>
                                                         ))}
@@ -1084,17 +1103,20 @@ export default function DepartmentChat({
                                                 <div className={`flex items-center gap-1.5 mt-1 text-[10px] ${isMine ? 'justify-end text-blue-100' : 'justify-start text-gray-400'}`}>
                                                     <span>{message.created_at_formatted}</span>
                                                     {isMine && message.read_status && (
-                                                        <button
+                                                        <Button
+                                                            type="button"
+                                                            variant="ghost"
+                                                            size="xs"
                                                             onClick={() => setReceiptsMessageId(message.id)}
-                                                            className="hover:scale-110 transition flex items-center gap-0.5"
+                                                            className="h-auto px-1 py-0 text-blue-100 hover:bg-white/10 hover:text-white"
                                                             title={message.read_status === 'read' ? 'Seen by colleagues' : 'Delivered'}
                                                         >
                                                             {message.read_status === 'read' ? (
-                                                                <CheckCheck className="w-3.5 h-3.5 text-blue-200" />
+                                                                <RiCheckDoubleLine className="w-3.5 h-3.5 text-blue-200" />
                                                             ) : (
-                                                                <Check className="w-3.5 h-3.5 text-blue-200/70" />
+                                                                <RiCheckLine className="w-3.5 h-3.5 text-blue-200/70" />
                                                             )}
-                                                        </button>
+                                                        </Button>
                                                     )}
                                                 </div>
                                             </div>
@@ -1103,18 +1125,17 @@ export default function DepartmentChat({
                                             {message.reactions && message.reactions.length > 0 && (
                                                 <div className="flex flex-wrap gap-1 mt-1">
                                                     {message.reactions.map((r) => (
-                                                        <button
+                                                        <Button
                                                             key={r.emoji}
+                                                            type="button"
+                                                            variant={r.has_reacted ? 'primary' : 'secondary'}
+                                                            size="xs"
                                                             onClick={() => handleToggleReaction(message.id, r.emoji)}
-                                                            className={`px-2 py-0.5 text-xs rounded-full border transition flex items-center gap-1 ${
-                                                                r.has_reacted
-                                                                    ? 'bg-blue-50 border-[#0066cc] text-[#0066cc] dark:bg-blue-950/60'
-                                                                    : 'bg-white dark:bg-neutral-800 border-gray-200 dark:border-neutral-700 text-gray-600'
-                                                            }`}
+                                                            className="h-auto px-2 py-0.5 text-xs rounded-full"
                                                         >
                                                             <span>{r.emoji}</span>
                                                             <span className="text-[10px] font-bold">{r.count}</span>
-                                                        </button>
+                                                        </Button>
                                                     ))}
                                                 </div>
                                             )}
@@ -1122,34 +1143,43 @@ export default function DepartmentChat({
 
                                         {/* Hover Actions: Reply, Quick Emojis, Pin */}
                                         {isHovered && (
-                                            <div className={`absolute top-0 flex items-center gap-1 bg-white dark:bg-neutral-800 border border-gray-200 dark:border-neutral-700 rounded-xl p-1 shadow-md z-10 ${isMine ? 'right-full mr-2' : 'left-full ml-2'}`}>
-                                                <button
+                                            <div className={`absolute top-0 flex items-center gap-1 bg-card border border-border rounded-xl p-1 shadow-md z-10 ${isMine ? 'right-full mr-2' : 'left-full ml-2'}`}>
+                                                <Button
+                                                    type="button"
+                                                    variant="ghost"
+                                                    size="xs"
+                                                    iconOnly
+                                                    leadingIcon={RiReplyLine}
+                                                    aria-label="Reply to message"
                                                     onClick={() => setReplyTo(message)}
-                                                    className="p-1 rounded-lg text-gray-500 hover:text-[#0066cc] hover:bg-gray-100 dark:hover:bg-neutral-700 transition"
                                                     title="Reply"
-                                                >
-                                                    <Reply className="w-3.5 h-3.5" />
-                                                </button>
+                                                />
 
-                                                <div className="flex items-center border-l border-gray-200 dark:border-neutral-700 pl-1 ml-0.5">
+                                                <div className="flex items-center border-l border-border pl-1 ml-0.5">
                                                     {QUICK_EMOJIS.map((emoji) => (
-                                                        <button
+                                                        <Button
                                                             key={emoji}
+                                                            type="button"
+                                                            variant="ghost"
+                                                            size="xs"
                                                             onClick={() => handleToggleReaction(message.id, emoji)}
-                                                            className="text-xs p-1 hover:scale-125 transition-transform"
+                                                            className="h-6 px-1 text-xs"
                                                         >
                                                             {emoji}
-                                                        </button>
+                                                        </Button>
                                                     ))}
                                                 </div>
 
-                                                <button
+                                                <Button
+                                                    type="button"
+                                                    variant="ghost"
+                                                    size="xs"
+                                                    iconOnly
+                                                    leadingIcon={RiPushpinLine}
+                                                    aria-label="Pin message"
                                                     onClick={() => handleTogglePin(message.id)}
-                                                    className="p-1 rounded-lg text-gray-500 hover:text-[#0066cc] hover:bg-gray-100 dark:hover:bg-neutral-700 transition"
                                                     title="Pin message"
-                                                >
-                                                    <Pin className="w-3.5 h-3.5" />
-                                                </button>
+                                                />
                                             </div>
                                         )}
                                     </div>
@@ -1166,7 +1196,7 @@ export default function DepartmentChat({
                         {replyTo && (
                             <div className="mb-2 px-3 py-1.5 bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900/50 rounded-xl flex items-center justify-between text-xs">
                                 <div className="flex items-center gap-2 min-w-0">
-                                    <Reply className="w-3.5 h-3.5 text-[#0066cc] shrink-0" />
+                                    <RiReplyLine className="w-3.5 h-3.5 text-[#0066cc] shrink-0" />
                                     <span className="font-semibold text-[#0066cc] dark:text-blue-400 shrink-0">
                                         Replying to {replyTo.sender.name}:
                                     </span>
@@ -1174,12 +1204,15 @@ export default function DepartmentChat({
                                         {replyTo.body}
                                     </span>
                                 </div>
-                                <button
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="xs"
+                                    iconOnly
+                                    leadingIcon={RiCloseLine}
+                                    aria-label="Cancel reply"
                                     onClick={() => setReplyTo(null)}
-                                    className="p-1 text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 transition"
-                                >
-                                    <X className="w-4 h-4" />
-                                </button>
+                                />
                             </div>
                         )}
 
@@ -1190,20 +1223,22 @@ export default function DepartmentChat({
                                         key={idx}
                                         className="flex items-center gap-2 px-2.5 py-1 bg-gray-100 dark:bg-neutral-800 border border-gray-200 dark:border-neutral-700 rounded-lg text-xs"
                                     >
-                                        <Paperclip className="w-3 h-3 text-[#0066cc]" />
+                                        <RiAttachment2 className="w-3 h-3 text-[#0066cc]" />
                                         <span className="font-medium text-gray-800 dark:text-gray-200 truncate max-w-36">
                                             {file.name}
                                         </span>
                                         <span className="text-[10px] text-gray-400">
                                             ({formatBytes(file.size)})
                                         </span>
-                                        <button
+                                        <Button
                                             type="button"
+                                            variant="ghost"
+                                            size="xs"
+                                            iconOnly
+                                            leadingIcon={RiCloseLine}
+                                            aria-label={`Remove ${file.name}`}
                                             onClick={() => setSelectedFiles((prev) => prev.filter((_, i) => i !== idx))}
-                                            className="text-gray-400 hover:text-red-500 transition"
-                                        >
-                                            <X className="w-3.5 h-3.5" />
-                                        </button>
+                                        />
                                     </div>
                                 ))}
                             </div>
@@ -1223,19 +1258,23 @@ export default function DepartmentChat({
                                 accept=".pdf,.doc,.docx,.xls,.xlsx,.dwg,.dxf,.png,.jpg,.jpeg,.zip"
                             />
 
-                            <button
+                            <Button
                                 type="button"
+                                variant="secondary"
+                                size="medium"
+                                iconOnly
+                                leadingIcon={RiAttachment2}
+                                aria-label="Attach files"
                                 onClick={() => fileInputRef.current?.click()}
-                                className="p-2.5 rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 text-gray-600 dark:text-gray-300 hover:text-[#0066cc] dark:hover:text-blue-400 hover:bg-gray-100 transition shrink-0"
                                 title="Attach documents, CAD drawings, spreadsheets, or media"
-                            >
-                                <Paperclip className="w-4 h-4" />
-                            </button>
+                                className="shrink-0"
+                            />
 
-                            <div className="flex-1 relative">
-                                <textarea
+                            <div className="flex-1 min-w-0">
+                                <Textarea
+                                    aria-label="Message composer"
                                     value={inputText}
-                                    onChange={(e) => setInputText(e.target.value)}
+                                    onChange={setInputText}
                                     onKeyDown={(e) => {
                                         if (e.key === 'Enter' && !e.shiftKey) {
                                             e.preventDefault();
@@ -1251,24 +1290,24 @@ export default function DepartmentChat({
                                             ? `Message ${currentActiveChannel.name}... (Press Enter to send)`
                                             : `Message #${currentActiveChannel.name}... (Press Enter to send)`
                                     }
-                                    disabled={!initiatingColleague && currentActiveChannel.is_read_only && !['HRAdmin', 'SysAdmin', 'Manager'].includes(currentUser.role)}
+                                    isDisabled={!initiatingColleague && currentActiveChannel.is_read_only && !['HRAdmin', 'SysAdmin', 'Manager'].includes(currentUser.role)}
                                     rows={1}
-                                    className="w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50/50 dark:bg-neutral-900 focus:outline-none focus:border-[#0066cc] focus:ring-1 focus:ring-[#0066cc] dark:text-white resize-none transition max-h-32 disabled:opacity-50"
+                                    autoResize
+                                    maxRows={4}
                                 />
                             </div>
 
-                            <button
+                            <Button
                                 type="submit"
+                                variant="primary"
+                                size="medium"
+                                iconOnly
+                                leadingIcon={isSending ? () => <ProgressCircle isIndeterminate size="sm" aria-label="Sending" /> : RiArrowUpLine}
+                                aria-label="Send message"
                                 disabled={(!inputText.trim() && selectedFiles.length === 0) || isSending}
-                                className="p-2.5 rounded-xl bg-[#0066cc] hover:bg-[#0071e3] text-white font-medium shadow-sm transition active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed shrink-0 flex items-center justify-center"
                                 title="Send message"
-                            >
-                                {isSending ? (
-                                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                                ) : (
-                                    <ArrowUp className="w-4 h-4 stroke-[2.5]" />
-                                )}
-                            </button>
+                                className="shrink-0"
+                            />
                         </form>
                     </div>
                 </main>

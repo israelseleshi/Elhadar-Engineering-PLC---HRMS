@@ -6,12 +6,6 @@ declare module "react" {
   }
 }
 
-declare module "framer-motion" {
-  interface HTMLMotionProps<T> {
-    inert?: boolean | "" | undefined;
-  }
-}
-
 declare module "motion" {
   interface HTMLMotionProps<T> {
     inert?: boolean | "" | undefined;

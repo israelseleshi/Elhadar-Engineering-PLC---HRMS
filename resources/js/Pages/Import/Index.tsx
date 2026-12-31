@@ -2,31 +2,35 @@ import { useState } from 'react';
 import { Head, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { usePageTour } from '@/Components/TourProvider';
-import { Input } from '@/Components/ui/input';
-import { Card, CardContent, CardHeader, CardTitle } from '@/Components/ui/card';
-import { Badge } from '@/Components/ui/badge';
-import { Button } from '@/Components/ui/button';
-import { 
-    Table, 
-    TableBody, 
-    TableCell, 
-    TableHead, 
-    TableHeader, 
-    TableRow 
-} from '@/Components/ui/table';
-import { 
-    UploadCloud, 
-    Download, 
-    FileSpreadsheet, 
-    CheckCircle2, 
-    AlertTriangle, 
-    RefreshCw, 
-    Users, 
-    ShieldCheck, 
-    ArrowRight,
-    FileText,
-    History
-} from 'lucide-react';
+import { Button, ButtonLink } from '@/Components/boardui/components/base/buttons/button';
+import {
+    BoardCard,
+    BoardCardContent,
+    BoardCardHeader,
+    BoardCardTitle,
+} from '@/Components/board';
+import { Chip } from '@/Components/boardui/components/base/badges/chip';
+import {
+    Table,
+    TableBody,
+    TableCell,
+    TableColumn,
+    TableHeader,
+    TableRow,
+} from '@/Components/boardui/components/base/table/table';
+import {
+    RiUploadCloud2Line,
+    RiDownloadLine,
+    RiFileExcelLine,
+    RiCheckboxCircleLine,
+    RiAlertLine,
+    RiRefreshLine,
+    RiGroupLine,
+    RiShieldCheckLine,
+    RiArrowRightLine,
+    RiFileTextLine,
+    RiHistoryLine,
+} from '@remixicon/react';
 
 interface Props {
     stats: {
@@ -146,6 +150,14 @@ export default function Index({ stats, recentImports }: Props) {
         }).format(amount);
     };
 
+    const previewRecords: RecordItem[] = !previewData
+        ? []
+        : activeTab === 'new'
+            ? previewData.new_records
+            : activeTab === 'update'
+                ? previewData.update_records
+                : previewData.error_records;
+
     return (
         <AuthenticatedLayout
             title="Bulk Excel Import & Reconciliation Center"
@@ -155,80 +167,85 @@ export default function Index({ stats, recentImports }: Props) {
 
             {/* Top Operational Metrics */}
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-                <Card className="border-border bg-card shadow-xs">
-                    <CardContent className="p-4 flex items-center justify-between">
+                <BoardCard className="border-border bg-card shadow-xs">
+                    <BoardCardContent className="p-4 pt-4 flex items-center justify-between">
                         <div>
                             <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Active Database Roster</p>
                             <p className="text-2xl font-bold text-foreground mt-0.5">{stats.total_employees}</p>
                         </div>
                         <div className="w-10 h-10 rounded-xs bg-muted/40 text-primary flex items-center justify-center font-bold">
-                            <Users className="w-5 h-5" />
+                            <RiGroupLine className="w-5 h-5" />
                         </div>
-                    </CardContent>
-                </Card>
+                    </BoardCardContent>
+                </BoardCard>
 
-                <Card className="border-border bg-card shadow-xs">
-                    <CardContent className="p-4 flex items-center justify-between">
+                <BoardCard className="border-border bg-card shadow-xs">
+                    <BoardCardContent className="p-4 pt-4 flex items-center justify-between">
                         <div>
                             <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Permanent Personnel</p>
                             <p className="text-2xl font-bold text-foreground mt-0.5">{stats.permanent_count}</p>
                         </div>
                         <div className="w-10 h-10 rounded-xs bg-muted/40 text-primary flex items-center justify-center font-bold">
-                            <ShieldCheck className="w-5 h-5" />
+                            <RiShieldCheckLine className="w-5 h-5" />
                         </div>
-                    </CardContent>
-                </Card>
+                    </BoardCardContent>
+                </BoardCard>
 
-                <Card className="border-border bg-card shadow-xs">
-                    <CardContent className="p-4 flex items-center justify-between">
+                <BoardCard className="border-border bg-card shadow-xs">
+                    <BoardCardContent className="p-4 pt-4 flex items-center justify-between">
                         <div>
                             <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Project Contracts</p>
                             <p className="text-2xl font-bold text-foreground mt-0.5">{stats.contract_count}</p>
                         </div>
                         <div className="w-10 h-10 rounded-xs bg-muted/40 text-primary flex items-center justify-center font-bold">
-                            <FileSpreadsheet className="w-5 h-5" />
+                            <RiFileExcelLine className="w-5 h-5" />
                         </div>
-                    </CardContent>
-                </Card>
+                    </BoardCardContent>
+                </BoardCard>
 
-                <Card className="border-border bg-card shadow-xs">
-                    <CardContent className="p-4 flex items-center justify-between">
+                <BoardCard className="border-border bg-card shadow-xs">
+                    <BoardCardContent className="p-4 pt-4 flex items-center justify-between">
                         <div>
                             <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Under Probation</p>
                             <p className="text-2xl font-bold text-foreground mt-0.5">{stats.probation_count}</p>
                         </div>
                         <div className="w-10 h-10 rounded-xs bg-[#e8f3ff] text-foreground flex items-center justify-center font-bold">
-                            <RefreshCw className="w-5 h-5" />
+                            <RiRefreshLine className="w-5 h-5" />
                         </div>
-                    </CardContent>
-                </Card>
+                    </BoardCardContent>
+                </BoardCard>
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
                 {/* Upload & Dry-Run Simulator Card */}
-                <Card data-tour="import-engine-card" className="lg:col-span-2 border-border bg-card shadow-xs min-w-0">
-                    <CardHeader className="border-b border-border/60 pb-4">
+                <BoardCard data-tour="import-engine-card" className="lg:col-span-2 border-border bg-card shadow-xs min-w-0">
+                    <BoardCardHeader className="border-b border-border/60 pb-4">
                         <div className="flex items-center justify-between">
                             <div>
-                                <CardTitle className="text-base font-bold text-foreground flex items-center gap-2">
-                                    <UploadCloud className="w-4 h-4 text-primary" />
+                                <BoardCardTitle className="text-base font-bold text-foreground flex items-center gap-2">
+                                    <RiUploadCloud2Line className="w-4 h-4 text-primary" />
                                     Spreadsheet Ingestion Engine
-                                </CardTitle>
+                                </BoardCardTitle>
                                 <p className="text-xs text-muted-foreground mt-0.5">
                                     Upload `.xlsx`, `.xls`, or `.csv` files. Runs a dry-run check before database write.
                                 </p>
                             </div>
-                            <a href={route('import.template')} download>
-                                <Button data-tour="import-template-btn" variant="outline" size="sm" className="text-xs gap-1.5 rounded-xs border-border">
-                                    <Download className="w-3.5 h-3.5 text-primary" />
-                                    <span>Download Template</span>
-                                </Button>
-                            </a>
+                            <ButtonLink
+                                data-tour="import-template-btn"
+                                href={route('import.template')}
+                                download
+                                variant="secondary"
+                                size="small"
+                                leadingIcon={RiDownloadLine}
+                                className="text-xs gap-1.5 rounded-xs border-border"
+                            >
+                                <span>Download Template</span>
+                            </ButtonLink>
                         </div>
-                    </CardHeader>
-                    <CardContent className="p-6">
-                        <div className="border-2 border-dashed border-border hover:border-[#0066cc] rounded-xs p-6 text-center transition-colors bg-muted/40/50">
-                            <FileSpreadsheet className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
+                    </BoardCardHeader>
+                    <BoardCardContent className="p-6 pt-6">
+                        <div className="border-2 border-dashed border-border hover:border-[#0066cc] rounded-xs p-6 text-center transition-colors bg-muted/40">
+                            <RiFileExcelLine className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
                             <p className="text-sm font-semibold text-foreground mb-1">
                                 {file ? file.name : 'Select or drop HR Excel Master List here'}
                             </p>
@@ -236,14 +253,14 @@ export default function Index({ stats, recentImports }: Props) {
                                 Supports multi-sheet Elhadar HR formats. Max file size: 10MB.
                             </p>
                             <label className="inline-block">
-                                <Input
+                                <input
                                     type="file"
                                     accept=".xlsx,.xls,.csv"
                                     onChange={handleFileChange}
                                     className="hidden"
                                 />
                                 <span className="inline-flex items-center gap-2 px-4 py-2 border border-border bg-card hover:bg-muted text-foreground text-xs font-semibold rounded-lg cursor-pointer shadow-xs transition-colors">
-                                    <UploadCloud className="w-3.5 h-3.5 text-primary" />
+                                    <RiUploadCloud2Line className="w-3.5 h-3.5 text-primary" />
                                     Choose Spreadsheet File
                                 </span>
                             </label>
@@ -251,7 +268,7 @@ export default function Index({ stats, recentImports }: Props) {
 
                         {uploadError && (
                             <div className="mt-4 p-3 bg-[#fdf2f2] border border-[#f8b4b4] rounded-xs text-xs text-[#de2828] flex items-center gap-2">
-                                <AlertTriangle className="w-4 h-4 shrink-0" />
+                                <RiAlertLine className="w-4 h-4 shrink-0" />
                                 <span>{uploadError}</span>
                             </div>
                         )}
@@ -263,85 +280,98 @@ export default function Index({ stats, recentImports }: Props) {
                             <Button
                                 onClick={runSimulation}
                                 disabled={!file || loading}
-                                className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs text-xs font-semibold rounded-xs gap-1.5"
+                                variant="primary"
+                                size="small"
+                                leadingIcon={loading ? RiRefreshLine : RiCheckboxCircleLine}
+                                className="shadow-xs text-xs font-semibold rounded-xs gap-1.5"
                             >
-                                {loading ? (
-                                    <>
-                                        <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                                        <span>Analyzing Rows...</span>
-                                    </>
-                                ) : (
-                                    <>
-                                        <CheckCircle2 className="w-3.5 h-3.5" />
-                                        <span>Run Dry-Run Simulation</span>
-                                    </>
-                                )}
+                                <span>{loading ? 'Analyzing Rows...' : 'Run Dry-Run Simulation'}</span>
                             </Button>
                         </div>
-                    </CardContent>
-                </Card>
+                    </BoardCardContent>
+                </BoardCard>
 
                 {/* Instant Roster Export Center */}
-                <Card data-tour="import-export-center" className="border-border bg-card shadow-xs">
-                    <CardHeader className="border-b border-border/60 pb-4">
-                        <CardTitle className="text-base font-bold text-foreground flex items-center gap-2">
-                            <Download className="w-4 h-4 text-primary" />
+                <BoardCard data-tour="import-export-center" className="border-border bg-card shadow-xs">
+                    <BoardCardHeader className="border-b border-border/60 pb-4">
+                        <BoardCardTitle className="text-base font-bold text-foreground flex items-center gap-2">
+                            <RiDownloadLine className="w-4 h-4 text-primary" />
                             Roster Export Center
-                        </CardTitle>
+                        </BoardCardTitle>
                         <p className="text-xs text-muted-foreground mt-0.5">
                             Download real-time formatted Excel (.xlsx) workbooks.
                         </p>
-                    </CardHeader>
-                    <CardContent className="p-4 space-y-3">
-                        <div className="p-3 border border-border rounded-xs hover:border-[#0066cc] transition-colors flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 bg-muted/40/40">
+                    </BoardCardHeader>
+                    <BoardCardContent className="p-4 pt-4 space-y-3">
+                        <div className="p-3 border border-border rounded-xs hover:border-[#0066cc] transition-colors flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 bg-muted/40">
                             <div>
                                 <p className="text-xs font-bold text-foreground">Complete Staff Master</p>
                                 <p className="text-[11px] text-muted-foreground">All {stats.total_employees} active &amp; historical staff</p>
                             </div>
-                            <a href={route('export.employees')} download>
-                                <Button size="sm" variant="outline" className="text-xs font-semibold gap-1 rounded-xs">
-                                    <Download className="w-3.5 h-3.5 text-primary" /> Export
-                                </Button>
-                            </a>
+                            <ButtonLink
+                                href={route('export.employees')}
+                                download
+                                size="small"
+                                variant="secondary"
+                                leadingIcon={RiDownloadLine}
+                                className="text-xs font-semibold gap-1 rounded-xs"
+                            >
+                                Export
+                            </ButtonLink>
                         </div>
 
-                        <div className="p-3 border border-border rounded-xs hover:border-[#0066cc] transition-colors flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 bg-muted/40/40">
+                        <div className="p-3 border border-border rounded-xs hover:border-[#0066cc] transition-colors flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 bg-muted/40">
                             <div>
                                 <p className="text-xs font-bold text-foreground">Permanent Personnel</p>
                                 <p className="text-[11px] text-muted-foreground">{stats.permanent_count} confirmed permanent profiles</p>
                             </div>
-                            <a href={`${route('export.employees')}?status=Permanent`} download>
-                                <Button size="sm" variant="outline" className="text-xs font-semibold gap-1 rounded-xs">
-                                    <Download className="w-3.5 h-3.5 text-primary" /> Export
-                                </Button>
-                            </a>
+                            <ButtonLink
+                                href={`${route('export.employees')}?status=Permanent`}
+                                download
+                                size="small"
+                                variant="secondary"
+                                leadingIcon={RiDownloadLine}
+                                className="text-xs font-semibold gap-1 rounded-xs"
+                            >
+                                Export
+                            </ButtonLink>
                         </div>
 
-                        <div className="p-3 border border-border rounded-xs hover:border-[#0066cc] transition-colors flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 bg-muted/40/40">
+                        <div className="p-3 border border-border rounded-xs hover:border-[#0066cc] transition-colors flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 bg-muted/40">
                             <div>
                                 <p className="text-xs font-bold text-foreground">Regional Project Sites</p>
                                 <p className="text-[11px] text-muted-foreground">Site engineers, surveyors &amp; foremen</p>
                             </div>
-                            <a href={`${route('export.employees')}?work_place=Project`} download>
-                                <Button size="sm" variant="outline" className="text-xs font-semibold gap-1 rounded-xs">
-                                    <Download className="w-3.5 h-3.5 text-primary" /> Export
-                                </Button>
-                            </a>
+                            <ButtonLink
+                                href={`${route('export.employees')}?work_place=Project`}
+                                download
+                                size="small"
+                                variant="secondary"
+                                leadingIcon={RiDownloadLine}
+                                className="text-xs font-semibold gap-1 rounded-xs"
+                            >
+                                Export
+                            </ButtonLink>
                         </div>
 
-                        <div className="p-3 border border-border rounded-xs hover:border-[#0066cc] transition-colors flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 bg-muted/40/40">
+                        <div className="p-3 border border-border rounded-xs hover:border-[#0066cc] transition-colors flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 bg-muted/40">
                             <div>
                                 <p className="text-xs font-bold text-foreground">Addis Ababa Head Office</p>
                                 <p className="text-[11px] text-muted-foreground">Corporate executive &amp; admin staff</p>
                             </div>
-                            <a href={`${route('export.employees')}?work_place=Head+Office`} download>
-                                <Button size="sm" variant="outline" className="text-xs font-semibold gap-1 rounded-xs">
-                                    <Download className="w-3.5 h-3.5 text-primary" /> Export
-                                </Button>
-                            </a>
+                            <ButtonLink
+                                href={`${route('export.employees')}?work_place=Head+Office`}
+                                download
+                                size="small"
+                                variant="secondary"
+                                leadingIcon={RiDownloadLine}
+                                className="text-xs font-semibold gap-1 rounded-xs"
+                            >
+                                Export
+                            </ButtonLink>
                         </div>
-                    </CardContent>
-                </Card>
+                    </BoardCardContent>
+                </BoardCard>
             </div>
 
             {/* Dry-Run Simulation Results Panel */}
@@ -350,7 +380,7 @@ export default function Index({ stats, recentImports }: Props) {
                     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-4 bg-muted/40 border border-[#0066cc]/30 rounded-xs">
                         <div>
                             <h3 className="text-base font-bold text-foreground flex items-center gap-2">
-                                <CheckCircle2 className="w-5 h-5 text-primary" />
+                                <RiCheckboxCircleLine className="w-5 h-5 text-primary" />
                                 Simulation Analysis Completed
                             </h3>
                             <p className="text-xs text-foreground/80 mt-0.5">
@@ -361,19 +391,16 @@ export default function Index({ stats, recentImports }: Props) {
                             <Button
                                 onClick={handleCommit}
                                 disabled={committing || previewData.all_valid_payload.length === 0}
-                                className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs font-bold text-xs gap-2 rounded-xs shadow-sm"
+                                variant="primary"
+                                size="small"
+                                leadingIcon={committing ? RiRefreshLine : RiArrowRightLine}
+                                className="shadow-xs font-bold text-xs gap-2 rounded-xs shadow-sm"
                             >
-                                {committing ? (
-                                    <>
-                                        <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                                        <span>Writing to Database...</span>
-                                    </>
-                                ) : (
-                                    <>
-                                        <ArrowRight className="w-3.5 h-3.5" />
-                                        <span>Commit Ingestion ({previewData.all_valid_payload.length} Records)</span>
-                                    </>
-                                )}
+                                <span>
+                                    {committing
+                                        ? 'Writing to Database...'
+                                        : `Commit Ingestion (${previewData.all_valid_payload.length} Records)`}
+                                </span>
                             </Button>
                         </div>
                     </div>
@@ -418,115 +445,128 @@ export default function Index({ stats, recentImports }: Props) {
                     </div>
 
                     {/* Simulation Preview Table */}
-                    <Card className="border-border bg-card shadow-xs">
-                        <CardHeader className="border-b border-border/60 py-3 px-4">
-                            <CardTitle className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                    <BoardCard className="border-border bg-card shadow-xs">
+                        <BoardCardHeader className="border-b border-border/60 py-3 px-4">
+                            <BoardCardTitle className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                                 {activeTab === 'new' && 'Preview: New Personnel Records Ready for Insertion'}
                                 {activeTab === 'update' && 'Preview: Existing Profiles to be Synchronized'}
                                 {activeTab === 'errors' && 'Validation Exceptions & Rejected Rows'}
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent className="p-0">
+                            </BoardCardTitle>
+                        </BoardCardHeader>
+                        <BoardCardContent className="p-0 pt-0">
                             <div className="overflow-x-auto">
-                                <Table>
+                                <Table aria-label="Import preview records">
                                     <TableHeader className="bg-muted/40">
-                                        <TableRow>
-                                            <TableHead className="text-xs font-bold text-foreground">Row</TableHead>
-                                            <TableHead className="text-xs font-bold text-foreground">File no</TableHead>
-                                            <TableHead className="text-xs font-bold text-foreground">Full name</TableHead>
-                                            <TableHead className="text-xs font-bold text-foreground">Department</TableHead>
-                                            <TableHead className="text-xs font-bold text-foreground">Position</TableHead>
-                                            <TableHead className="text-xs font-bold text-foreground">Work site</TableHead>
-                                            <TableHead className="text-xs font-bold text-foreground">Basic salary</TableHead>
-                                            <TableHead className="text-xs font-bold text-foreground">Status / note</TableHead>
-                                        </TableRow>
+                                        <TableColumn isRowHeader className="text-xs font-bold text-foreground">Row</TableColumn>
+                                        <TableColumn className="text-xs font-bold text-foreground">File no</TableColumn>
+                                        <TableColumn className="text-xs font-bold text-foreground">Full name</TableColumn>
+                                        <TableColumn className="text-xs font-bold text-foreground">Department</TableColumn>
+                                        <TableColumn className="text-xs font-bold text-foreground">Position</TableColumn>
+                                        <TableColumn className="text-xs font-bold text-foreground">Work site</TableColumn>
+                                        <TableColumn className="text-xs font-bold text-foreground">Basic salary</TableColumn>
+                                        <TableColumn className="text-xs font-bold text-foreground">Status / note</TableColumn>
                                     </TableHeader>
-                                    <TableBody>
-                                        {activeTab === 'new' && previewData.new_records.map((r) => (
-                                            <TableRow key={r.file_no}>
+                                    <TableBody
+                                        renderEmptyState={() => (
+                                            <div className="py-6 text-center text-xs text-muted-foreground">
+                                                No records to display.
+                                            </div>
+                                        )}
+                                    >
+                                        {previewRecords.map((r) => (
+                                            <TableRow
+                                                key={`${activeTab}-${r.file_no || 'row'}-${r.row}`}
+                                                className={activeTab === 'errors' ? 'bg-[#fdf2f2]/30' : undefined}
+                                            >
                                                 <TableCell className="text-xs text-muted-foreground">#{r.row}</TableCell>
-                                                <TableCell className="text-xs font-bold text-foreground">{r.file_no}</TableCell>
-                                                <TableCell className="text-xs font-medium text-foreground">{r.full_name}</TableCell>
-                                                <TableCell className="text-xs text-foreground/90">{r.department_name}</TableCell>
-                                                <TableCell className="text-xs text-foreground/90">{r.position}</TableCell>
-                                                <TableCell className="text-xs text-foreground/90">{r.work_place}</TableCell>
-                                                <TableCell className="text-xs font-semibold text-foreground">{formatCurrency(r.basic_salary)}</TableCell>
-                                                <TableCell>
-                                                    <Badge className="bg-muted/40 text-primary border border-[#0066cc]/30 text-[10px]">
-                                                        Ready (New)
-                                                    </Badge>
+                                                <TableCell
+                                                    className={
+                                                        activeTab === 'errors'
+                                                            ? 'text-xs font-bold text-[#de2828]'
+                                                            : 'text-xs font-bold text-foreground'
+                                                    }
+                                                >
+                                                    {activeTab === 'errors' ? (r.file_no || 'MISSING') : r.file_no}
                                                 </TableCell>
-                                            </TableRow>
-                                        ))}
-
-                                        {activeTab === 'update' && previewData.update_records.map((r) => (
-                                            <TableRow key={r.file_no}>
-                                                <TableCell className="text-xs text-muted-foreground">#{r.row}</TableCell>
-                                                <TableCell className="text-xs font-bold text-foreground">{r.file_no}</TableCell>
-                                                <TableCell className="text-xs font-medium text-foreground">{r.full_name}</TableCell>
-                                                <TableCell className="text-xs text-foreground/90">{r.department_name}</TableCell>
-                                                <TableCell className="text-xs text-foreground/90">{r.position}</TableCell>
-                                                <TableCell className="text-xs text-foreground/90">{r.work_place}</TableCell>
-                                                <TableCell className="text-xs font-semibold text-foreground">{formatCurrency(r.basic_salary)}</TableCell>
-                                                <TableCell>
-                                                    <Badge className="bg-[#eff8ff] text-[#1570ef] border border-[#1570ef]/30 text-[10px]">
-                                                        Update Match
-                                                    </Badge>
+                                                <TableCell
+                                                    className={
+                                                        activeTab === 'errors'
+                                                            ? 'text-xs font-medium text-[#de2828]'
+                                                            : 'text-xs font-medium text-foreground'
+                                                    }
+                                                >
+                                                    {activeTab === 'errors' ? (r.full_name || 'MISSING') : r.full_name}
                                                 </TableCell>
-                                            </TableRow>
-                                        ))}
-
-                                        {activeTab === 'errors' && previewData.error_records.map((r) => (
-                                            <TableRow key={r.row} className="bg-[#fdf2f2]/30">
-                                                <TableCell className="text-xs text-muted-foreground">#{r.row}</TableCell>
-                                                <TableCell className="text-xs font-bold text-[#de2828]">{r.file_no || 'MISSING'}</TableCell>
-                                                <TableCell className="text-xs font-medium text-[#de2828]">{r.full_name || 'MISSING'}</TableCell>
                                                 <TableCell className="text-xs text-foreground/90">{r.department_name}</TableCell>
                                                 <TableCell className="text-xs text-foreground/90">{r.position}</TableCell>
                                                 <TableCell className="text-xs text-foreground/90">{r.work_place}</TableCell>
-                                                <TableCell className="text-xs text-foreground/90">{formatCurrency(r.basic_salary)}</TableCell>
+                                                <TableCell
+                                                    className={
+                                                        activeTab === 'errors'
+                                                            ? 'text-xs text-foreground/90'
+                                                            : 'text-xs font-semibold text-foreground'
+                                                    }
+                                                >
+                                                    {formatCurrency(r.basic_salary)}
+                                                </TableCell>
                                                 <TableCell>
-                                                    <Badge variant="destructive" className="text-[10px]">
-                                                        {r.errors?.join(', ') || 'Invalid Row'}
-                                                    </Badge>
+                                                    {activeTab === 'new' && (
+                                                        <Chip variant="caption" color="blue" className="text-[10px]">
+                                                            Ready (New)
+                                                        </Chip>
+                                                    )}
+                                                    {activeTab === 'update' && (
+                                                        <Chip variant="caption" color="blue" className="text-[10px]">
+                                                            Update Match
+                                                        </Chip>
+                                                    )}
+                                                    {activeTab === 'errors' && (
+                                                        <Chip variant="caption" color="rose" className="text-[10px]">
+                                                            {r.errors?.join(', ') || 'Invalid Row'}
+                                                        </Chip>
+                                                    )}
                                                 </TableCell>
                                             </TableRow>
                                         ))}
                                     </TableBody>
                                 </Table>
                             </div>
-                        </CardContent>
-                    </Card>
+                        </BoardCardContent>
+                    </BoardCard>
                 </div>
             )}
 
             {/* Historical Import Audit Feed */}
             {recentImports.length > 0 && (
-                <Card className="border-border bg-card shadow-xs">
-                    <CardHeader className="border-b border-border/60 pb-3">
-                        <CardTitle className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
-                            <History className="w-3.5 h-3.5 text-primary" />
+                <BoardCard className="border-border bg-card shadow-xs">
+                    <BoardCardHeader className="border-b border-border/60 pb-3">
+                        <BoardCardTitle className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
+                            <RiHistoryLine className="w-3.5 h-3.5 text-primary" />
                             Recent Ingestion &amp; Synchronization Audits
-                        </CardTitle>
-                    </CardHeader>
-                    <CardContent className="p-0">
-                        <Table>
+                        </BoardCardTitle>
+                    </BoardCardHeader>
+                    <BoardCardContent className="p-0 pt-0">
+                        <Table aria-label="Recent import audits">
                             <TableHeader className="bg-muted/40">
-                                <TableRow>
-                                    <TableHead className="text-xs font-bold text-foreground">Timestamp</TableHead>
-                                    <TableHead className="text-xs font-bold text-foreground">Action</TableHead>
-                                    <TableHead className="text-xs font-bold text-foreground">Operator</TableHead>
-                                    <TableHead className="text-xs font-bold text-foreground">IP address</TableHead>
-                                </TableRow>
+                                <TableColumn isRowHeader className="text-xs font-bold text-foreground">Timestamp</TableColumn>
+                                <TableColumn className="text-xs font-bold text-foreground">Action</TableColumn>
+                                <TableColumn className="text-xs font-bold text-foreground">Operator</TableColumn>
+                                <TableColumn className="text-xs font-bold text-foreground">IP address</TableColumn>
                             </TableHeader>
-                            <TableBody>
+                            <TableBody
+                                renderEmptyState={() => (
+                                    <div className="py-6 text-center text-xs text-muted-foreground">
+                                        No recent imports.
+                                    </div>
+                                )}
+                            >
                                 {recentImports.map((log) => (
                                     <TableRow key={log.id}>
                                         <TableCell className="text-xs text-foreground/90">{new Date(log.created_at).toLocaleString()}</TableCell>
                                         <TableCell>
-                                            <Badge className="bg-muted/40 text-primary border border-[#0066cc]/30 text-[10px]">
+                                            <Chip variant="caption" color="blue" className="text-[10px]">
                                                 {log.action}
-                                            </Badge>
+                                            </Chip>
                                         </TableCell>
                                         <TableCell className="text-xs font-medium text-foreground">{log.user?.name || 'System Admin'}</TableCell>
                                         <TableCell className="text-xs text-muted-foreground">{log.ip_address}</TableCell>
@@ -534,10 +574,9 @@ export default function Index({ stats, recentImports }: Props) {
                                 ))}
                             </TableBody>
                         </Table>
-                    </CardContent>
-                </Card>
+                    </BoardCardContent>
+                </BoardCard>
             )}
         </AuthenticatedLayout>
     );
 }
-

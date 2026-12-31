@@ -1,25 +1,30 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, usePage } from '@inertiajs/react';
+import { router, usePage } from '@inertiajs/react';
 import { useTheme } from 'next-themes';
 import axios from 'axios';
-import { motion } from 'framer-motion';
+import { motion } from 'motion/react';
 import { PageProps } from '@/types';
 import AnnouncementReaderModal, { AnnouncementItem } from './AnnouncementReaderModal';
 import {
-    Pin,
-    AlertTriangle,
-    Bell,
-    Shield,
-    FileText,
-    ChevronRight,
-    RotateCcw,
-    Plus,
-    LayoutGrid,
-    List,
-    CheckCircle2,
-    Paperclip,
-} from 'lucide-react';
-import { Badge } from '@/Components/ui/badge';
+    RiPushpinLine,
+    RiAlertLine,
+    RiNotification3Line,
+    RiShieldLine,
+    RiFileTextLine,
+    RiArrowRightSLine,
+    RiRestartLine,
+    RiAddLine,
+    RiLayoutGridLine,
+    RiListUnordered,
+    RiCheckboxCircleLine,
+    RiAttachment2,
+} from '@remixicon/react';
+import { Chip } from '@/Components/boardui/components/base/badges/chip';
+import { Button } from '@/Components/boardui/components/base/buttons/button';
+import {
+    SegmentedControl,
+    SegmentedControlItem,
+} from '@/Components/boardui/components/base/segmented-control/segmented-control';
 
 // Authentic sticky note palettes with enhanced contrast for both light & dark modes
 const STICKY_PALETTES = [
@@ -184,7 +189,7 @@ export default function NoticeBoardWidget() {
                 >
                     <div className="max-w-md mx-auto py-6 flex flex-col items-center relative z-10">
                         <div className="w-12 h-12 rounded-full bg-red-600 text-white flex items-center justify-center mb-3 shadow-[0_4px_10px_rgba(0,0,0,0.3)] ring-2 ring-white/60">
-                            <Pin className="w-6 h-6 rotate-45" />
+                            <RiPushpinLine className="w-6 h-6 rotate-45" />
                         </div>
                         <h3 className="text-base font-bold text-amber-950 dark:text-zinc-100 tracking-tight drop-shadow-xs">
                             Notice Board is Clean
@@ -193,13 +198,15 @@ export default function NoticeBoardWidget() {
                             No active notices. New announcements and company updates will appear here.
                         </p>
                         {canCreate && (
-                            <Link
-                                href={route('announcements.create')}
-                                className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-white bg-[#0066cc] hover:bg-[#0071e3] px-4 py-2 rounded-full shadow-md transition-all active:scale-95"
+                            <Button
+                                type="button"
+                                size="small"
+                                leadingIcon={RiAddLine}
+                                onClick={() => router.visit(route('announcements.create'))}
+                                className="mt-4 rounded-full shadow-md"
                             >
-                                <Plus className="w-3.5 h-3.5" />
-                                <span>New Announcement</span>
-                            </Link>
+                                New Announcement
+                            </Button>
                         )}
                     </div>
                 </div>
@@ -240,7 +247,7 @@ export default function NoticeBoardWidget() {
                         <div className="p-3.5 sm:p-4 border-b border-black/[0.08] dark:border-white/[0.1] bg-white/92 dark:bg-[#18181b]/95 backdrop-blur-xl flex flex-col md:flex-row md:items-center justify-between gap-3 relative z-10 shadow-xs">
                             <div className="flex items-center gap-3">
                                 <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-300 via-amber-400 to-amber-600 text-amber-950 flex items-center justify-center shrink-0 shadow-sm ring-1 ring-white/80 dark:ring-white/10">
-                                    <Pin className="w-5 h-5 -rotate-12 fill-amber-950/25" />
+                                    <RiPushpinLine className="w-5 h-5 -rotate-12 fill-amber-950/25" />
                                 </div>
                                 <div>
                                     <div className="flex items-center gap-2">
@@ -264,112 +271,90 @@ export default function NoticeBoardWidget() {
                             {/* Filter Pills & Interactive Controls with High Contrast */}
                             <div className="flex items-center gap-2 flex-wrap justify-between sm:justify-end">
                                 {/* Filters */}
-                                <div className="flex items-center gap-1 p-0.5 rounded-full bg-black/[0.05] dark:bg-white/[0.08] border border-black/[0.06] dark:border-white/[0.1] text-xs">
-                                    <button
-                                        type="button"
-                                        onClick={() => setActiveFilter('all')}
-                                        className={`px-2.5 py-1 rounded-full text-[11px] font-bold transition-all ${
-                                            activeFilter === 'all'
-                                                ? 'bg-white dark:bg-card text-[#1d1d1f] dark:text-white shadow-xs'
-                                                : 'text-[#48484a] dark:text-[#d1d1d6] hover:text-[#1d1d1f] dark:hover:text-white'
-                                        }`}
-                                    >
-                                        All
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={() => setActiveFilter('urgent')}
-                                        className={`px-2.5 py-1 rounded-full text-[11px] font-bold transition-all ${
-                                            activeFilter === 'urgent'
-                                                ? 'bg-red-600 text-white shadow-xs'
-                                                : 'text-red-700 dark:text-red-400 hover:text-red-800'
-                                        }`}
-                                    >
-                                        🔴 Urgent
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={() => setActiveFilter('unread')}
-                                        className={`px-2.5 py-1 rounded-full text-[11px] font-bold transition-all ${
-                                            activeFilter === 'unread'
-                                                ? 'bg-[#0066cc] text-white shadow-xs'
-                                                : 'text-[#0066cc] dark:text-[#38bdf8] hover:text-[#0052a3]'
-                                        }`}
-                                    >
-                                        Unread
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={() => setActiveFilter('pinned')}
-                                        className={`px-2.5 py-1 rounded-full text-[11px] font-bold transition-all ${
-                                            activeFilter === 'pinned'
-                                                ? 'bg-amber-700 text-white shadow-xs'
-                                                : 'text-amber-800 dark:text-amber-300 hover:text-amber-950'
-                                        }`}
-                                    >
-                                        📌 Pinned
-                                    </button>
-                                </div>
+                                <SegmentedControl
+                                    aria-label="Filter announcements"
+                                    selectedKeys={new Set([activeFilter])}
+                                    onSelectionChange={(keys) => {
+                                        const next = Array.from(keys)[0];
+                                        if (
+                                            next === 'all' ||
+                                            next === 'urgent' ||
+                                            next === 'unread' ||
+                                            next === 'pinned'
+                                        ) {
+                                            setActiveFilter(next);
+                                        }
+                                    }}
+                                >
+                                    <SegmentedControlItem id="all">All</SegmentedControlItem>
+                                    <SegmentedControlItem id="urgent">🔴 Urgent</SegmentedControlItem>
+                                    <SegmentedControlItem id="unread">Unread</SegmentedControlItem>
+                                    <SegmentedControlItem id="pinned">📌 Pinned</SegmentedControlItem>
+                                </SegmentedControl>
 
                                 {/* View Mode Toggle */}
-                                <div className="flex items-center gap-1 bg-black/[0.05] dark:bg-white/[0.08] p-0.5 rounded-full border border-black/[0.06] dark:border-white/[0.1]">
-                                    <button
-                                        type="button"
-                                        onClick={() => setViewMode('pinboard')}
-                                        title="Interactive Corkboard View"
-                                        className={`p-1.5 rounded-full transition-all ${
-                                            viewMode === 'pinboard'
-                                                ? 'bg-white dark:bg-card text-[#1d1d1f] dark:text-white shadow-xs'
-                                                : 'text-[#515154] dark:text-[#d1d1d6] hover:text-[#1d1d1f]'
-                                        }`}
+                                <SegmentedControl
+                                    aria-label="Choose notice view"
+                                    selectedKeys={new Set([viewMode])}
+                                    onSelectionChange={(keys) => {
+                                        const next = Array.from(keys)[0];
+                                        if (next === 'pinboard' || next === 'list') {
+                                            setViewMode(next);
+                                        }
+                                    }}
+                                >
+                                    <SegmentedControlItem
+                                        id="pinboard"
+                                        aria-label="Interactive Corkboard View"
                                     >
-                                        <LayoutGrid className="w-3.5 h-3.5" />
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={() => setViewMode('list')}
-                                        title="Compact List View"
-                                        className={`p-1.5 rounded-full transition-all ${
-                                            viewMode === 'list'
-                                                ? 'bg-white dark:bg-card text-[#1d1d1f] dark:text-white shadow-xs'
-                                                : 'text-[#515154] dark:text-[#d1d1d6] hover:text-[#1d1d1f]'
-                                        }`}
+                                        <RiLayoutGridLine className="w-3.5 h-3.5" aria-hidden />
+                                    </SegmentedControlItem>
+                                    <SegmentedControlItem
+                                        id="list"
+                                        aria-label="Compact List View"
                                     >
-                                        <List className="w-3.5 h-3.5" />
-                                    </button>
-                                </div>
+                                        <RiListUnordered className="w-3.5 h-3.5" aria-hidden />
+                                    </SegmentedControlItem>
+                                </SegmentedControl>
 
                                 {/* Reset Pins */}
                                 {viewMode === 'pinboard' && (
-                                    <button
+                                    <Button
                                         type="button"
+                                        variant="ghost"
+                                        size="xs"
+                                        iconOnly
+                                        leadingIcon={RiRestartLine}
                                         onClick={resetBoardPositions}
+                                        aria-label="Reset dragged sticky note positions"
                                         title="Reset dragged sticky note positions"
-                                        className="p-1.5 text-[#515154] dark:text-[#d1d1d6] hover:text-[#1d1d1f] hover:bg-black/5 dark:hover:bg-white/10 rounded-full transition-colors"
-                                    >
-                                        <RotateCcw className="w-3.5 h-3.5" />
-                                    </button>
+                                    />
                                 )}
 
                                 {/* Post Note (HR/Admin) */}
                                 {canCreate && (
-                                    <Link
-                                        href={route('announcements.create')}
-                                        className="inline-flex items-center gap-1 text-[11px] font-bold text-white bg-[#0066cc] hover:bg-[#0071e3] px-3.5 py-1.5 rounded-full shadow-sm transition-all active:scale-95"
+                                    <Button
+                                        type="button"
+                                        size="xs"
+                                        leadingIcon={RiAddLine}
+                                        onClick={() => router.visit(route('announcements.create'))}
+                                        className="rounded-full"
                                     >
-                                        <Plus className="w-3.5 h-3.5" />
                                         <span className="hidden sm:inline">New Announcement</span>
-                                    </Link>
+                                    </Button>
                                 )}
 
                                 {/* Memo Archive Link */}
-                                <Link
-                                    href={route('announcements.index')}
-                                    className="inline-flex items-center gap-0.5 text-[11px] font-bold text-[#0066cc] dark:text-[#38bdf8] hover:underline px-2 py-1.5 shrink-0"
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="xs"
+                                    trailingIcon={RiArrowRightSLine}
+                                    onClick={() => router.visit(route('announcements.index'))}
+                                    className="shrink-0 text-primary"
                                 >
-                                    <span>Archive</span>
-                                    <ChevronRight className="w-3.5 h-3.5" />
-                                </Link>
+                                    Archive
+                                </Button>
                             </div>
                         </div>
 
@@ -381,13 +366,15 @@ export default function NoticeBoardWidget() {
                                         <p className="text-xs text-amber-950 dark:text-zinc-200 font-bold">
                                             No memos found under &ldquo;{activeFilter}&rdquo; filter.
                                         </p>
-                                        <button
+                                        <Button
                                             type="button"
+                                            variant="ghost"
+                                            size="xs"
                                             onClick={() => setActiveFilter('all')}
-                                            className="mt-2 text-xs text-[#0066cc] dark:text-[#38bdf8] font-semibold underline"
+                                            className="mt-2 text-primary underline"
                                         >
                                             Show All Notes
-                                        </button>
+                                        </Button>
                                     </div>
                                 ) : (
                                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 sm:gap-7 items-start">
@@ -467,17 +454,17 @@ export default function NoticeBoardWidget() {
                                                             <div className="flex items-center gap-1.5 flex-wrap">
                                                                 {isCritical ? (
                                                                     <span className="text-[10px] uppercase tracking-wider font-extrabold px-2 py-0.5 rounded-sm bg-red-600 text-white shadow-xs flex items-center gap-1">
-                                                                        <AlertTriangle className="w-2.5 h-2.5" />
+                                                                        <RiAlertLine className="w-2.5 h-2.5" />
                                                                         CRITICAL
                                                                     </span>
                                                                 ) : isImportant ? (
                                                                     <span className="text-[10px] uppercase tracking-wider font-bold px-2 py-0.5 rounded-sm bg-amber-500 text-white shadow-xs flex items-center gap-1">
-                                                                        <Bell className="w-2.5 h-2.5" />
+                                                                        <RiNotification3Line className="w-2.5 h-2.5" />
                                                                         IMPORTANT
                                                                     </span>
                                                                 ) : item.is_pinned ? (
                                                                     <span className="text-[10px] uppercase tracking-wider font-bold px-2 py-0.5 rounded-sm bg-yellow-600 text-white shadow-xs flex items-center gap-1">
-                                                                        <Pin className="w-2.5 h-2.5" />
+                                                                        <RiPushpinLine className="w-2.5 h-2.5" />
                                                                         PINNED
                                                                     </span>
                                                                 ) : (
@@ -531,12 +518,12 @@ export default function NoticeBoardWidget() {
                                                                 >
                                                                     {item.is_acknowledged ? (
                                                                         <>
-                                                                            <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+                                                                            <RiCheckboxCircleLine className="w-3 h-3 text-emerald-600" />
                                                                             <span>Signed</span>
                                                                         </>
                                                                     ) : (
                                                                         <>
-                                                                            <Shield className="w-3 h-3 text-amber-800" />
+                                                                            <RiShieldLine className="w-3 h-3 text-amber-800" />
                                                                             <span>Sign-off</span>
                                                                         </>
                                                                     )}
@@ -545,7 +532,7 @@ export default function NoticeBoardWidget() {
 
                                                             {item.attachment_url && (
                                                                 <span className={`text-[10px] font-bold flex items-center gap-0.5 ${palette.muted}`}>
-                                                                    <Paperclip className="w-3 h-3" />
+                                                                    <RiAttachment2 className="w-3 h-3" />
                                                                     <span>PDF</span>
                                                                 </span>
                                                             )}
@@ -585,13 +572,13 @@ export default function NoticeBoardWidget() {
                                         >
                                             <div className="shrink-0 mt-0.5">
                                                 {isCritical ? (
-                                                    <AlertTriangle className="w-4 h-4 text-red-600 dark:text-red-400" />
+                                                    <RiAlertLine className="w-4 h-4 text-red-600 dark:text-red-400" />
                                                 ) : isImportant ? (
-                                                    <Bell className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+                                                    <RiNotification3Line className="w-4 h-4 text-amber-600 dark:text-amber-400" />
                                                 ) : item.is_pinned ? (
-                                                    <Pin className="w-4 h-4 text-amber-800 dark:text-amber-400" />
+                                                    <RiPushpinLine className="w-4 h-4 text-amber-800 dark:text-amber-400" />
                                                 ) : (
-                                                    <FileText className="w-4 h-4 text-amber-900 dark:text-zinc-400" />
+                                                    <RiFileTextLine className="w-4 h-4 text-amber-900 dark:text-zinc-400" />
                                                 )}
                                             </div>
 
@@ -616,12 +603,9 @@ export default function NoticeBoardWidget() {
                                                 </p>
 
                                                 <div className="flex items-center gap-2 mt-2 flex-wrap">
-                                                    <Badge
-                                                        variant="outline"
-                                                        className="text-[9px] uppercase font-bold px-1.5 py-0 border-amber-950/30 dark:border-white/20 text-amber-950 dark:text-zinc-300"
-                                                    >
+                                                    <Chip variant="caption" color="soft" className="uppercase">
                                                         {item.category}
-                                                    </Badge>
+                                                    </Chip>
                                                     {!item.is_read && (
                                                         <span className="text-[9px] font-black tracking-widest px-2 py-0.5 rounded-full bg-gradient-to-r from-[#0066cc] via-[#0071e3] to-[#2563eb] text-white shadow-[0_0_12px_rgba(0,113,227,0.85),0_0_4px_rgba(37,99,235,0.95)] ring-1 ring-white/70 uppercase animate-pulse select-none inline-flex items-center justify-center leading-none">
                                                             NEW
@@ -633,7 +617,7 @@ export default function NoticeBoardWidget() {
                                                                 item.is_acknowledged ? 'text-emerald-800 dark:text-emerald-400' : 'text-amber-950 dark:text-amber-300 font-bold'
                                                             }`}
                                                         >
-                                                            <Shield className="w-2.5 h-2.5" />
+                                                            <RiShieldLine className="w-2.5 h-2.5" />
                                                             {item.is_acknowledged ? 'Signed' : 'Sign-off Required'}
                                                         </span>
                                                     )}

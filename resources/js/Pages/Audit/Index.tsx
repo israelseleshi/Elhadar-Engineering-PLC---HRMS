@@ -1,49 +1,45 @@
 import { useState } from 'react';
-import { format } from 'date-fns';
-import { CalendarIcon } from 'lucide-react';
+import { parseDate } from '@internationalized/date';
+import {
+    RiCalendarLine,
+    RiShieldCheckLine,
+    RiSearchLine,
+    RiFilter3Line,
+    RiEyeLine,
+    RiTimeLine,
+    RiPulseLine,
+    RiGroupLine,
+    RiTerminalBoxLine,
+    RiArrowRightLine,
+    RiArrowLeftSLine,
+    RiArrowRightSLine,
+    RiFileTransferLine,
+    RiCloseLine,
+} from '@remixicon/react';
 import { Head, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { usePageTour } from '@/Components/TourProvider';
-import { Card, CardContent, CardHeader, CardTitle } from '@/Components/ui/card';
-import { Badge } from '@/Components/ui/badge';
-import { Button } from '@/Components/ui/button';
-import { Input } from '@/Components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
-import { Calendar } from '@/Components/ui/calendar';
-import { Popover, PopoverContent, PopoverTrigger } from '@/Components/ui/popover';
-import { cn } from '@/lib/utils';
+import { BoardCard, BoardCardContent } from '@/Components/board';
+import { Chip } from '@/Components/boardui/components/base/badges/chip';
+import { Button } from '@/Components/boardui/components/base/buttons/button';
+import { Input } from '@/Components/boardui/components/base/input/input';
+import { Select, SelectItem } from '@/Components/boardui/components/base/select/select';
+import { DatePicker } from '@/Components/boardui/components/base/date-picker/date-picker';
 import {
-    Dialog,
-    DialogContent,
-    DialogHeader,
-    DialogTitle,
-    DialogDescription,
-    DialogFooter,
-} from '@/Components/ui/dialog';
-import { 
-    Table, 
-    TableBody, 
-    TableCell, 
-    TableHead, 
-    TableHeader, 
-    TableRow 
-} from '@/Components/ui/table';
+    Modal,
+    ModalBody,
+    ModalFooter,
+    ModalHeader,
+} from '@/Components/boardui/components/base/modal/modal';
+import {
+    Table,
+    TableBody,
+    TableCell,
+    TableColumn,
+    TableHeader,
+    TableRow,
+} from '@/Components/boardui/components/base/table/table';
 import ExcelColumnFilter from '@/Components/ExcelColumnFilter';
-import { 
-    ShieldCheck, 
-    Search, 
-    Filter, 
-    Eye, 
-    Clock, 
-    Activity, 
-    Users, 
-    Terminal, 
-    ArrowRight,
-    ChevronLeft,
-    ChevronRight,
-    FileDiff,
-    X
-} from 'lucide-react';
 
 interface AuditItem {
     id: number;
@@ -99,8 +95,6 @@ export default function Index({ auditLogs, filters, stats, distinctActions }: Pr
     const [dateTo, setDateTo] = useState(filters.date_to || '');
     const [sortBy, setSortBy] = useState(filters.sort_by || '');
     const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>(filters.sort_direction || 'desc');
-    const [fromOpen, setFromOpen] = useState(false);
-    const [toOpen, setToOpen] = useState(false);
 
     const [selectedLog, setSelectedLog] = useState<AuditItem | null>(null);
     const [diffModalOpen, setDiffModalOpen] = useState(false);
@@ -139,15 +133,15 @@ export default function Index({ auditLogs, filters, stats, distinctActions }: Pr
 
     const getActionBadge = (act: string) => {
         if (act.includes('CREATE') || act.includes('CONFIRM')) {
-            return <Badge className="bg-muted/40 text-primary border border-[#0066cc]/30 text-[10px]">{act}</Badge>;
+            return <Chip variant="caption" color="blue" className="text-[10px]">{act}</Chip>;
         }
         if (act.includes('UPDATE') || act.includes('SETTINGS')) {
-            return <Badge className="bg-primary/10 text-primary border border-primary/25 text-[10px]">{act}</Badge>;
+            return <Chip variant="caption" color="cyan" className="text-[10px]">{act}</Chip>;
         }
         if (act.includes('DELETE') || act.includes('SEPARATION')) {
-            return <Badge className="bg-destructive/10 text-destructive border border-[#ffd1cf] text-[10px]">{act}</Badge>;
+            return <Chip variant="caption" color="rose" className="text-[10px]">{act}</Chip>;
         }
-        return <Badge variant="outline" className="text-[10px]">{act}</Badge>;
+        return <Chip variant="caption" color="neutral" className="text-[10px]">{act}</Chip>;
     };
 
     // Calculate changed keys between old and new state
@@ -198,281 +192,257 @@ export default function Index({ auditLogs, filters, stats, distinctActions }: Pr
 
             {/* Metrics Bar */}
             <div data-tour="audit-kpis" className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-                <Card className="border-border bg-card shadow-xs">
-                    <CardContent className="p-4 flex items-center justify-between">
+                <BoardCard className="border-border bg-card shadow-xs">
+                    <BoardCardContent className="p-4 flex items-center justify-between">
                         <div>
                             <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Total Audit Records</p>
                             <p className="text-2xl font-bold text-foreground mt-0.5">{stats.total_events}</p>
                         </div>
                         <div className="w-10 h-11 rounded-xl bg-muted/40 text-primary flex items-center justify-center font-bold">
-                            <Activity className="w-5 h-5" />
+                            <RiPulseLine className="w-5 h-5" />
                         </div>
-                    </CardContent>
-                </Card>
+                    </BoardCardContent>
+                </BoardCard>
 
-                <Card className="border-border bg-card shadow-xs">
-                    <CardContent className="p-4 flex items-center justify-between">
+                <BoardCard className="border-border bg-card shadow-xs">
+                    <BoardCardContent className="p-4 flex items-center justify-between">
                         <div>
                             <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Events Logged Today</p>
                             <p className="text-2xl font-bold text-foreground mt-0.5">{stats.events_today}</p>
                         </div>
                         <div className="w-10 h-11 rounded-xl bg-muted/40 text-primary flex items-center justify-center font-bold">
-                            <Clock className="w-5 h-5" />
+                            <RiTimeLine className="w-5 h-5" />
                         </div>
-                    </CardContent>
-                </Card>
+                    </BoardCardContent>
+                </BoardCard>
 
-                <Card className="border-border bg-card shadow-xs">
-                    <CardContent className="p-4 flex items-center justify-between">
+                <BoardCard className="border-border bg-card shadow-xs">
+                    <BoardCardContent className="p-4 flex items-center justify-between">
                         <div>
                             <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Master Record Updates</p>
                             <p className="text-2xl font-bold text-foreground mt-0.5">{stats.system_modifications}</p>
                         </div>
                         <div className="w-10 h-11 rounded-xl bg-[#eff8ff] text-[#1570ef] flex items-center justify-center font-bold">
-                            <FileDiff className="w-5 h-5" />
+                            <RiFileTransferLine className="w-5 h-5" />
                         </div>
-                    </CardContent>
-                </Card>
+                    </BoardCardContent>
+                </BoardCard>
 
-                <Card className="border-border bg-card shadow-xs">
-                    <CardContent className="p-4 flex items-center justify-between">
+                <BoardCard className="border-border bg-card shadow-xs">
+                    <BoardCardContent className="p-4 flex items-center justify-between">
                         <div>
                             <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Active Operators</p>
                             <p className="text-2xl font-bold text-foreground mt-0.5">{stats.unique_operators}</p>
                         </div>
                         <div className="w-10 h-11 rounded-xl bg-[#e8f3ff] text-foreground flex items-center justify-center font-bold">
-                            <Users className="w-5 h-5" />
+                            <RiGroupLine className="w-5 h-5" />
                         </div>
-                    </CardContent>
-                </Card>
+                    </BoardCardContent>
+                </BoardCard>
             </div>
 
             {/* Filter Card */}
-            <Card data-tour="audit-filters" className="border-border bg-card shadow-xs mb-6">
-                <CardContent className="p-4">
+            <BoardCard data-tour="audit-filters" className="border-border bg-card shadow-xs mb-6">
+                <BoardCardContent className="p-4">
                     <div className="grid grid-cols-1 md:grid-cols-4 gap-3 items-center">
-                        <div className="relative md:col-span-1">
-                            <Search className="w-4 h-4 absolute left-3 top-3 text-muted-foreground" />
+                        <div className="md:col-span-1">
                             <Input
+                                aria-label="Search audit logs"
                                 placeholder="Search by user, IP address, target..."
                                 value={search}
-                                onChange={(e) => setSearch(e.target.value)}
+                                onChange={(value) => setSearch(value)}
                                 onKeyDown={(e) => {
                                     if (e.key === 'Enter') handleFilter({ search });
                                 }}
-                                className="pl-9 bg-background border-input text-foreground text-xs h-11 rounded-xl"
+                                leadingIcon={RiSearchLine}
+                                className="text-xs"
+                                fieldClassName="h-11 rounded-xl"
                             />
                         </div>
 
                         <div>
-                            <Select value={action.length === 1 ? action[0] : '__all__'} onValueChange={(v) => { const next = v === '__all__' ? [] : [v]; setAction(next); handleFilter({ action: next }); }}>
-                                <SelectTrigger className="w-full h-11 rounded-xl border-input bg-background text-foreground text-xs text-foreground/90">
-                                    <SelectValue placeholder={`All Audit Actions (${distinctActions.length})`} />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="__all__">All Audit Actions ({distinctActions.length})</SelectItem>
-                                    {distinctActions.map((act) => (
-                                        <SelectItem key={act} value={act}>{act}</SelectItem>
-                                    ))}
-                                </SelectContent>
+                            <Select
+                                aria-label="Filter by audit action"
+                                selectedKey={action.length === 1 ? action[0] : '__all__'}
+                                onSelectionChange={(key) => {
+                                    const v = key == null ? '__all__' : String(key);
+                                    const next = v === '__all__' ? [] : [v];
+                                    setAction(next);
+                                    handleFilter({ action: next });
+                                }}
+                                className="w-full"
+                                triggerClassName="h-11 rounded-xl"
+                            >
+                                <SelectItem id="__all__">All Audit Actions ({distinctActions.length})</SelectItem>
+                                {distinctActions.map((act) => (
+                                    <SelectItem key={act} id={act}>{act}</SelectItem>
+                                ))}
                             </Select>
                         </div>
 
-                        <div>
-                            <Popover open={fromOpen} onOpenChange={setFromOpen}>
-                                <PopoverTrigger asChild>
-                                    <Button
-                                        type="button"
-                                        variant="outline"
-                                        className={cn(
-                                            'w-full h-10 justify-start text-left font-normal bg-muted/40 border-border text-xs rounded-xl hover:bg-muted/40',
-                                            !dateFrom && 'text-muted-foreground'
-                                        )}
-                                    >
-                                        <CalendarIcon className="mr-2 h-4 w-4 text-muted-foreground" />
-                                        {dateFrom ? format(new Date(`${dateFrom}T00:00:00`), 'PPP') : 'From date'}
-                                    </Button>
-                                </PopoverTrigger>
-                                <PopoverContent className="w-auto p-0 bg-popover text-popover-foreground border-border" align="start">
-                                    <Calendar
-                                        mode="single"
-                                        captionLayout="dropdown"
-                                        selected={dateFrom ? new Date(`${dateFrom}T00:00:00`) : undefined}
-                                        onSelect={(d) => {
-                                            const next = d ? format(d, 'yyyy-MM-dd') : '';
-                                            setDateFrom(next);
-                                            handleFilter({ date_from: next });
-                                            setFromOpen(false);
-                                        }}
-                                        autoFocus
-                                    />
-                                    {dateFrom && (
-                                        <div className="p-2 border-t border-border/60">
-                                            <Button type="button" variant="ghost" size="sm" className="w-full text-xs" onClick={() => { setDateFrom(''); handleFilter({ date_from: '' }); setFromOpen(false); }}>
-                                                Clear
-                                            </Button>
-                                        </div>
-                                    )}
-                                </PopoverContent>
-                            </Popover>
+                        <div className="flex items-center gap-2">
+                            <DatePicker
+                                aria-label="From date"
+                                value={dateFrom ? parseDate(dateFrom) : null}
+                                onChange={(d) => {
+                                    const next = d ? d.toString() : '';
+                                    setDateFrom(next);
+                                    handleFilter({ date_from: next });
+                                }}
+                                className="min-w-0 flex-1 w-full justify-start rounded-xl"
+                            />
+                            {dateFrom && (
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="xs"
+                                    className="shrink-0 text-xs"
+                                    onClick={() => { setDateFrom(''); handleFilter({ date_from: '' }); }}
+                                >
+                                    Clear
+                                </Button>
+                            )}
                         </div>
 
-                        <div>
-                            <Popover open={toOpen} onOpenChange={setToOpen}>
-                                <PopoverTrigger asChild>
-                                    <Button
-                                        type="button"
-                                        variant="outline"
-                                        className={cn(
-                                            'w-full h-10 justify-start text-left font-normal bg-muted/40 border-border text-xs rounded-xl hover:bg-muted/40',
-                                            !dateTo && 'text-muted-foreground'
-                                        )}
-                                    >
-                                        <CalendarIcon className="mr-2 h-4 w-4 text-muted-foreground" />
-                                        {dateTo ? format(new Date(`${dateTo}T00:00:00`), 'PPP') : 'To date'}
-                                    </Button>
-                                </PopoverTrigger>
-                                <PopoverContent className="w-auto p-0 bg-popover text-popover-foreground border-border" align="start">
-                                    <Calendar
-                                        mode="single"
-                                        captionLayout="dropdown"
-                                        selected={dateTo ? new Date(`${dateTo}T00:00:00`) : undefined}
-                                        onSelect={(d) => {
-                                            const next = d ? format(d, 'yyyy-MM-dd') : '';
-                                            setDateTo(next);
-                                            handleFilter({ date_to: next });
-                                            setToOpen(false);
-                                        }}
-                                        autoFocus
-                                    />
-                                    {dateTo && (
-                                        <div className="p-2 border-t border-border/60">
-                                            <Button type="button" variant="ghost" size="sm" className="w-full text-xs" onClick={() => { setDateTo(''); handleFilter({ date_to: '' }); setToOpen(false); }}>
-                                                Clear
-                                            </Button>
-                                        </div>
-                                    )}
-                                </PopoverContent>
-                            </Popover>
+                        <div className="flex items-center gap-2">
+                            <DatePicker
+                                aria-label="To date"
+                                value={dateTo ? parseDate(dateTo) : null}
+                                onChange={(d) => {
+                                    const next = d ? d.toString() : '';
+                                    setDateTo(next);
+                                    handleFilter({ date_to: next });
+                                }}
+                                className="min-w-0 flex-1 w-full justify-start rounded-xl"
+                            />
+                            {dateTo && (
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="xs"
+                                    className="shrink-0 text-xs"
+                                    onClick={() => { setDateTo(''); handleFilter({ date_to: '' }); }}
+                                >
+                                    Clear
+                                </Button>
+                            )}
                         </div>
                     </div>
-                </CardContent>
-            </Card>
+                </BoardCardContent>
+            </BoardCard>
 
             {/* Audit Logs Table */}
-            <Card data-tour="audit-table" className="border-border bg-card shadow-xs">
-                <CardContent className="p-0">
+            <BoardCard data-tour="audit-table" className="border-border bg-card shadow-xs">
+                <BoardCardContent className="p-0">
                     <div className="overflow-x-auto">
-                        <Table>
+                        <Table aria-label="Audit log events">
                             <TableHeader className="bg-muted/40">
-                                <TableRow>
-                                    <TableHead className="text-xs font-bold text-foreground">
-                                        <ExcelColumnFilter
-                                            title="Timestamp"
-                                            enableSort
-                                            sortKey="created_at"
-                                            currentSortBy={sortBy}
-                                            currentSortDir={sortDirection}
-                                            onSort={handleSort}
-                                        />
-                                    </TableHead>
-                                    <TableHead className="text-xs font-bold text-foreground">
-                                        <ExcelColumnFilter
-                                            title="Action"
-                                            columnKey="action"
-                                            options={distinctActions.map((act) => ({ label: act, value: act }))}
-                                            selectedValues={action}
-                                            onApply={(vals) => { setAction(vals); handleFilter({ action: vals }); }}
-                                            onReset={() => { setAction([]); handleFilter({ action: [] }); }}
-                                            enableSort
-                                            sortKey="action"
-                                            currentSortBy={sortBy}
-                                            currentSortDir={sortDirection}
-                                            onSort={handleSort}
-                                        />
-                                    </TableHead>
-                                    <TableHead className="text-xs font-bold text-foreground">Operator</TableHead>
-                                    <TableHead className="text-xs font-bold text-foreground">
-                                        <ExcelColumnFilter
-                                            title="Audited resource"
-                                            enableSort
-                                            sortKey="auditable_type"
-                                            currentSortBy={sortBy}
-                                            currentSortDir={sortDirection}
-                                            onSort={handleSort}
-                                        />
-                                    </TableHead>
-                                    <TableHead className="text-xs font-bold text-foreground">
-                                        <ExcelColumnFilter
-                                            title="IP address"
-                                            enableSort
-                                            sortKey="ip_address"
-                                            currentSortBy={sortBy}
-                                            currentSortDir={sortDirection}
-                                            onSort={handleSort}
-                                        />
-                                    </TableHead>
-                                    <TableHead className="text-xs font-bold text-foreground text-right">Details</TableHead>
-                                </TableRow>
+                                <TableColumn isRowHeader className="text-xs font-bold text-foreground">
+                                    <ExcelColumnFilter
+                                        title="Timestamp"
+                                        enableSort
+                                        sortKey="created_at"
+                                        currentSortBy={sortBy}
+                                        currentSortDir={sortDirection}
+                                        onSort={handleSort}
+                                    />
+                                </TableColumn>
+                                <TableColumn className="text-xs font-bold text-foreground">
+                                    <ExcelColumnFilter
+                                        title="Action"
+                                        columnKey="action"
+                                        options={distinctActions.map((act) => ({ label: act, value: act }))}
+                                        selectedValues={action}
+                                        onApply={(vals) => { setAction(vals); handleFilter({ action: vals }); }}
+                                        onReset={() => { setAction([]); handleFilter({ action: [] }); }}
+                                        enableSort
+                                        sortKey="action"
+                                        currentSortBy={sortBy}
+                                        currentSortDir={sortDirection}
+                                        onSort={handleSort}
+                                    />
+                                </TableColumn>
+                                <TableColumn className="text-xs font-bold text-foreground">Operator</TableColumn>
+                                <TableColumn className="text-xs font-bold text-foreground">
+                                    <ExcelColumnFilter
+                                        title="Audited resource"
+                                        enableSort
+                                        sortKey="auditable_type"
+                                        currentSortBy={sortBy}
+                                        currentSortDir={sortDirection}
+                                        onSort={handleSort}
+                                    />
+                                </TableColumn>
+                                <TableColumn className="text-xs font-bold text-foreground">
+                                    <ExcelColumnFilter
+                                        title="IP address"
+                                        enableSort
+                                        sortKey="ip_address"
+                                        currentSortBy={sortBy}
+                                        currentSortDir={sortDirection}
+                                        onSort={handleSort}
+                                    />
+                                </TableColumn>
+                                <TableColumn className="text-xs font-bold text-foreground text-right">Details</TableColumn>
                             </TableHeader>
-                            <TableBody>
-                                {auditLogs.data.length === 0 ? (
-                                    <TableRow>
-                                        <TableCell colSpan={6} className="text-center py-10 text-xs text-muted-foreground">
-                                            No audit events match the specified filter criteria.
+                            <TableBody
+                                renderEmptyState={() => (
+                                    <div className="text-center py-10 text-xs text-muted-foreground">
+                                        No audit events match the specified filter criteria.
+                                    </div>
+                                )}
+                            >
+                                {auditLogs.data.map((log, idx) => (
+                                    <TableRow key={log.id} className="hover:bg-muted/40/60">
+                                        <TableCell className="text-xs text-foreground/90 whitespace-nowrap">
+                                            {new Date(log.created_at).toLocaleString('en-US', {
+                                                year: 'numeric',
+                                                month: 'short',
+                                                day: '2-digit',
+                                                hour: '2-digit',
+                                                minute: '2-digit',
+                                                second: '2-digit',
+                                            })}
+                                        </TableCell>
+                                        <TableCell>
+                                            {getActionBadge(log.action)}
+                                        </TableCell>
+                                        <TableCell className="text-xs font-medium text-foreground">
+                                            <div className="flex flex-wrap items-center gap-2">
+                                                <div className="w-6 h-6 rounded-full bg-primary text-white flex items-center justify-center text-[10px] font-bold">
+                                                    {log.user?.name?.charAt(0) || 'S'}
+                                                </div>
+                                                <span>{log.user?.name || 'System Service'}</span>
+                                            </div>
+                                        </TableCell>
+                                        <TableCell className="text-xs text-foreground/90">
+                                            {log.auditable_type ? (
+                                                <span className="font-mono text-[11px] bg-muted/40 px-1.5 py-0.5 rounded-xl border border-border">
+                                                    {log.auditable_type.split('\\').pop()} #{log.auditable_id}
+                                                </span>
+                                            ) : (
+                                                <span className="text-muted-foreground">â€”</span>
+                                            )}
+                                        </TableCell>
+                                        <TableCell className="text-xs text-muted-foreground font-mono">
+                                            {log.ip_address || '127.0.0.1'}
+                                        </TableCell>
+                                        <TableCell className="text-right">
+                                            <Button
+                                                data-tour={idx === 0 ? 'audit-inspect-btn' : undefined}
+                                                size="small"
+                                                variant="secondary"
+                                                onClick={() => openDiffInspector(log)}
+                                                className="h-9 text-xs font-medium gap-1.5 border-border bg-card hover:bg-muted rounded-full px-3"
+                                            >
+                                                <span className="inline-flex items-center gap-1.5">
+                                                    <RiEyeLine className="w-3.5 h-3.5 text-primary" />
+                                                    <span>Inspect</span>
+                                                </span>
+                                            </Button>
                                         </TableCell>
                                     </TableRow>
-                                ) : (
-                                    auditLogs.data.map((log, idx) => (
-                                        <TableRow key={log.id} className="hover:bg-muted/40/60">
-                                            <TableCell className="text-xs text-foreground/90 whitespace-nowrap">
-                                                {new Date(log.created_at).toLocaleString('en-US', {
-                                                    year: 'numeric',
-                                                    month: 'short',
-                                                    day: '2-digit',
-                                                    hour: '2-digit',
-                                                    minute: '2-digit',
-                                                    second: '2-digit',
-                                                })}
-                                            </TableCell>
-                                            <TableCell>
-                                                {getActionBadge(log.action)}
-                                            </TableCell>
-                                            <TableCell className="text-xs font-medium text-foreground">
-                                                <div className="flex flex-wrap items-center gap-2">
-                                                    <div className="w-6 h-6 rounded-full bg-primary text-white flex items-center justify-center text-[10px] font-bold">
-                                                        {log.user?.name?.charAt(0) || 'S'}
-                                                    </div>
-                                                    <span>{log.user?.name || 'System Service'}</span>
-                                                </div>
-                                            </TableCell>
-                                            <TableCell className="text-xs text-foreground/90">
-                                                {log.auditable_type ? (
-                                                    <span className="font-mono text-[11px] bg-muted/40 px-1.5 py-0.5 rounded-xl border border-border">
-                                                        {log.auditable_type.split('\\').pop()} #{log.auditable_id}
-                                                    </span>
-                                                ) : (
-                                                    <span className="text-muted-foreground">â€”</span>
-                                                )}
-                                            </TableCell>
-                                            <TableCell className="text-xs text-muted-foreground font-mono">
-                                                {log.ip_address || '127.0.0.1'}
-                                            </TableCell>
-                                            <TableCell className="text-right">
-                                                <Button
-                                                    data-tour={idx === 0 ? 'audit-inspect-btn' : undefined}
-                                                    size="sm"
-                                                    variant="outline"
-                                                    onClick={() => openDiffInspector(log)}
-                                                    className="h-9 text-xs font-medium gap-1.5 border-border bg-card hover:bg-muted rounded-full px-3"
-                                                >
-                                                    <Eye className="w-3.5 h-3.5 text-primary" />
-                                                    <span>Inspect</span>
-                                                </Button>
-                                            </TableCell>
-                                        </TableRow>
-                                    ))
-                                )}
+                                ))}
                             </TableBody>
                         </Table>
                     </div>
@@ -487,35 +457,39 @@ export default function Index({ auditLogs, filters, stats, distinctActions }: Pr
                                 {auditLogs.links.map((link, idx) => (
                                     <Button
                                         key={idx}
-                                        size="sm"
-                                        variant={link.active ? 'default' : 'outline'}
+                                        size="small"
+                                        variant={link.active ? 'primary' : 'secondary'}
                                         disabled={!link.url}
                                         onClick={() => link.url && router.get(link.url, {}, { preserveState: true })}
-                                        className={`h-9 px-3.5 text-xs rounded-full ${
-                                            link.active ? 'bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs' : 'border-border'
-                                        }`}
-                                        dangerouslySetInnerHTML={{ __html: link.label }}
-                                    />
+                                        className={`h-9 px-3.5 text-xs rounded-full ${link.active ? 'shadow-xs' : 'border-border'}`}
+                                    >
+                                        <span dangerouslySetInnerHTML={{ __html: link.label }} />
+                                    </Button>
                                 ))}
                             </div>
                         </div>
                     )}
-                </CardContent>
-            </Card>
+                </BoardCardContent>
+            </BoardCard>
 
-            {/* Interactive Before/After State Diff Inspector Modal (Shadcn Dialog) */}
-            <Dialog open={diffModalOpen} onOpenChange={setDiffModalOpen}>
-                <DialogContent className="max-w-3xl bg-card border-border text-card-foreground p-6 rounded-2xl max-h-[90vh] overflow-y-auto">
-                    <DialogHeader>
-                        <DialogTitle className="text-base font-bold text-foreground flex items-center gap-2">
-                            <FileDiff className="w-4 h-4 text-primary" />
+            {/* Interactive Before/After State Diff Inspector Modal */}
+            <Modal
+                isOpen={diffModalOpen}
+                onOpenChange={setDiffModalOpen}
+                size="xl"
+                aria-label="Audit event state inspector"
+            >
+                <ModalHeader
+                    title={
+                        <span className="flex items-center gap-2">
+                            <RiFileTransferLine className="w-4 h-4 text-primary" />
                             Audit Event #{selectedLog?.id} State Inspector
-                        </DialogTitle>
-                        <DialogDescription className="text-xs text-muted-foreground">
-                            Immutable ledger state difference recorded for this action.
-                        </DialogDescription>
-                    </DialogHeader>
+                        </span>
+                    }
+                    description="Immutable ledger state difference recorded for this action."
+                />
 
+                <ModalBody>
                     {selectedLog && (
                         <div className="space-y-4 py-2">
                             {/* Metadata Ribbon */}
@@ -561,7 +535,7 @@ export default function Index({ auditLogs, filters, stats, distinctActions }: Pr
                                                     <span className={`font-mono text-[#ff3b30] bg-[#fff5f5] px-2 py-0.5 rounded-xl line-through text-[11px] max-w-xs ${isPhotoField(key) ? '' : 'truncate'}`}>
                                                         {renderAuditValue(key, oldV, selectedLog.action, 'old')}
                                                     </span>
-                                                    <ArrowRight className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+                                                    <RiArrowRightLine className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
                                                     <span className={`font-mono text-primary bg-muted/40 px-2 py-0.5 rounded-xl font-semibold text-[11px] max-w-xs ${isPhotoField(key) ? '' : 'truncate'}`}>
                                                         {renderAuditValue(key, newV, selectedLog.action, 'new')}
                                                     </span>
@@ -579,20 +553,18 @@ export default function Index({ auditLogs, filters, stats, distinctActions }: Pr
                             </div>
                         </div>
                     )}
+                </ModalBody>
 
-                    <DialogFooter className="border-t border-border/60 pt-3 mt-4 flex justify-end">
-                        <Button
-                            variant="outline"
-                            onClick={() => setDiffModalOpen(false)}
-                            className="text-xs font-semibold border-border rounded-xl"
-                        >
-                            Close Inspector
-                        </Button>
-                    </DialogFooter>
-                </DialogContent>
-            </Dialog>
+                <ModalFooter className="border-t border-border/60 pt-3 mt-4">
+                    <Button
+                        variant="secondary"
+                        onClick={() => setDiffModalOpen(false)}
+                        className="text-xs font-semibold border-border rounded-xl"
+                    >
+                        Close Inspector
+                    </Button>
+                </ModalFooter>
+            </Modal>
         </AuthenticatedLayout>
     );
 }
-
-

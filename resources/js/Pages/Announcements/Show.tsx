@@ -1,28 +1,29 @@
 import { useState } from 'react';
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { usePageTour } from '@/Components/TourProvider';
-import { Button } from '@/Components/ui/button';
-import { Badge } from '@/Components/ui/badge';
-import { Card, CardContent } from '@/Components/ui/card';
-import { toast } from 'sonner';
+import { Button, ButtonLink } from '@/Components/boardui/components/base/buttons/button';
+import { Chip } from '@/Components/boardui/components/base/badges/chip';
+import { SegmentedControl, SegmentedControlItem } from '@/Components/boardui/components/base/segmented-control/segmented-control';
+import { BoardCard, BoardCardContent } from '@/Components/board/BoardCard';
+import { toast } from '@/Components/board/toast';
 import axios from 'axios';
 import {
-    ArrowLeft,
-    Clock,
-    FileText,
-    Download,
-    CheckCircle2,
-    Shield,
-    ShieldCheck,
-    AlertTriangle,
-    Bell,
-    Pin,
-    User as UserIcon,
-    ThumbsUp,
-    Heart,
-    PartyPopper,
-} from 'lucide-react';
+    RiArrowLeftLine,
+    RiTimeLine,
+    RiFileTextLine,
+    RiDownloadLine,
+    RiCheckboxCircleLine,
+    RiShieldLine,
+    RiShieldCheckLine,
+    RiAlertLine,
+    RiNotification3Line,
+    RiPushpinLine,
+    RiUserLine,
+    RiThumbUpLine,
+    RiHeartLine,
+    RiSparklingLine,
+} from '@remixicon/react';
 import { AnnouncementItem } from '@/Components/AnnouncementReaderModal';
 
 interface Props {
@@ -99,14 +100,18 @@ export default function AnnouncementsShow({
             <Head title={`${title} - Elhadar Engineering HRMS`} />
 
             <div className="max-w-3xl mx-auto space-y-6">
-                <Button asChild variant="ghost" size="sm" className="-ml-2 gap-1.5 text-muted-foreground hover:text-foreground">
-                    <Link href={route('announcements.index')}>
-                        <ArrowLeft className="w-4 h-4" />
-                        <span>Back to Notice Board</span>
-                    </Link>
+                <Button
+                    type="button"
+                    variant="ghost"
+                    size="small"
+                    leadingIcon={RiArrowLeftLine}
+                    onClick={() => router.visit(route('announcements.index'))}
+                    className="-ml-2 text-muted-foreground hover:text-foreground"
+                >
+                    Back to Notice Board
                 </Button>
 
-                <Card className="rounded-2xl border border-border shadow-xs overflow-hidden bg-card">
+                <BoardCard className="rounded-2xl border border-border shadow-xs overflow-hidden bg-card">
                     {/* Header Banner */}
                     <div
                         data-tour="circular-header"
@@ -120,48 +125,40 @@ export default function AnnouncementsShow({
                         <div className="flex items-center justify-between gap-3 mb-3">
                             <div className="flex items-center gap-2 flex-wrap">
                                 {announcement.priority === 'critical' && (
-                                    <Badge className="bg-red-500/10 text-red-600 border-red-500/20 text-xs font-semibold">
-                                        <AlertTriangle className="w-3 h-3 mr-1" /> Critical Notice
-                                    </Badge>
+                                    <Chip variant="subtle" color="rose" className="text-xs font-semibold">
+                                        <RiAlertLine className="w-3 h-3" />
+                                        <span>Critical Notice</span>
+                                    </Chip>
                                 )}
                                 {announcement.priority === 'important' && (
-                                    <Badge className="bg-amber-500/10 text-amber-600 border-amber-500/20 text-xs font-semibold">
-                                        <Bell className="w-3 h-3 mr-1" /> Important
-                                    </Badge>
+                                    <Chip variant="subtle" color="yellow" className="text-xs font-semibold">
+                                        <RiNotification3Line className="w-3 h-3" />
+                                        <span>Important</span>
+                                    </Chip>
                                 )}
-                                <Badge variant="outline" className="text-xs uppercase text-muted-foreground">
+                                <Chip variant="caption" color="gray" className="text-xs uppercase">
                                     {announcement.category}
-                                </Badge>
+                                </Chip>
                                 {announcement.is_pinned && (
-                                    <Badge variant="outline" className="bg-primary/5 text-primary border-primary/20 text-xs font-semibold">
-                                        <Pin className="w-3 h-3 mr-1" /> Pinned
-                                    </Badge>
+                                    <Chip variant="caption" color="blue" className="text-xs font-semibold">
+                                        <RiPushpinLine className="w-3 h-3" />
+                                        <span>Pinned</span>
+                                    </Chip>
                                 )}
                             </div>
 
                             {hasAmharic && (
-                                <div className="inline-flex items-center rounded-lg border border-border bg-background p-0.5 text-xs">
-                                    <button
-                                        onClick={() => setLang('en')}
-                                        className={`px-3 py-1 rounded-md font-medium transition-all ${
-                                            lang === 'en'
-                                                ? 'bg-primary text-primary-foreground shadow-xs'
-                                                : 'text-muted-foreground hover:text-foreground'
-                                        }`}
-                                    >
-                                        English
-                                    </button>
-                                    <button
-                                        onClick={() => setLang('am')}
-                                        className={`px-3 py-1 rounded-md font-medium transition-all ${
-                                            lang === 'am'
-                                                ? 'bg-primary text-primary-foreground shadow-xs'
-                                                : 'text-muted-foreground hover:text-foreground'
-                                        }`}
-                                    >
-                                        አማርኛ
-                                    </button>
-                                </div>
+                                <SegmentedControl
+                                    aria-label="Language"
+                                    selectedKeys={new Set([lang])}
+                                    onSelectionChange={(keys) => {
+                                        const next = Array.from(keys)[0];
+                                        if (next === 'en' || next === 'am') setLang(next);
+                                    }}
+                                >
+                                    <SegmentedControlItem id="en">English</SegmentedControlItem>
+                                    <SegmentedControlItem id="am">አማርኛ</SegmentedControlItem>
+                                </SegmentedControl>
                             )}
                         </div>
 
@@ -171,7 +168,7 @@ export default function AnnouncementsShow({
 
                         <div className="flex items-center gap-4 text-xs text-muted-foreground mt-3 flex-wrap">
                             <span className="flex items-center gap-1.5">
-                                <Clock className="w-3.5 h-3.5" />
+                                <RiTimeLine className="w-3.5 h-3.5" />
                                 {new Date(announcement.published_at || announcement.created_at).toLocaleDateString('en-US', {
                                     month: 'long',
                                     day: 'numeric',
@@ -180,7 +177,7 @@ export default function AnnouncementsShow({
                             </span>
                             {announcement.creator && (
                                 <span className="flex items-center gap-1.5">
-                                    <UserIcon className="w-3.5 h-3.5" />
+                                    <RiUserLine className="w-3.5 h-3.5" />
                                     <span>Issued by <strong>{announcement.creator.name}</strong> ({announcement.creator.role})</span>
                                 </span>
                             )}
@@ -188,7 +185,7 @@ export default function AnnouncementsShow({
                     </div>
 
                     {/* Content Body */}
-                    <CardContent className="p-6 sm:p-8 space-y-6">
+                    <BoardCardContent className="p-6 sm:p-8 space-y-6">
                         <div data-tour="circular-body" className="space-y-6">
                         <div className="whitespace-pre-line text-sm sm:text-base leading-relaxed text-foreground/90">
                             {content}
@@ -199,7 +196,7 @@ export default function AnnouncementsShow({
                             <div className="p-4 rounded-xl border border-border bg-accent/30 flex items-center justify-between gap-3">
                                 <div className="flex items-center gap-3 min-w-0">
                                     <div className="w-10 h-10 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
-                                        <FileText className="w-5 h-5" />
+                                        <RiFileTextLine className="w-5 h-5" />
                                     </div>
                                     <div className="min-w-0">
                                         <p className="text-xs font-semibold text-foreground truncate">
@@ -208,16 +205,17 @@ export default function AnnouncementsShow({
                                         <p className="text-[11px] text-muted-foreground">Official stamped circular document</p>
                                     </div>
                                 </div>
-                                <a
+                                <ButtonLink
                                     href={announcement.attachment_url}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    download
-                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-medium shrink-0 hover:bg-primary/90 shadow-xs"
+                                    variant="primary"
+                                    size="small"
+                                    leadingIcon={RiDownloadLine}
+                                    className="shrink-0"
                                 >
-                                    <Download className="w-3.5 h-3.5" />
-                                    <span>Download</span>
-                                </a>
+                                    Download
+                                </ButtonLink>
                             </div>
                         )}
                         </div>
@@ -233,9 +231,9 @@ export default function AnnouncementsShow({
                             }`}>
                                 <div className="flex items-start gap-3">
                                     {acknowledged ? (
-                                        <ShieldCheck className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+                                        <RiShieldCheckLine className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                                     ) : (
-                                        <Shield className="w-5 h-5 text-primary shrink-0 mt-0.5" />
+                                        <RiShieldLine className="w-5 h-5 text-primary shrink-0 mt-0.5" />
                                     )}
                                     <div className="flex-1">
                                         <h4 className="text-xs font-bold uppercase tracking-wider">
@@ -248,12 +246,15 @@ export default function AnnouncementsShow({
                                         </p>
                                         {!acknowledged && (
                                             <Button
+                                                type="button"
+                                                variant="primary"
+                                                size="small"
+                                                leadingIcon={RiCheckboxCircleLine}
                                                 onClick={handleAcknowledge}
                                                 disabled={acknowledging}
-                                                className="mt-3 bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold rounded-xl h-8"
+                                                className="mt-3"
                                             >
-                                                <CheckCircle2 className="w-3.5 h-3.5 mr-1.5" />
-                                                <span>{acknowledging ? 'Recording...' : 'I Acknowledge & Confirm Receipt'}</span>
+                                                {acknowledging ? 'Recording...' : 'I Acknowledge & Confirm Receipt'}
                                             </Button>
                                         )}
                                     </div>
@@ -275,24 +276,24 @@ export default function AnnouncementsShow({
                                     const count = reactionCounts[b.key] || 0;
                                     const isSelected = currentReaction === b.key;
                                     return (
-                                        <button
+                                        <Button
                                             key={b.key}
+                                            type="button"
+                                            variant={isSelected ? 'primary' : 'secondary'}
+                                            size="xs"
+                                            aria-pressed={isSelected}
                                             onClick={() => handleReact(b.key)}
-                                            className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium transition-all ${
-                                                isSelected
-                                                    ? 'bg-primary/15 text-primary border border-primary/30 shadow-xs'
-                                                    : 'bg-muted/40 hover:bg-muted border border-border text-foreground/80'
-                                            }`}
+                                            className="rounded-full px-2.5"
                                         >
                                             <span>{b.emoji}</span>
                                             {count > 0 && <span className="font-semibold text-[11px]">{count}</span>}
-                                        </button>
+                                        </Button>
                                     );
                                 })}
                             </div>
                         )}
-                    </CardContent>
-                </Card>
+                    </BoardCardContent>
+                </BoardCard>
             </div>
         </AuthenticatedLayout>
     );

@@ -3,49 +3,45 @@ import { Head, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { usePageTour } from '@/Components/TourProvider';
 import EmptyStateVisual from '@/Components/EmptyStateVisual';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/Components/ui/card';
-import { Badge } from '@/Components/ui/badge';
-import { Label } from '@/Components/ui/label';
+import { BoardCard, BoardCardContent, StatusChip } from '@/Components/board';
+import { Label } from '@/Components/boardui/components/base/input/label';
+import { Checkbox } from '@/Components/boardui/components/base/checkbox/checkbox';
 import {
     SegmentedControl,
     SegmentedControlItem,
 } from '@/Components/boardui/components/base/segmented-control/segmented-control';
 import { Button as BoardUIButton } from '@/Components/boardui/components/base/buttons/button';
 import { Chip as BoardUIChip } from '@/Components/boardui/components/base/badges/chip';
-import { StatusDot as BoardUIStatusDot } from '@/Components/boardui/components/base/badges/status-dot';
 import { Textarea as BoardUITextarea } from '@/Components/boardui/components/base/textarea/textarea';
 import { NumberField as BoardUINumberField } from '@/Components/boardui/components/base/number-field/number-field';
 import {
-    Dialog,
-    DialogContent,
-    DialogHeader,
-    DialogTitle,
-    DialogDescription,
-    DialogFooter,
-} from '@/Components/ui/dialog';
+    Modal,
+    ModalBody,
+    ModalFooter,
+    ModalHeader,
+} from '@/Components/boardui/components/base/modal/modal';
 import {
-    CheckCircle2,
-    XCircle,
-    Clock,
-    CalendarCheck,
-    Calendar,
-    Users,
-    Shield,
-    Phone,
-    FileText,
-    Paperclip,
-    AlertCircle,
-    UserCheck,
-    Building2,
-    Check,
-    X,
-    ExternalLink,
-    Eye,
-    Copy,
-    ChevronRight,
-    Printer,
-} from 'lucide-react';
-import { toast } from 'sonner';
+    RiCheckboxCircleLine,
+    RiCloseCircleLine,
+    RiTimeLine,
+    RiCalendarCheckLine,
+    RiCalendarLine,
+    RiGroupLine,
+    RiShieldLine,
+    RiPhoneLine,
+    RiFileTextLine,
+    RiAttachment2,
+    RiErrorWarningLine,
+    RiUserFollowLine,
+    RiBuilding2Line,
+    RiCheckLine,
+    RiCloseLine,
+    RiExternalLinkLine,
+    RiFileCopyLine,
+    RiArrowRightSLine,
+    RiPrinterLine,
+} from '@remixicon/react';
+import { toast } from '@/Components/board/toast';
 import { formatEthPhone } from '@/lib/utils';
 
 function formatDate(dateStr?: string | null): string {
@@ -333,33 +329,13 @@ export default function LeaveRequests({
     const getStatusBadge = (status: string) => {
         switch (status) {
             case 'Pending':
-                return (
-                    <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">
-                        <BoardUIStatusDot color="yellow" />
-                        <span>Pending Decision</span>
-                    </div>
-                );
+                return <StatusChip status="Pending" label="Pending Decision" />;
             case 'Approved':
-                return (
-                    <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
-                        <BoardUIStatusDot color="green" />
-                        <span>Approved</span>
-                    </div>
-                );
+                return <StatusChip status="Approved" label="Approved" />;
             case 'Rejected':
-                return (
-                    <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-red-500/10 text-red-700 dark:text-red-400 border border-red-500/20">
-                        <span className="w-1.5 h-1.5 rounded-full bg-red-500 shrink-0" />
-                        <span>Rejected</span>
-                    </div>
-                );
+                return <StatusChip status="Rejected" label="Rejected" />;
             case 'Cancelled':
-                return (
-                    <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-muted text-muted-foreground border border-border">
-                        <span className="w-1.5 h-1.5 rounded-full bg-muted-foreground shrink-0" />
-                        <span>Cancelled by Staff</span>
-                    </div>
-                );
+                return <StatusChip status="Cancelled" label="Cancelled by Staff" />;
             default:
                 return null;
         }
@@ -376,11 +352,11 @@ export default function LeaveRequests({
                         <div className="space-y-1">
                             <div className="flex items-center gap-2">
                                 <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#0066cc]/10 text-[#0066cc] dark:text-[#2997ff] border border-[#0066cc]/20">
-                                    <Shield className="w-3 h-3" />
+                                    <RiShieldLine className="w-3 h-3" />
                                     <span>Managerial Authority: {managerInfo.level}</span>
                                 </span>
                                 <span className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
-                                    <Building2 className="w-3 h-3" />
+                                    <RiBuilding2Line className="w-3 h-3" />
                                     <span>{managerInfo.department}</span>
                                 </span>
                             </div>
@@ -420,9 +396,9 @@ export default function LeaveRequests({
                 <div data-tour="manager-leave-tabs" className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <SegmentedControl
                         aria-label="Leave Approval Filter"
-                        selectedKeys={[selectedTab]}
+                        selectedKeys={new Set([selectedTab])}
                         onSelectionChange={(keys) => {
-                            const next = [...(keys as Set<string>)][0] as 'pending' | 'history' | undefined;
+                            const next = [...keys][0] as 'pending' | 'history' | undefined;
                             if (next) setSelectedTab(next);
                         }}
                         className="p-1 rounded-xl bg-muted/80 dark:bg-card border border-border/80 shadow-2xs"
@@ -431,7 +407,7 @@ export default function LeaveRequests({
                             id="pending"
                             className="px-4 py-2 text-xs font-semibold flex items-center gap-2 rounded-lg cursor-pointer"
                         >
-                            <Clock className="w-3.5 h-3.5 text-primary" />
+                            <RiTimeLine className="w-3.5 h-3.5 text-primary" />
                             <span>Pending Review</span>
                             {pendingRequests.total > 0 && (
                                 <span className="ml-1 px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-[#0066cc] text-white">
@@ -443,7 +419,7 @@ export default function LeaveRequests({
                             id="history"
                             className="px-4 py-2 text-xs font-semibold flex items-center gap-2 rounded-lg cursor-pointer"
                         >
-                            <CalendarCheck className="w-3.5 h-3.5 text-primary" />
+                            <RiCalendarCheckLine className="w-3.5 h-3.5 text-primary" />
                             <span>Decision History</span>
                             <span className="ml-1 px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-primary/10 text-primary">
                                 {recentReviews.length}
@@ -452,7 +428,7 @@ export default function LeaveRequests({
                     </SegmentedControl>
 
                     <div className="text-xs text-muted-foreground flex items-center gap-1.5">
-                        <UserCheck className="w-3.5 h-3.5 text-primary" />
+                        <RiUserFollowLine className="w-3.5 h-3.5 text-primary" />
                         <span>
                             Reviewing as: <strong className="text-foreground">{managerInfo.name}</strong> ({managerInfo.position})
                         </span>
@@ -483,8 +459,8 @@ export default function LeaveRequests({
                 {selectedTab === 'pending' && (
                     <div data-tour="manager-leave-queue" className="space-y-4">
                         {pendingRequests.data.length === 0 ? (
-                            <Card className="rounded-2xl border-dashed border-border/80">
-                                <CardContent className="py-14">
+                            <BoardCard className="rounded-2xl border-dashed border-border/80">
+                                <BoardCardContent className="py-14">
                                     <EmptyStateVisual
                                         src="/images/illustrations/empty-leave.png"
                                         alt="Calendar tile with emerald approval checkmark"
@@ -492,12 +468,12 @@ export default function LeaveRequests({
                                         description="There are currently no leave requests awaiting managerial review in your designated operational scope."
                                         size="lg"
                                     />
-                                </CardContent>
-                            </Card>
+                                </BoardCardContent>
+                            </BoardCard>
                         ) : (
                             <div className="space-y-4">
                                 {pendingRequests.data.map((req, idx) => (
-                                    <Card
+                                    <BoardCard
                                         key={req.id}
                                         className="rounded-2xl border border-border/70 hover:border-[#0066cc]/40 transition-all shadow-xs overflow-hidden"
                                     >
@@ -541,7 +517,7 @@ export default function LeaveRequests({
                                                 {/* Column 1: Dates & Duration */}
                                                 <div className="bg-muted/30 dark:bg-muted/10 p-3.5 rounded-xl border border-border/50 space-y-2">
                                                     <div className="font-semibold text-foreground flex items-center gap-1.5">
-                                                        <Calendar className="w-3.5 h-3.5 text-primary" />
+                                                        <RiCalendarLine className="w-3.5 h-3.5 text-primary" />
                                                         <span>Absence Schedule</span>
                                                     </div>
                                                     <div className="space-y-1">
@@ -577,7 +553,7 @@ export default function LeaveRequests({
                                                 {/* Column 2: Relief Coverage & Contact */}
                                                 <div className="bg-muted/30 dark:bg-muted/10 p-3.5 rounded-xl border border-border/50 space-y-2">
                                                     <div className="font-semibold text-foreground flex items-center gap-1.5">
-                                                        <Users className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                                                        <RiGroupLine className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                                                         <span>Relief Handover & Contact</span>
                                                     </div>
                                                     <div className="space-y-1">
@@ -595,7 +571,7 @@ export default function LeaveRequests({
                                                             </div>
                                                         )}
                                                         <div className="text-muted-foreground flex items-center gap-1 pt-0.5">
-                                                            <Phone className="w-3 h-3 text-muted-foreground shrink-0" />
+                                                            <RiPhoneLine className="w-3 h-3 text-muted-foreground shrink-0" />
                                                             <span>
                                                                 Emergency:{' '}
                                                                 <strong className="text-foreground">
@@ -609,7 +585,7 @@ export default function LeaveRequests({
                                                 {/* Column 3: Statutory Entitlement / Balance */}
                                                 <div className="bg-muted/30 dark:bg-muted/10 p-3.5 rounded-xl border border-border/50 space-y-2">
                                                     <div className="font-semibold text-foreground flex items-center gap-1.5">
-                                                        <Shield className="w-3.5 h-3.5 text-amber-500" />
+                                                        <RiShieldLine className="w-3.5 h-3.5 text-amber-500" />
                                                         <span>Annual Leave Balance</span>
                                                     </div>
                                                     <div className="space-y-1">
@@ -628,11 +604,11 @@ export default function LeaveRequests({
                                                         <div className="pt-1 text-[11px]">
                                                             {(req.employee.available_annual_days ?? 16) >= req.requested_days ? (
                                                                 <span className="text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1">
-                                                                    <Check className="w-3 h-3" /> Sufficient annual balance available
+                                                                    <RiCheckLine className="w-3 h-3" /> Sufficient annual balance available
                                                                 </span>
                                                             ) : (
                                                                 <span className="text-amber-600 dark:text-amber-400 font-semibold flex items-center gap-1">
-                                                                    <AlertCircle className="w-3 h-3" /> Exceeds current balance by{' '}
+                                                                    <RiErrorWarningLine className="w-3 h-3" /> Exceeds current balance by{' '}
                                                                     {round(req.requested_days - (req.employee.available_annual_days ?? 16), 1)} days
                                                                 </span>
                                                             )}
@@ -644,7 +620,7 @@ export default function LeaveRequests({
                                             {/* Reason & Handover Notes */}
                                             <div className="bg-card p-3 rounded-xl border border-border/70 space-y-1">
                                                 <div className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1">
-                                                    <FileText className="w-3 h-3" />
+                                                    <RiFileTextLine className="w-3 h-3" />
                                                     <span>Reason for Absence & Operational Handover Notes:</span>
                                                 </div>
                                                 <p className="text-xs text-foreground whitespace-pre-wrap leading-relaxed">
@@ -658,9 +634,9 @@ export default function LeaveRequests({
                                                             rel="noopener noreferrer"
                                                             className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline"
                                                         >
-                                                            <Paperclip className="w-3.5 h-3.5" />
+                                                            <RiAttachment2 className="w-3.5 h-3.5" />
                                                             <span>View Attached Supporting Document</span>
-                                                            <ExternalLink className="w-3 h-3" />
+                                                            <RiExternalLinkLine className="w-3 h-3" />
                                                         </a>
                                                     </div>
                                                 )}
@@ -677,7 +653,7 @@ export default function LeaveRequests({
                                                     onClick={() => openRejectModal(req)}
                                                     className="text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 border-red-200 dark:border-red-900/50"
                                                 >
-                                                    <X className="w-3.5 h-3.5 mr-1" />
+                                                    <RiCloseLine className="w-3.5 h-3.5 mr-1" />
                                                     <span>Reject Application</span>
                                                 </BoardUIButton>
 
@@ -687,12 +663,12 @@ export default function LeaveRequests({
                                                     onClick={() => openApproveModal(req)}
                                                     className="bg-[#0066cc] hover:bg-[#0071e3] text-white shadow-xs"
                                                 >
-                                                    <Check className="w-3.5 h-3.5 mr-1" />
+                                                    <RiCheckLine className="w-3.5 h-3.5 mr-1" />
                                                     <span>Approve Leave</span>
                                                 </BoardUIButton>
                                             </div>
                                         </div>
-                                    </Card>
+                                    </BoardCard>
                                 ))}
                             </div>
                         )}
@@ -703,17 +679,17 @@ export default function LeaveRequests({
                 {selectedTab === 'history' && (
                     <div data-tour="manager-leave-history" className="space-y-4">
                         {recentReviews.length === 0 ? (
-                            <Card className="rounded-2xl border-dashed border-border/80">
-                                <CardContent className="py-16 text-center space-y-2">
+                            <BoardCard className="rounded-2xl border-dashed border-border/80">
+                                <BoardCardContent className="py-16 text-center space-y-2">
                                     <div className="w-12 h-12 rounded-2xl bg-muted text-muted-foreground flex items-center justify-center mx-auto">
-                                        <CalendarCheck className="w-6 h-6" />
+                                        <RiCalendarCheckLine className="w-6 h-6" />
                                     </div>
                                     <h3 className="text-base font-bold text-foreground">No Decision History</h3>
                                     <p className="text-xs text-muted-foreground max-w-sm mx-auto">
                                         Leave requests that have been approved or rejected in your scope will appear here.
                                     </p>
-                                </CardContent>
-                            </Card>
+                                </BoardCardContent>
+                            </BoardCard>
                         ) : (
                             <div className="space-y-3">
                                 {recentReviews.map((req) => (
@@ -793,7 +769,7 @@ export default function LeaveRequests({
 
                                             <div className="flex items-center gap-1 text-[11px] font-semibold text-primary group-hover:text-primary transition-colors pl-1">
                                                 <span>View Record</span>
-                                                <ChevronRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+                                                <RiArrowRightSLine className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
                                             </div>
                                         </div>
                                     </div>
@@ -805,24 +781,24 @@ export default function LeaveRequests({
             </div>
 
             {/* Modal 1: Approve Leave Dialog */}
-            <Dialog open={approveModalOpen} onOpenChange={setApproveModalOpen}>
-                <DialogContent className="max-w-md rounded-2xl p-6">
-                    <DialogHeader className="space-y-1">
-                        <DialogTitle className="text-lg font-bold text-foreground flex items-center gap-2">
-                            <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-                            <span>Approve Leave Application</span>
-                        </DialogTitle>
-                        <DialogDescription className="text-xs text-muted-foreground">
+            <Modal isOpen={approveModalOpen} onOpenChange={setApproveModalOpen} size="md" className="max-h-[90vh]">
+                <ModalHeader
+                    title="Approve Leave Application"
+                    description={
+                        <>
                             Render an official managerial approval for{' '}
                             <strong className="text-foreground">
                                 {requestToApprove?.employee.full_name}
                             </strong>{' '}
                             under statutory regulations.
-                        </DialogDescription>
-                    </DialogHeader>
+                        </>
+                    }
+                    icon={RiCheckboxCircleLine}
+                />
 
+                <ModalBody>
                     {requestToApprove && (
-                        <div className="space-y-4 py-2 text-xs">
+                        <div className="space-y-4 text-xs">
                             <div className="bg-muted/40 p-3 rounded-xl border border-border/60 space-y-1">
                                 <div className="flex justify-between">
                                     <span className="text-muted-foreground">Leave Classification:</span>
@@ -851,30 +827,25 @@ export default function LeaveRequests({
                             </div>
 
                             {/* Deduct Balance Toggle */}
-                            <div className="space-y-2">
-                                <label className="flex items-start gap-2.5 cursor-pointer">
-                                    <input
-                                        type="checkbox"
-                                        checked={deductBalance}
-                                        onChange={(e) => setDeductBalance(e.target.checked)}
-                                        className="mt-0.5 rounded border-border text-[#0066cc] focus:ring-[#0066cc]"
-                                    />
-                                    <div>
-                                        <span className="font-semibold text-foreground text-xs block">
-                                            Deduct from Annual Statutory Rest Balance (Art. 77)
-                                        </span>
-                                        <span className="text-[11px] text-muted-foreground block">
-                                            Uncheck to mark as Excused / Special / Discretionary leave with zero balance deduction.
-                                        </span>
-                                    </div>
-                                </label>
+                            <div className="space-y-1">
+                                <Checkbox
+                                    isSelected={deductBalance}
+                                    onChange={setDeductBalance}
+                                >
+                                    <span className="font-semibold text-foreground text-xs block">
+                                        Deduct from Annual Statutory Rest Balance (Art. 77)
+                                    </span>
+                                </Checkbox>
+                                <span className="text-[11px] text-muted-foreground block pl-6">
+                                    Uncheck to mark as Excused / Special / Discretionary leave with zero balance deduction.
+                                </span>
                             </div>
 
                             {/* Days to deduct input */}
                             {deductBalance && (
                                 <div className="space-y-1.5 pl-6">
-                                    <Label className="text-xs font-medium">Days to Deduct</Label>
                                     <BoardUINumberField
+                                        label="Days to Deduct"
                                         value={daysToDeduct}
                                         onChange={(val) => setDaysToDeduct(val ?? requestToApprove.requested_days)}
                                         minValue={0.5}
@@ -887,8 +858,8 @@ export default function LeaveRequests({
 
                             {/* Approval Remarks */}
                             <div className="space-y-1.5">
-                                <Label className="text-xs font-medium">Approval Notes / Remarks (Optional)</Label>
                                 <BoardUITextarea
+                                    label="Approval Notes / Remarks (Optional)"
                                     value={approvalNotes}
                                     onChange={(val) => setApprovalNotes(val)}
                                     placeholder="Add any instructions, handover acknowledgments, or remarks..."
@@ -898,57 +869,58 @@ export default function LeaveRequests({
                             </div>
                         </div>
                     )}
+                </ModalBody>
 
-                    <DialogFooter className="gap-2 sm:gap-0 pt-2">
-                        <BoardUIButton
-                            variant="secondary"
-                            size="small"
-                            onClick={() => setApproveModalOpen(false)}
-                            disabled={isSubmittingApprove}
-                        >
-                            Cancel
-                        </BoardUIButton>
-                        <BoardUIButton
-                            variant="primary"
-                            size="small"
-                            onClick={handleConfirmApprove}
-                            disabled={isSubmittingApprove}
-                            className="bg-[#0066cc] hover:bg-[#0071e3] text-white"
-                        >
-                            {isSubmittingApprove ? 'Approving...' : 'Confirm Approval'}
-                        </BoardUIButton>
-                    </DialogFooter>
-                </DialogContent>
-            </Dialog>
+                <ModalFooter className="border-t border-border/60 pt-3">
+                    <BoardUIButton
+                        variant="secondary"
+                        size="small"
+                        onClick={() => setApproveModalOpen(false)}
+                        disabled={isSubmittingApprove}
+                    >
+                        Cancel
+                    </BoardUIButton>
+                    <BoardUIButton
+                        variant="primary"
+                        size="small"
+                        onClick={handleConfirmApprove}
+                        disabled={isSubmittingApprove}
+                    >
+                        {isSubmittingApprove ? 'Approving...' : 'Confirm Approval'}
+                    </BoardUIButton>
+                </ModalFooter>
+            </Modal>
 
             {/* Modal 2: Reject Leave Dialog */}
-            <Dialog open={rejectModalOpen} onOpenChange={setRejectModalOpen}>
-                <DialogContent className="max-w-md rounded-2xl p-6">
-                    <DialogHeader className="space-y-1">
-                        <DialogTitle className="text-lg font-bold text-destructive flex items-center gap-2">
-                            <XCircle className="w-5 h-5 text-destructive" />
-                            <span>Reject Leave Application</span>
-                        </DialogTitle>
-                        <DialogDescription className="text-xs text-muted-foreground">
+            <Modal isOpen={rejectModalOpen} onOpenChange={setRejectModalOpen} size="md" className="max-h-[90vh]">
+                <ModalHeader
+                    title="Reject Leave Application"
+                    description={
+                        <>
                             Specify the operational reason for rejecting the leave request from{' '}
                             <strong className="text-foreground">
                                 {requestToReject?.employee.full_name}
                             </strong>
                             . This reason will be shared with the employee and recorded in the audit trail.
-                        </DialogDescription>
-                    </DialogHeader>
+                        </>
+                    }
+                    icon={RiCloseCircleLine}
+                    tone="danger"
+                />
 
+                <ModalBody>
                     {requestToReject && (
-                        <div className="space-y-4 py-2 text-xs">
+                        <div className="space-y-4 text-xs">
                             <div className="bg-red-500/10 dark:bg-red-950/20 p-3 rounded-xl border border-red-500/20 text-red-900 dark:text-red-300">
                                 <strong>Request:</strong> {requestToReject.leave_type} Leave ({requestToReject.requested_days} days from {formatDate(requestToReject.start_date)} to {formatDate(requestToReject.end_date)}).
                             </div>
 
                             <div className="space-y-1.5">
-                                <Label className="text-xs font-semibold text-foreground">
-                                    Operational Rejection Reason <span className="text-destructive">*</span>
+                                <Label isRequired className="text-xs font-semibold text-foreground">
+                                    Operational Rejection Reason
                                 </Label>
                                 <BoardUITextarea
+                                    aria-label="Operational Rejection Reason"
                                     value={rejectionNotes}
                                     onChange={(val) => setRejectionNotes(val)}
                                     placeholder="e.g. Critical project milestone overlapping dates; inadequate handover coverage; please reschedule..."
@@ -962,53 +934,49 @@ export default function LeaveRequests({
                             </div>
                         </div>
                     )}
+                </ModalBody>
 
-                    <DialogFooter className="gap-2 sm:gap-0 pt-2">
-                        <BoardUIButton
-                            variant="secondary"
-                            size="small"
-                            onClick={() => setRejectModalOpen(false)}
-                            disabled={isSubmittingReject}
-                        >
-                            Cancel
-                        </BoardUIButton>
-                        <BoardUIButton
-                            variant="primary"
-                            size="small"
-                            onClick={handleConfirmReject}
-                            disabled={isSubmittingReject || !rejectionNotes.trim()}
-                            className="bg-red-600 hover:bg-red-700 text-white"
-                        >
-                            {isSubmittingReject ? 'Rejecting...' : 'Confirm Rejection'}
-                        </BoardUIButton>
-                    </DialogFooter>
-                </DialogContent>
-            </Dialog>
+                <ModalFooter className="border-t border-border/60 pt-3">
+                    <BoardUIButton
+                        variant="secondary"
+                        size="small"
+                        onClick={() => setRejectModalOpen(false)}
+                        disabled={isSubmittingReject}
+                    >
+                        Cancel
+                    </BoardUIButton>
+                    <BoardUIButton
+                        variant="danger"
+                        size="small"
+                        onClick={handleConfirmReject}
+                        disabled={isSubmittingReject || !rejectionNotes.trim()}
+                    >
+                        {isSubmittingReject ? 'Rejecting...' : 'Confirm Rejection'}
+                    </BoardUIButton>
+                </ModalFooter>
+            </Modal>
 
             {/* Modal 3: Decision Record Detail Modal */}
-            <Dialog open={detailModalOpen} onOpenChange={setDetailModalOpen}>
-                <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl p-6 sm:p-7 pr-10">
-                    <DialogHeader className="space-y-1.5 pb-3 border-b border-border/60">
-                        <div className="flex items-center gap-2 flex-wrap">
-                            {selectedDetailRequest && getStatusBadge(selectedDetailRequest.status)}
-                            {selectedDetailRequest && getLeaveTypeBadge(selectedDetailRequest.leave_type)}
-                            {selectedDetailRequest?.reviewed_at && (
-                                <span className="text-[11px] text-muted-foreground ml-auto">
-                                    Reviewed {formatDateTime(selectedDetailRequest.reviewed_at)}
-                                </span>
-                            )}
-                        </div>
-                        <DialogTitle className="text-xl font-bold tracking-tight text-foreground flex items-center gap-2">
-                            <FileText className="w-5 h-5 text-[#0066cc] dark:text-[#2997ff]" />
-                            <span>Leave Application &amp; Review Record</span>
-                        </DialogTitle>
-                        <DialogDescription className="text-xs text-muted-foreground">
-                            Official statutory audit record for managerial decision rendered under Ethiopian Labour Proclamation No. 1156/2019.
-                        </DialogDescription>
-                    </DialogHeader>
+            <Modal isOpen={detailModalOpen} onOpenChange={setDetailModalOpen} size="xl" className="max-h-[90vh]">
+                <ModalHeader
+                    title="Leave Application & Review Record"
+                    description="Official statutory audit record for managerial decision rendered under Ethiopian Labour Proclamation No. 1156/2019."
+                    icon={RiFileTextLine}
+                >
+                    <div className="mt-2 flex items-center gap-2 flex-wrap">
+                        {selectedDetailRequest && getStatusBadge(selectedDetailRequest.status)}
+                        {selectedDetailRequest && getLeaveTypeBadge(selectedDetailRequest.leave_type)}
+                        {selectedDetailRequest?.reviewed_at && (
+                            <span className="text-[11px] text-muted-foreground ml-auto">
+                                Reviewed {formatDateTime(selectedDetailRequest.reviewed_at)}
+                            </span>
+                        )}
+                    </div>
+                </ModalHeader>
 
+                <ModalBody>
                     {selectedDetailRequest && (
-                        <div className="space-y-4 py-2 text-xs">
+                        <div className="space-y-4 text-xs">
                             {/* 1. Applicant Profile Card */}
                             <div className="p-4 rounded-xl border border-border/70 bg-muted/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                                 <div className="flex items-center gap-3">
@@ -1048,7 +1016,7 @@ export default function LeaveRequests({
                                 {/* Gregorian & Ethiopian Schedule */}
                                 <div className="p-3.5 rounded-xl border border-border/60 bg-card space-y-2">
                                     <div className="font-semibold text-foreground flex items-center gap-1.5 text-xs">
-                                        <Calendar className="w-3.5 h-3.5 text-[#0066cc] dark:text-[#2997ff]" />
+                                        <RiCalendarLine className="w-3.5 h-3.5 text-[#0066cc] dark:text-[#2997ff]" />
                                         <span>Absence Period</span>
                                     </div>
                                     <div className="space-y-1 text-xs">
@@ -1078,7 +1046,7 @@ export default function LeaveRequests({
                                 {/* Relief Handover & Emergency Contact */}
                                 <div className="p-3.5 rounded-xl border border-border/60 bg-card space-y-2">
                                     <div className="font-semibold text-foreground flex items-center gap-1.5 text-xs">
-                                        <Users className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                                        <RiGroupLine className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                                         <span>Relief Handover &amp; Contact</span>
                                     </div>
                                     <div className="space-y-1 text-xs">
@@ -1097,7 +1065,7 @@ export default function LeaveRequests({
                                                     href={`tel:${selectedDetailRequest.contact_phone}`}
                                                     className="font-mono font-semibold text-[#0066cc] dark:text-[#2997ff] hover:underline flex items-center gap-1"
                                                 >
-                                                    <Phone className="w-3 h-3" />
+                                                    <RiPhoneLine className="w-3 h-3" />
                                                     <span>
                                                         {formatEthPhone(selectedDetailRequest.contact_phone) || selectedDetailRequest.contact_phone}
                                                     </span>
@@ -1113,7 +1081,7 @@ export default function LeaveRequests({
                             {/* 3. Operational Reason & Handover Notes */}
                             <div className="p-3.5 rounded-xl border border-border/60 bg-card space-y-1.5">
                                 <div className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
-                                    <FileText className="w-3.5 h-3.5" />
+                                    <RiFileTextLine className="w-3.5 h-3.5" />
                                     <span>Absence Reason &amp; Operational Handover Notes</span>
                                 </div>
                                 <p className="text-xs text-foreground whitespace-pre-wrap leading-relaxed bg-muted/30 p-2.5 rounded-lg border border-border/40">
@@ -1128,9 +1096,9 @@ export default function LeaveRequests({
                                             rel="noopener noreferrer"
                                             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary/10 text-primary hover:bg-primary/20 text-xs font-semibold transition-colors"
                                         >
-                                            <Paperclip className="w-3.5 h-3.5" />
+                                            <RiAttachment2 className="w-3.5 h-3.5" />
                                             <span>View / Download Supporting Attachment</span>
-                                            <ExternalLink className="w-3 h-3 ml-1" />
+                                            <RiExternalLinkLine className="w-3 h-3 ml-1" />
                                         </a>
                                     </div>
                                 )}
@@ -1150,19 +1118,19 @@ export default function LeaveRequests({
                                     <div className="flex items-center gap-2 font-bold text-sm">
                                         {selectedDetailRequest.status === 'Approved' && (
                                             <>
-                                                <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                                                <RiCheckboxCircleLine className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                                                 <span>Decision: Approved</span>
                                             </>
                                         )}
                                         {selectedDetailRequest.status === 'Rejected' && (
                                             <>
-                                                <XCircle className="w-4 h-4 text-red-600 dark:text-red-400" />
+                                                <RiCloseCircleLine className="w-4 h-4 text-red-600 dark:text-red-400" />
                                                 <span>Decision: Rejected</span>
                                             </>
                                         )}
                                         {selectedDetailRequest.status === 'Cancelled' && (
                                             <>
-                                                <AlertCircle className="w-4 h-4 text-muted-foreground" />
+                                                <RiErrorWarningLine className="w-4 h-4 text-muted-foreground" />
                                                 <span>Application Cancelled by Staff</span>
                                             </>
                                         )}
@@ -1207,41 +1175,40 @@ export default function LeaveRequests({
                             </div>
                         </div>
                     )}
+                </ModalBody>
 
-                    <DialogFooter className="flex-col sm:flex-row sm:items-center justify-between gap-2 pt-3 border-t border-border/60">
-                        <div className="flex items-center gap-2">
-                            <BoardUIButton
-                                variant="secondary"
-                                size="small"
-                                onClick={handleCopySummary}
-                                className="flex items-center gap-1.5 text-xs"
-                            >
-                                <Copy className="w-3.5 h-3.5" />
-                                <span>Copy Summary</span>
-                            </BoardUIButton>
-
-                            <BoardUIButton
-                                variant="secondary"
-                                size="small"
-                                onClick={() => window.print()}
-                                className="flex items-center gap-1.5 text-xs"
-                            >
-                                <Printer className="w-3.5 h-3.5" />
-                                <span>Print Record</span>
-                            </BoardUIButton>
-                        </div>
+                <ModalFooter className="border-t border-border/60 pt-3 sm:justify-between">
+                    <div className="flex items-center gap-2">
+                        <BoardUIButton
+                            variant="secondary"
+                            size="small"
+                            leadingIcon={RiFileCopyLine}
+                            onClick={handleCopySummary}
+                            className="text-xs"
+                        >
+                            Copy Summary
+                        </BoardUIButton>
 
                         <BoardUIButton
-                            variant="primary"
+                            variant="secondary"
                             size="small"
-                            onClick={() => setDetailModalOpen(false)}
-                            className="bg-[#0066cc] hover:bg-[#0071e3] text-white"
+                            leadingIcon={RiPrinterLine}
+                            onClick={() => window.print()}
+                            className="text-xs"
                         >
-                            Close Record
+                            Print Record
                         </BoardUIButton>
-                    </DialogFooter>
-                </DialogContent>
-            </Dialog>
+                    </div>
+
+                    <BoardUIButton
+                        variant="primary"
+                        size="small"
+                        onClick={() => setDetailModalOpen(false)}
+                    >
+                        Close Record
+                    </BoardUIButton>
+                </ModalFooter>
+            </Modal>
         </AuthenticatedLayout>
     );
 }

@@ -3,52 +3,62 @@ import { Head, Link, router, useForm } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import InteractiveTour, { TourStep } from '@/Components/InteractiveTour';
 import EmptyStateVisual from '@/Components/EmptyStateVisual';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/Components/ui/card';
-import { Badge } from '@/Components/ui/badge';
-import { Button } from '@/Components/ui/button';
-import { Input } from '@/Components/ui/input';
-import { Textarea } from '@/Components/ui/textarea';
-import { Checkbox } from '@/Components/ui/checkbox';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/Components/ui/tabs';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
-import { toast } from 'sonner';
 import {
-    Dialog,
-    DialogContent,
-    DialogHeader,
-    DialogTitle,
-    DialogDescription,
-    DialogFooter,
-} from '@/Components/ui/dialog';
+    BoardCard,
+    BoardCardContent,
+    BoardCardDescription,
+    BoardCardHeader,
+    BoardCardTitle,
+    StatusChip,
+} from '@/Components/board';
+import { Chip } from '@/Components/boardui/components/base/badges/chip';
+import { Button } from '@/Components/boardui/components/base/buttons/button';
+import { Input } from '@/Components/boardui/components/base/input/input';
+import { NumberField } from '@/Components/boardui/components/base/number-field/number-field';
+import { Textarea } from '@/Components/boardui/components/base/textarea/textarea';
+import { Checkbox } from '@/Components/boardui/components/base/checkbox/checkbox';
+import {
+    SegmentedControl,
+    SegmentedControlItem,
+} from '@/Components/boardui/components/base/segmented-control/segmented-control';
+import { Tabs, TabList, Tab, TabPanel } from '@/Components/boardui/components/base/tabs/tabs';
+import { Select, SelectItem } from '@/Components/boardui/components/base/select/select';
+import {
+    Modal,
+    ModalBody,
+    ModalFooter,
+    ModalHeader,
+} from '@/Components/boardui/components/base/modal/modal';
+import { toast } from '@/Components/board/toast';
 import ViewToggle, { useViewMode } from '@/Components/ViewToggle';
-import { 
-    Table, 
-    TableBody, 
-    TableCell, 
-    TableHead, 
-    TableHeader, 
-    TableRow 
-} from '@/Components/ui/table';
+import {
+    Table,
+    TableBody,
+    TableCell,
+    TableColumn,
+    TableHeader,
+    TableRow,
+} from '@/Components/boardui/components/base/table/table';
 import ExcelColumnFilter from '@/Components/ExcelColumnFilter';
-import { 
-    Search, 
-    Eye, 
-    MinusCircle, 
-    Compass,
-    CalendarCheck,
-    CheckCircle2,
-    XCircle,
-    AlertCircle,
-    Clock,
-    History,
-    Paperclip,
-    ShieldCheck,
-    Check,
-    Calendar,
-    Users,
-    X,
-    Pencil,
-} from 'lucide-react';
+import {
+    RiSearchLine,
+    RiEyeLine,
+    RiIndeterminateCircleLine,
+    RiCompass3Line,
+    RiCalendarCheckLine,
+    RiCheckboxCircleLine,
+    RiCloseCircleLine,
+    RiErrorWarningLine,
+    RiTimeLine,
+    RiHistoryLine,
+    RiAttachment2,
+    RiShieldCheckLine,
+    RiCheckLine,
+    RiCalendarLine,
+    RiGroupLine,
+    RiCloseLine,
+    RiPencilLine,
+} from '@remixicon/react';
 
 const leaveTourSteps: TourStep[] = [
     {
@@ -417,62 +427,37 @@ export default function Index({
             <Head title="Leave Ledger - Elhadar Engineering HRMS" />
 
             {/* Primary Ledger Navigation Tabs */}
-            <Tabs defaultValue={pendingCount > 0 ? 'queue' : 'balances'} className="w-full">
-                <TabsList className="grid w-full sm:w-auto grid-cols-3 p-0 gap-0 mb-6 h-auto overflow-hidden rounded-lg border border-border bg-card divide-x divide-border">
-                    <TabsTrigger
-                        value="balances"
-                        className="group relative flex w-full items-center justify-center gap-2 rounded-none border-0 border-b-2 border-transparent bg-transparent px-4 py-3.5 text-xs sm:text-sm font-medium text-muted-foreground shadow-none transition-colors data-[state=inactive]:hover:bg-muted/30 data-[state=inactive]:hover:text-foreground data-[state=active]:border-primary data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:font-semibold"
-                    >
-                        <span>Staff Balances</span>
-                    </TabsTrigger>
-                    <TabsTrigger
-                        value="queue"
-                        className="group relative flex w-full items-center justify-center gap-2 rounded-none border-0 border-b-2 border-transparent bg-transparent px-4 py-3.5 text-xs sm:text-sm font-medium text-muted-foreground shadow-none transition-colors data-[state=inactive]:hover:bg-muted/30 data-[state=inactive]:hover:text-foreground data-[state=active]:border-primary data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:font-semibold"
-                    >
-                        <span>Pending Requests</span>
-                        {pendingCount > 0 && (
-                            <span className="px-2 py-0.5 rounded-full text-[11px] font-mono bg-destructive text-destructive-foreground font-bold animate-pulse">
-                                {pendingCount}
-                            </span>
-                        )}
-                    </TabsTrigger>
-                    <TabsTrigger
-                        value="history"
-                        className="group relative flex w-full items-center justify-center gap-1.5 rounded-none border-0 border-b-2 border-transparent bg-transparent px-4 py-3.5 text-xs sm:text-sm font-medium text-muted-foreground shadow-none transition-colors data-[state=inactive]:hover:bg-muted/30 data-[state=inactive]:hover:text-foreground data-[state=active]:border-primary data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:font-semibold"
-                    >
-                        <History className="w-3.5 h-3.5 text-muted-foreground transition-colors group-data-[state=active]:text-primary-foreground" />
-                        <span>Decisions History</span>
-                    </TabsTrigger>
-                </TabsList>
+            <Tabs defaultSelectedKey={pendingCount > 0 ? 'queue' : 'balances'} className="w-full">
+                <TabList aria-label="Leave ledger sections" className="mb-4">
+                    <Tab id="balances">Staff Balances</Tab>
+                    <Tab id="queue" count={pendingCount > 0 ? pendingCount : undefined}>
+                        Pending Requests
+                    </Tab>
+                    <Tab id="history" icon={RiHistoryLine}>
+                        Decisions History
+                    </Tab>
+                </TabList>
 
                 {/* TAB 1: STAFF LEAVE BALANCES LEDGER */}
-                <TabsContent value="balances" className="space-y-4 focus-visible:outline-none">
+                <TabPanel id="balances" className="space-y-4">
                     {/* Filter and Command Strip */}
                     <div className="flex flex-wrap items-center justify-between gap-3">
-                        <div className="inline-flex rounded-lg border border-border bg-muted/40 p-1 text-xs">
-                            {[
-                                { id: 'all', label: 'All Active' },
-                                { id: 'Permanent', label: 'Permanent' },
-                                { id: 'Probation', label: 'Probation' },
-                                { id: 'Contract', label: 'Contract' },
-                            ].map((tab) => (
-                                <button
-                                    key={tab.id}
-                                    type="button"
-                                    onClick={() => {
-                                        setStatusFilter(tab.id);
-                                        handleFilter({ status: tab.id });
-                                    }}
-                                    className={`px-3 py-1.5 rounded-md font-medium transition-all ${
-                                        statusFilter === tab.id
-                                            ? 'bg-card text-foreground shadow-2xs font-bold'
-                                            : 'text-muted-foreground hover:text-foreground'
-                                    }`}
-                                >
-                                    {tab.label}
-                                </button>
-                            ))}
-                        </div>
+                        <SegmentedControl
+                            aria-label="Employment status filter"
+                            selectedKeys={new Set([statusFilter])}
+                            onSelectionChange={(keys) => {
+                                const next = Array.from(keys)[0];
+                                if (typeof next === 'string') {
+                                    setStatusFilter(next);
+                                    handleFilter({ status: next });
+                                }
+                            }}
+                        >
+                            <SegmentedControlItem id="all">All Active</SegmentedControlItem>
+                            <SegmentedControlItem id="Permanent">Permanent</SegmentedControlItem>
+                            <SegmentedControlItem id="Probation">Probation</SegmentedControlItem>
+                            <SegmentedControlItem id="Contract">Contract</SegmentedControlItem>
+                        </SegmentedControl>
 
                         <div className="flex items-center gap-2">
                             <span className="text-xs text-muted-foreground hidden sm:inline">
@@ -481,11 +466,10 @@ export default function Index({
                             <Button
                                 type="button"
                                 onClick={() => setIsTourOpen(true)}
-                                variant="outline"
-                                size="sm"
-                                className="border-border bg-card text-foreground hover:bg-muted font-medium text-xs gap-1.5 rounded-lg h-8"
+                                variant="secondary"
+                                size="small"
+                                leadingIcon={RiCompass3Line}
                             >
-                                <Compass className="w-3.5 h-3.5 text-primary" />
                                 <span className="hidden sm:inline">Tour Ledger</span>
                             </Button>
                             <ViewToggle value={viewMode} onChange={setViewMode} />
@@ -493,74 +477,74 @@ export default function Index({
                     </div>
 
                     {/* Search, Department, Workplace Filters */}
-                    <Card data-tour="leave-search" className="border-border bg-card shadow-xs">
-                        <CardContent className="p-3">
+                    <BoardCard data-tour="leave-search" className="border-border bg-card shadow-xs">
+                        <BoardCardContent className="p-3">
                             <div className="flex flex-wrap items-center gap-2.5">
-                                <div className="relative flex-1 min-w-[200px] max-w-sm">
-                                    <Search className="w-4 h-4 absolute left-3 top-2.5 text-muted-foreground" />
+                                <div className="flex items-center gap-1.5 flex-1 min-w-[200px] max-w-sm">
                                     <Input
+                                        aria-label="Search staff leave balances"
                                         placeholder="Search name, file no, position..."
                                         value={search}
-                                        onChange={(e) => setSearch(e.target.value)}
+                                        onChange={setSearch}
                                         onKeyDown={(e) => {
                                             if (e.key === 'Enter') handleFilter({ search });
                                         }}
-                                        className="pl-9 pr-8 bg-muted/50 border-border text-xs h-9 rounded-lg"
+                                        leadingIcon={RiSearchLine}
+                                        className="flex-1"
+                                        fieldClassName="h-9"
                                     />
                                     {search && (
-                                        <button
+                                        <Button
                                             type="button"
+                                            variant="ghost"
+                                            size="xs"
+                                            iconOnly
+                                            leadingIcon={RiCloseLine}
+                                            aria-label="Clear search"
                                             onClick={() => {
                                                 setSearch('');
                                                 handleFilter({ search: '' });
                                             }}
-                                            className="absolute right-2.5 top-2.5 text-muted-foreground hover:text-foreground"
-                                        >
-                                            <X className="w-4 h-4" />
-                                        </button>
+                                        />
                                     )}
                                 </div>
 
                                 <div className="w-44 sm:w-48">
                                     <Select
-                                        value={departmentId.length === 1 ? departmentId[0] : '__all__'}
-                                        onValueChange={(val) => {
+                                        aria-label="Department filter"
+                                        selectedKey={departmentId.length === 1 ? departmentId[0] : '__all__'}
+                                        onSelectionChange={(key) => {
+                                            const val = key == null ? '__all__' : String(key);
                                             const next = val === '__all__' ? [] : [val];
                                             setDepartmentId(next);
                                             handleFilter({ department_id: next });
                                         }}
+                                        triggerClassName="h-9 rounded-lg text-xs"
                                     >
-                                        <SelectTrigger className="w-full h-9 rounded-lg border-border bg-card text-foreground text-xs">
-                                            <SelectValue placeholder="All Departments" />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="__all__">All Departments</SelectItem>
-                                            {departments.map((d) => (
-                                                <SelectItem key={d.id} value={String(d.id)}>{d.name}</SelectItem>
-                                            ))}
-                                        </SelectContent>
+                                        <SelectItem id="__all__">All Departments</SelectItem>
+                                        {departments.map((d) => (
+                                            <SelectItem key={d.id} id={String(d.id)}>{d.name}</SelectItem>
+                                        ))}
                                     </Select>
                                 </div>
 
                                 <div className="w-36 sm:w-40">
                                     <Select
-                                        value={workPlace}
-                                        onValueChange={(val) => {
+                                        aria-label="Workplace filter"
+                                        selectedKey={workPlace}
+                                        onSelectionChange={(key) => {
+                                            const val = key == null ? '__all__' : String(key);
                                             setWorkPlace(val);
                                             handleFilter({ work_place: val });
                                         }}
+                                        triggerClassName="h-9 rounded-lg text-xs"
                                     >
-                                        <SelectTrigger className="w-full h-9 rounded-lg border-border bg-card text-foreground text-xs">
-                                            <SelectValue placeholder="All Workplaces" />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="__all__">All Workplaces</SelectItem>
-                                            <SelectItem value="Head Office">Head Office</SelectItem>
-                                            <SelectItem value="Project">Project Sites</SelectItem>
-                                            {workplaces.filter(w => !['Head Office', 'H.O', 'Project'].includes(w)).map((w) => (
-                                                <SelectItem key={w} value={w}>{w}</SelectItem>
-                                            ))}
-                                        </SelectContent>
+                                        <SelectItem id="__all__">All Workplaces</SelectItem>
+                                        <SelectItem id="Head Office">Head Office</SelectItem>
+                                        <SelectItem id="Project">Project Sites</SelectItem>
+                                        {workplaces.filter(w => !['Head Office', 'H.O', 'Project'].includes(w)).map((w) => (
+                                            <SelectItem key={w} id={w}>{w}</SelectItem>
+                                        ))}
                                     </Select>
                                 </div>
 
@@ -568,7 +552,7 @@ export default function Index({
                                     <Button
                                         type="button"
                                         variant="ghost"
-                                        size="sm"
+                                        size="small"
                                         onClick={() => {
                                             setSearch('');
                                             setDepartmentId([]);
@@ -576,171 +560,160 @@ export default function Index({
                                             setStatusFilter('all');
                                             router.get(route('leave.index'), {}, { preserveState: true, replace: true });
                                         }}
-                                        className="h-9 px-2.5 text-xs text-muted-foreground hover:text-foreground"
+                                        className="text-xs text-muted-foreground hover:text-foreground"
                                     >
                                         Reset filters
                                     </Button>
                                 )}
                             </div>
-                        </CardContent>
-                    </Card>
+                        </BoardCardContent>
+                    </BoardCard>
 
                     {/* Leave Ledger Table */}
-                    <Card data-tour="leave-table" className="border-border bg-card shadow-xs overflow-hidden shadow-sm">
+                    <BoardCard data-tour="leave-table" className="border-border bg-card overflow-hidden shadow-sm">
                         {viewMode === 'table' ? (
-                        <Table>
+                        <Table aria-label="Staff leave balances" selectionMode="none">
                             <TableHeader>
-                                <TableRow>
-                                    <TableHead className="w-24 text-xs font-semibold text-muted-foreground">
-                                        <ExcelColumnFilter
-                                            title="File no"
-                                            enableSort
-                                            sortKey="file_no"
-                                            currentSortBy={sortBy}
-                                            currentSortDir={sortDirection}
-                                            onSort={handleSort}
-                                        />
-                                    </TableHead>
-                                    <TableHead className="text-xs font-semibold text-muted-foreground">
-                                        <ExcelColumnFilter
-                                            title="Staff name"
-                                            enableSort
-                                            sortKey="full_name"
-                                            currentSortBy={sortBy}
-                                            currentSortDir={sortDirection}
-                                            onSort={handleSort}
-                                        />
-                                    </TableHead>
-                                    <TableHead className="text-xs font-semibold text-muted-foreground">
-                                        <ExcelColumnFilter
-                                            title="Department"
-                                            columnKey="department_id"
-                                            options={departments.map((d) => ({ label: d.name, value: String(d.id) }))}
-                                            selectedValues={departmentId}
-                                            onApply={(vals) => { setDepartmentId(vals); handleFilter({ department_id: vals }); }}
-                                            onReset={() => { setDepartmentId([]); handleFilter({ department_id: [] }); }}
-                                            enableSort
-                                            sortKey="department_id"
-                                            currentSortBy={sortBy}
-                                            currentSortDir={sortDirection}
-                                            onSort={handleSort}
-                                        />
-                                    </TableHead>
-                                    <TableHead className="text-xs font-semibold text-muted-foreground">
-                                        <ExcelColumnFilter
-                                            title="Employment date (E.C)"
-                                            enableSort
-                                            sortKey="employment_date_ec"
-                                            currentSortBy={sortBy}
-                                            currentSortDir={sortDirection}
-                                            onSort={handleSort}
-                                        />
-                                    </TableHead>
-                                    <TableHead className="text-center text-xs font-semibold text-muted-foreground" data-tour="col-entitlement">Annual entitlement</TableHead>
-                                    <TableHead className="text-center text-xs font-semibold text-muted-foreground">Carried over</TableHead>
-                                    <TableHead className="text-center text-xs font-semibold text-muted-foreground">Days taken</TableHead>
-                                    <TableHead className="text-center text-xs font-semibold text-muted-foreground">Remaining balance</TableHead>
-                                    <TableHead className="text-right text-xs font-semibold text-muted-foreground"><span className="sr-only">Actions</span></TableHead>
-                                </TableRow>
+                                <TableColumn isRowHeader className="w-24 text-xs font-semibold text-muted-foreground">
+                                    <ExcelColumnFilter
+                                        title="File no"
+                                        enableSort
+                                        sortKey="file_no"
+                                        currentSortBy={sortBy}
+                                        currentSortDir={sortDirection}
+                                        onSort={handleSort}
+                                    />
+                                </TableColumn>
+                                <TableColumn isRowHeader={false} className="text-xs font-semibold text-muted-foreground">
+                                    <ExcelColumnFilter
+                                        title="Staff name"
+                                        enableSort
+                                        sortKey="full_name"
+                                        currentSortBy={sortBy}
+                                        currentSortDir={sortDirection}
+                                        onSort={handleSort}
+                                    />
+                                </TableColumn>
+                                <TableColumn isRowHeader={false} className="text-xs font-semibold text-muted-foreground">
+                                    <ExcelColumnFilter
+                                        title="Department"
+                                        columnKey="department_id"
+                                        options={departments.map((d) => ({ label: d.name, value: String(d.id) }))}
+                                        selectedValues={departmentId}
+                                        onApply={(vals) => { setDepartmentId(vals); handleFilter({ department_id: vals }); }}
+                                        onReset={() => { setDepartmentId([]); handleFilter({ department_id: [] }); }}
+                                        enableSort
+                                        sortKey="department_id"
+                                        currentSortBy={sortBy}
+                                        currentSortDir={sortDirection}
+                                        onSort={handleSort}
+                                    />
+                                </TableColumn>
+                                <TableColumn isRowHeader={false} className="text-xs font-semibold text-muted-foreground">
+                                    <ExcelColumnFilter
+                                        title="Employment date (E.C)"
+                                        enableSort
+                                        sortKey="employment_date_ec"
+                                        currentSortBy={sortBy}
+                                        currentSortDir={sortDirection}
+                                        onSort={handleSort}
+                                    />
+                                </TableColumn>
+                                <TableColumn isRowHeader={false} className="text-center text-xs font-semibold text-muted-foreground" data-tour="col-entitlement">Annual entitlement</TableColumn>
+                                <TableColumn isRowHeader={false} className="text-center text-xs font-semibold text-muted-foreground">Carried over</TableColumn>
+                                <TableColumn isRowHeader={false} className="text-center text-xs font-semibold text-muted-foreground">Days taken</TableColumn>
+                                <TableColumn isRowHeader={false} className="text-center text-xs font-semibold text-muted-foreground">Remaining balance</TableColumn>
+                                <TableColumn isRowHeader={false} className="text-right text-xs font-semibold text-muted-foreground"><span className="sr-only">Actions</span></TableColumn>
                             </TableHeader>
-                            <TableBody>
-                                {employees.data.length === 0 ? (
-                                    <TableRow>
-                                        <TableCell colSpan={9} className="text-center py-12 text-muted-foreground">
-                                            No personnel records found matching your query.
+                            <TableBody
+                                renderEmptyState={() => (
+                                    <div className="text-center py-12 text-muted-foreground">
+                                        No personnel records found matching your query.
+                                    </div>
+                                )}
+                            >
+                                {employees.data.map((emp, index) => (
+                                    <TableRow key={emp.id} id={String(emp.id)} className="hover:bg-muted/40">
+                                        <TableCell className="font-bold text-primary text-xs">
+                                            {emp.file_no}
+                                        </TableCell>
+                                        <TableCell>
+                                            <div className="flex items-center gap-2">
+                                                <div className="font-bold text-foreground text-sm">{emp.full_name}</div>
+                                                {emp.status === 'Probation' && (
+                                                    <Chip variant="caption" color="yellow">Probation</Chip>
+                                                )}
+                                                {emp.status === 'Contract' && (
+                                                    <Chip variant="caption" color="blue">Contract</Chip>
+                                                )}
+                                            </div>
+                                            <div className="text-xs text-muted-foreground">{emp.position}</div>
+                                        </TableCell>
+                                        <TableCell className="text-xs text-foreground/90">
+                                            {emp.department?.name || 'General Operations'}
+                                        </TableCell>
+                                        <TableCell className="text-xs text-muted-foreground">
+                                            {emp.employment_date_ec}
+                                        </TableCell>
+                                        <TableCell className="text-center font-bold text-foreground text-xs">
+                                            {emp.statutory_entitlement} Days
+                                        </TableCell>
+                                        <TableCell className="text-center text-xs text-foreground/80 font-medium">
+                                            {emp.carried_over_days > 0 ? (
+                                                <span className="text-foreground font-semibold">{emp.carried_over_days} Days</span>
+                                            ) : (
+                                                <span className="text-muted-foreground">0 Days</span>
+                                            )}
+                                        </TableCell>
+                                        <TableCell className="text-center text-xs text-muted-foreground">
+                                            {emp.display_taken} Days
+                                        </TableCell>
+                                        <TableCell className="text-center">
+                                            <span
+                                                data-tour={index === 0 ? 'balance-badge' : undefined}
+                                                className={`inline-flex items-center px-2 py-0.5 rounded-xs text-xs font-bold ${
+                                                    emp.display_remaining <= 3 ? 'bg-destructive/10 text-destructive border border-destructive/25' :
+                                                    emp.display_remaining <= 8 ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/25' :
+                                                    'bg-muted/40 text-primary'
+                                                }`}
+                                            >
+                                                {emp.display_remaining} Days
+                                            </span>
+                                        </TableCell>
+                                        <TableCell className="text-right">
+                                            <div className="flex flex-wrap items-center justify-end gap-2">
+                                                <Button
+                                                    data-tour={index === 0 ? 'first-deduct-btn' : undefined}
+                                                    onClick={() => openAdjustModal(emp)}
+                                                    size="xs"
+                                                    leadingIcon={RiIndeterminateCircleLine}
+                                                    className="font-bold"
+                                                >
+                                                    Deduct Leave
+                                                </Button>
+                                                {canManageBalances && (
+                                                    <Button
+                                                        onClick={() => openEditModal(emp)}
+                                                        variant="secondary"
+                                                        size="xs"
+                                                        leadingIcon={RiPencilLine}
+                                                    >
+                                                        Edit
+                                                    </Button>
+                                                )}
+                                                <Button
+                                                    data-tour={index === 0 ? 'first-profile-btn' : undefined}
+                                                    variant="secondary"
+                                                    size="xs"
+                                                    leadingIcon={RiEyeLine}
+                                                    onClick={() => router.visit(route('employees.show', emp.id))}
+                                                >
+                                                    Profile
+                                                </Button>
+                                            </div>
                                         </TableCell>
                                     </TableRow>
-                                ) : (
-                                    employees.data.map((emp, index) => (
-                                        <TableRow key={emp.id} className="hover:bg-muted/40/50">
-                                            <TableCell className="font-bold text-primary text-xs">
-                                                {emp.file_no}
-                                            </TableCell>
-                                            <TableCell>
-                                                <div className="flex items-center gap-2">
-                                                    <div className="font-bold text-foreground text-sm">{emp.full_name}</div>
-                                                    {emp.status === 'Probation' && (
-                                                        <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-medium bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">
-                                                            Probation
-                                                        </span>
-                                                    )}
-                                                    {emp.status === 'Contract' && (
-                                                        <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-medium bg-sky-500/10 text-sky-700 dark:text-sky-400 border border-sky-500/20">
-                                                            Contract
-                                                        </span>
-                                                    )}
-                                                </div>
-                                                <div className="text-xs text-muted-foreground">{emp.position}</div>
-                                            </TableCell>
-                                            <TableCell className="text-xs text-foreground/90">
-                                                {emp.department?.name || 'General Operations'}
-                                            </TableCell>
-                                            <TableCell className="text-xs text-muted-foreground">
-                                                {emp.employment_date_ec}
-                                            </TableCell>
-                                            <TableCell className="text-center font-bold text-foreground text-xs">
-                                                {emp.statutory_entitlement} Days
-                                            </TableCell>
-                                            <TableCell className="text-center text-xs text-foreground/80 font-medium">
-                                                {emp.carried_over_days > 0 ? (
-                                                    <span className="text-foreground font-semibold">{emp.carried_over_days} Days</span>
-                                                ) : (
-                                                    <span className="text-muted-foreground">0 Days</span>
-                                                )}
-                                            </TableCell>
-                                            <TableCell className="text-center text-xs text-muted-foreground">
-                                                {emp.display_taken} Days
-                                            </TableCell>
-                                            <TableCell className="text-center">
-                                                <span 
-                                                    data-tour={index === 0 ? "balance-badge" : undefined}
-                                                    className={`inline-flex items-center px-2 py-0.5 rounded-xs text-xs font-bold ${
-                                                        emp.display_remaining <= 3 ? 'bg-destructive/10 text-destructive border border-destructive/25' :
-                                                        emp.display_remaining <= 8 ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/25' :
-                                                        'bg-muted/40 text-primary'
-                                                    }`}
-                                                >
-                                                    {emp.display_remaining} Days
-                                                </span>
-                                            </TableCell>
-                                            <TableCell className="text-right">
-                                                <div className="flex flex-wrap items-center justify-end gap-2">
-                                                    <Button
-                                                        data-tour={index === 0 ? "first-deduct-btn" : undefined}
-                                                        onClick={() => openAdjustModal(emp)}
-                                                        size="sm"
-                                                        className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs font-bold text-xs h-8 px-2.5 rounded-xs"
-                                                    >
-                                                        <MinusCircle className="w-3.5 h-3.5 mr-1" />
-                                                        Deduct Leave
-                                                    </Button>
-                                                    {canManageBalances && (
-                                                        <Button
-                                                            onClick={() => openEditModal(emp)}
-                                                            variant="outline"
-                                                            size="sm"
-                                                            className="border-border bg-card hover:bg-muted text-foreground font-semibold text-xs h-8 px-2.5 rounded-xs"
-                                                        >
-                                                            <Pencil className="w-3.5 h-3.5 mr-1" />
-                                                            Edit
-                                                        </Button>
-                                                    )}
-                                                    <Link href={route('employees.show', emp.id)}>
-                                                        <Button 
-                                                            data-tour={index === 0 ? "first-profile-btn" : undefined}
-                                                            variant="outline" 
-                                                            size="sm"
-                                                            className="border-border bg-card hover:bg-muted text-primary font-semibold text-xs h-8 px-2.5 rounded-xs"
-                                                        >
-                                                            <Eye className="w-3.5 h-3.5 mr-1" />
-                                                            Profile
-                                                        </Button>
-                                                    </Link>
-                                                </div>
-                                            </TableCell>
-                                        </TableRow>
-                                    ))
-                                )}
+                                ))}
                             </TableBody>
                         </Table>
                         ) : (
@@ -771,9 +744,7 @@ export default function Index({
                                                         {emp.display_remaining} Days
                                                     </span>
                                                     {emp.status === 'Probation' && (
-                                                        <span className="inline-flex items-center px-1.5 py-0.2 rounded-full text-[9px] font-medium bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">
-                                                            Probation
-                                                        </span>
+                                                        <Chip variant="caption" color="yellow">Probation</Chip>
                                                     )}
                                                 </div>
                                             </div>
@@ -805,35 +776,32 @@ export default function Index({
                                                 <Button
                                                     data-tour={index === 0 ? 'first-deduct-btn' : undefined}
                                                     onClick={() => openAdjustModal(emp)}
-                                                    size="sm"
-                                                    className="flex-1 bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs font-bold text-xs h-8 gap-1.5 rounded-xs"
+                                                    size="xs"
+                                                    leadingIcon={RiIndeterminateCircleLine}
+                                                    className="flex-1 font-bold"
                                                 >
-                                                    <MinusCircle className="w-3.5 h-3.5" />
                                                     Deduct Leave
                                                 </Button>
                                                 {canManageBalances && (
                                                     <Button
                                                         onClick={() => openEditModal(emp)}
-                                                        variant="outline"
-                                                        size="sm"
+                                                        variant="secondary"
+                                                        size="xs"
+                                                        leadingIcon={RiPencilLine}
                                                         aria-label={`Edit leave balance for ${emp.full_name}`}
-                                                        className="border-border bg-card hover:bg-muted text-foreground font-semibold text-xs h-8 gap-1.5 rounded-xs"
                                                     >
-                                                        <Pencil className="w-3.5 h-3.5" />
                                                         Edit
                                                     </Button>
                                                 )}
-                                                <Link href={route('employees.show', emp.id)}>
-                                                    <Button
-                                                        data-tour={index === 0 ? 'first-profile-btn' : undefined}
-                                                        variant="outline"
-                                                        size="sm"
-                                                        className="border-border bg-card hover:bg-muted text-primary font-semibold text-xs h-8 gap-1.5 rounded-xs"
-                                                    >
-                                                        <Eye className="w-3.5 h-3.5" />
-                                                        Profile
-                                                    </Button>
-                                                </Link>
+                                                <Button
+                                                    data-tour={index === 0 ? 'first-profile-btn' : undefined}
+                                                    variant="secondary"
+                                                    size="xs"
+                                                    leadingIcon={RiEyeLine}
+                                                    onClick={() => router.visit(route('employees.show', emp.id))}
+                                                >
+                                                    Profile
+                                                </Button>
                                             </div>
                                         </div>
                                     ))
@@ -866,26 +834,26 @@ export default function Index({
                         </div>
                     </div>
                 )}
-            </Card>
-        </TabsContent>
+            </BoardCard>
+        </TabPanel>
 
         {/* TAB 2: PENDING LEAVE REQUESTS QUEUE */}
-        <TabsContent value="queue" className="space-y-6 focus-visible:outline-none">
-            <Card className="border-border bg-card shadow-xs overflow-hidden">
-                <CardHeader className="py-4 px-6 border-b border-border/70 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <TabPanel id="queue" className="space-y-6">
+            <BoardCard className="border-border bg-card shadow-xs overflow-hidden">
+                <BoardCardHeader className="py-4 px-6 border-b border-border/70 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                     <div>
-                        <CardTitle className="text-base sm:text-lg font-bold text-foreground flex items-center gap-2">
-                            <CalendarCheck className="w-5 h-5 text-primary" />
+                        <BoardCardTitle className="text-base sm:text-lg font-bold text-foreground flex items-center gap-2">
+                            <RiCalendarCheckLine className="w-5 h-5 text-primary" />
                             <span>Pending Leave Requests Queue</span>
-                        </CardTitle>
-                        <CardDescription className="text-xs sm:text-sm text-muted-foreground mt-0.5">
+                        </BoardCardTitle>
+                        <BoardCardDescription className="text-xs sm:text-sm text-muted-foreground mt-0.5">
                             Review staff leave applications, evaluate remaining balance, and approve with deduction or as excused leave
-                        </CardDescription>
+                        </BoardCardDescription>
                     </div>
                     <div className="flex items-center gap-2 self-start sm:self-auto">
-                        <Badge variant="outline" className="text-xs font-mono">
+                        <Chip variant="caption" color="neutral" className="font-mono">
                             {pendingRequests.total} Waiting Review
-                        </Badge>
+                        </Chip>
                         {pendingRequests.last_page > 1 && (
                             <div className="flex items-center gap-1 text-xs">
                                 <a
@@ -906,9 +874,9 @@ export default function Index({
                             </div>
                         )}
                     </div>
-                </CardHeader>
+                </BoardCardHeader>
 
-                <CardContent className="p-0">
+                <BoardCardContent className="p-0">
                     {pendingRequests.data.length === 0 ? (
                         <div className="py-14">
                             <EmptyStateVisual
@@ -920,21 +888,19 @@ export default function Index({
                         </div>
                     ) : (
                         <div className="overflow-x-auto">
-                            <Table>
+                            <Table aria-label="Pending leave requests" selectionMode="none">
                                 <TableHeader className="bg-muted/40">
-                                    <TableRow>
-                                        <TableHead className="text-xs font-semibold text-muted-foreground">Staff Member</TableHead>
-                                        <TableHead className="text-xs font-semibold text-muted-foreground">Leave Type</TableHead>
-                                        <TableHead className="text-xs font-semibold text-muted-foreground">Duration &amp; Dates</TableHead>
-                                        <TableHead className="text-xs font-semibold text-muted-foreground">Handover &amp; Contact</TableHead>
-                                        <TableHead className="text-center text-xs font-semibold text-muted-foreground">Current Balance</TableHead>
-                                        <TableHead className="text-xs font-semibold text-muted-foreground">Reason</TableHead>
-                                        <TableHead className="text-right text-xs font-semibold text-muted-foreground">Action</TableHead>
-                                    </TableRow>
+                                    <TableColumn isRowHeader className="text-xs font-semibold text-muted-foreground">Staff Member</TableColumn>
+                                    <TableColumn isRowHeader={false} className="text-xs font-semibold text-muted-foreground">Leave Type</TableColumn>
+                                    <TableColumn isRowHeader={false} className="text-xs font-semibold text-muted-foreground">Duration &amp; Dates</TableColumn>
+                                    <TableColumn isRowHeader={false} className="text-xs font-semibold text-muted-foreground">Handover &amp; Contact</TableColumn>
+                                    <TableColumn isRowHeader={false} className="text-center text-xs font-semibold text-muted-foreground">Current Balance</TableColumn>
+                                    <TableColumn isRowHeader={false} className="text-xs font-semibold text-muted-foreground">Reason</TableColumn>
+                                    <TableColumn isRowHeader={false} className="text-right text-xs font-semibold text-muted-foreground">Action</TableColumn>
                                 </TableHeader>
                                 <TableBody className="divide-y divide-border/60">
                                     {pendingRequests.data.map((req) => (
-                                        <TableRow key={req.id} className="hover:bg-muted/30">
+                                        <TableRow key={req.id} id={String(req.id)} className="hover:bg-muted/30">
                                             <TableCell>
                                                 <div className="font-bold text-foreground text-sm">
                                                     {req.employee?.full_name || 'Staff Member'}
@@ -954,9 +920,9 @@ export default function Index({
                                                 )}
                                             </TableCell>
                                             <TableCell>
-                                                <Badge variant="outline" className="text-xs font-semibold bg-primary/5 text-primary border-primary/20">
+                                                <Chip variant="caption" color="blue">
                                                     {req.leave_type} Leave
-                                                </Badge>
+                                                </Chip>
                                                 {req.attachment_path && (
                                                     <div className="mt-1">
                                                         <a
@@ -965,7 +931,7 @@ export default function Index({
                                                             rel="noreferrer"
                                                             className="inline-flex items-center gap-1 text-[11px] text-primary hover:underline font-medium"
                                                         >
-                                                            <Paperclip className="w-3 h-3" />
+                                                            <RiAttachment2 className="w-3 h-3" />
                                                             <span>Attachment</span>
                                                         </a>
                                                     </div>
@@ -1005,9 +971,9 @@ export default function Index({
                                             </TableCell>
                                             <TableCell className="text-right">
                                                 <Button
-                                                    size="sm"
+                                                    size="xs"
                                                     onClick={() => openReviewModal(req)}
-                                                    className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-xs h-8 px-3 rounded-lg shadow-xs"
+                                                    className="font-semibold"
                                                 >
                                                     Review &amp; Decide
                                                 </Button>
@@ -1018,134 +984,115 @@ export default function Index({
                             </Table>
                         </div>
                     )}
-                </CardContent>
-            </Card>
-        </TabsContent>
+                </BoardCardContent>
+            </BoardCard>
+        </TabPanel>
 
         {/* TAB 3: DECISIONS AUDIT HISTORY */}
-        <TabsContent value="history" className="space-y-6 focus-visible:outline-none">
-            <Card className="border-border bg-card shadow-xs overflow-hidden">
-                <CardHeader className="py-4 px-6 border-b border-border/70">
-                    <CardTitle className="text-base sm:text-lg font-bold text-foreground flex items-center gap-2">
-                        <History className="w-5 h-5 text-primary" />
+        <TabPanel id="history" className="space-y-6">
+            <BoardCard className="border-border bg-card shadow-xs overflow-hidden">
+                <BoardCardHeader className="py-4 px-6 border-b border-border/70">
+                    <BoardCardTitle className="text-base sm:text-lg font-bold text-foreground flex items-center gap-2">
+                        <RiHistoryLine className="w-5 h-5 text-primary" />
                         <span>Recent Leave Decisions History</span>
-                    </CardTitle>
-                    <CardDescription className="text-xs sm:text-sm text-muted-foreground mt-0.5">
+                    </BoardCardTitle>
+                    <BoardCardDescription className="text-xs sm:text-sm text-muted-foreground mt-0.5">
                         Audit trail of approved, rejected, and cancelled leave applications
-                    </CardDescription>
-                </CardHeader>
+                    </BoardCardDescription>
+                </BoardCardHeader>
 
-                <CardContent className="p-0">
+                <BoardCardContent className="p-0">
                     {recentRequests.length === 0 ? (
                         <div className="py-16 text-center text-xs text-muted-foreground">
                             No historic leave decisions recorded yet.
                         </div>
                     ) : (
                         <div className="overflow-x-auto">
-                            <Table>
+                            <Table aria-label="Recent leave decisions history" selectionMode="none">
                                 <TableHeader className="bg-muted/40">
-                                    <TableRow>
-                                        <TableHead className="text-xs font-semibold text-muted-foreground">Staff Member</TableHead>
-                                        <TableHead className="text-xs font-semibold text-muted-foreground">Type &amp; Period</TableHead>
-                                        <TableHead className="text-xs font-semibold text-muted-foreground">Balance Impact</TableHead>
-                                        <TableHead className="text-xs font-semibold text-muted-foreground">Decision</TableHead>
-                                        <TableHead className="text-xs font-semibold text-muted-foreground">Reviewed By</TableHead>
-                                        <TableHead className="text-xs font-semibold text-muted-foreground">Notes</TableHead>
-                                    </TableRow>
+                                    <TableColumn isRowHeader className="text-xs font-semibold text-muted-foreground">Staff Member</TableColumn>
+                                    <TableColumn isRowHeader={false} className="text-xs font-semibold text-muted-foreground">Type &amp; Period</TableColumn>
+                                    <TableColumn isRowHeader={false} className="text-xs font-semibold text-muted-foreground">Balance Impact</TableColumn>
+                                    <TableColumn isRowHeader={false} className="text-xs font-semibold text-muted-foreground">Decision</TableColumn>
+                                    <TableColumn isRowHeader={false} className="text-xs font-semibold text-muted-foreground">Reviewed By</TableColumn>
+                                    <TableColumn isRowHeader={false} className="text-xs font-semibold text-muted-foreground">Notes</TableColumn>
                                 </TableHeader>
                                 <TableBody className="divide-y divide-border/60">
                                     {recentRequests.map((req) => (
-                                                <TableRow key={req.id} className="hover:bg-muted/30">
-                                                    <TableCell>
-                                                        <div className="font-bold text-foreground text-sm">
-                                                            {req.employee?.full_name || 'Staff Member'}
-                                                        </div>
-                                                        <div className="text-xs font-semibold text-primary">
-                                                            {req.employee?.file_no}
-                                                        </div>
-                                                    </TableCell>
-                                                    <TableCell>
-                                                        <div className="text-xs font-semibold text-foreground">
-                                                            {req.leave_type} ({req.requested_days} Days)
-                                                        </div>
-                                                        <div className="text-[11px] font-mono text-muted-foreground">
-                                                            {req.start_date_ec} to {req.end_date_ec}
-                                                        </div>
-                                                    </TableCell>
-                                                    <TableCell>
-                                                        {req.status === 'Approved' ? (
-                                                            req.is_deducted ? (
-                                                                <Badge variant="outline" className="text-xs font-mono bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20">
-                                                                    -{req.days_deducted} days
-                                                                </Badge>
-                                                            ) : (
-                                                                <Badge variant="outline" className="text-xs font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20">
-                                                                    Excused (0 Deduction)
-                                                                </Badge>
-                                                            )
-                                                        ) : (
-                                                            <span className="text-xs text-muted-foreground">—</span>
-                                                        )}
-                                                    </TableCell>
-                                                    <TableCell>
-                                                        <Badge
-                                                            variant={
-                                                                req.status === 'Approved'
-                                                                    ? 'secondary'
-                                                                    : req.status === 'Rejected'
-                                                                    ? 'destructive'
-                                                                    : 'outline'
-                                                            }
-                                                            className={`text-xs px-2.5 py-0.5 font-semibold ${
-                                                                req.status === 'Approved'
-                                                                    ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20'
-                                                                    : req.status === 'Rejected'
-                                                                    ? 'bg-destructive/10 text-destructive border-destructive/25'
-                                                                    : ''
-                                                            }`}
-                                                        >
-                                                            {req.status}
-                                                        </Badge>
-                                                    </TableCell>
-                                                    <TableCell>
-                                                        <div className="text-xs font-medium text-foreground">
-                                                            {req.reviewer?.name || 'HR Administrator'}
-                                                        </div>
-                                                        <div className="text-[10px] text-muted-foreground font-mono">
-                                                            {req.reviewed_at ? new Date(req.reviewed_at).toLocaleDateString() : '—'}
-                                                        </div>
-                                                    </TableCell>
-                                                    <TableCell className="max-w-xs">
-                                                        <p className="text-xs text-muted-foreground truncate" title={req.reviewer_notes || req.reason}>
-                                                            {req.reviewer_notes || req.reason || '—'}
-                                                        </p>
-                                                    </TableCell>
-                                                </TableRow>
-                                            ))}
-                                        </TableBody>
+                                        <TableRow key={req.id} id={String(req.id)} className="hover:bg-muted/30">
+                                            <TableCell>
+                                                <div className="font-bold text-foreground text-sm">
+                                                    {req.employee?.full_name || 'Staff Member'}
+                                                </div>
+                                                <div className="text-xs font-semibold text-primary">
+                                                    {req.employee?.file_no}
+                                                </div>
+                                            </TableCell>
+                                            <TableCell>
+                                                <div className="text-xs font-semibold text-foreground">
+                                                    {req.leave_type} ({req.requested_days} Days)
+                                                </div>
+                                                <div className="text-[11px] font-mono text-muted-foreground">
+                                                    {req.start_date_ec} to {req.end_date_ec}
+                                                </div>
+                                            </TableCell>
+                                            <TableCell>
+                                                {req.status === 'Approved' ? (
+                                                    req.is_deducted ? (
+                                                        <Chip variant="caption" color="yellow" className="font-mono">
+                                                            -{req.days_deducted} days
+                                                        </Chip>
+                                                    ) : (
+                                                        <Chip variant="caption" color="lime">
+                                                            Excused (0 Deduction)
+                                                        </Chip>
+                                                    )
+                                                ) : (
+                                                    <span className="text-xs text-muted-foreground">—</span>
+                                                )}
+                                            </TableCell>
+                                            <TableCell>
+                                                <StatusChip status={req.status} />
+                                            </TableCell>
+                                            <TableCell>
+                                                <div className="text-xs font-medium text-foreground">
+                                                    {req.reviewer?.name || 'HR Administrator'}
+                                                </div>
+                                                <div className="text-[10px] text-muted-foreground font-mono">
+                                                    {req.reviewed_at ? new Date(req.reviewed_at).toLocaleDateString() : '—'}
+                                                </div>
+                                            </TableCell>
+                                            <TableCell className="max-w-xs">
+                                                <p className="text-xs text-muted-foreground truncate" title={req.reviewer_notes || req.reason}>
+                                                    {req.reviewer_notes || req.reason || '—'}
+                                                </p>
+                                            </TableCell>
+                                        </TableRow>
+                                    ))}
+                                </TableBody>
                             </Table>
                         </div>
                     )}
-                </CardContent>
-            </Card>
-        </TabsContent>
+                </BoardCardContent>
+            </BoardCard>
+        </TabPanel>
     </Tabs>
 
-    {/* HR Review Decision Modal (Shadcn UI Dialog) */}
-    <Dialog open={Boolean(selectedRequest)} onOpenChange={(open) => !open && setSelectedRequest(null)}>
-        <DialogContent className="max-w-lg bg-card border-border text-card-foreground p-6 max-h-[90vh] overflow-y-auto rounded-2xl shadow-lg">
-            <DialogHeader>
-                <DialogTitle className="text-base sm:text-lg font-bold text-foreground flex items-center gap-2">
-                    <ShieldCheck className="w-5 h-5 text-primary" />
-                    <span>Review Employee Leave Application</span>
-                </DialogTitle>
-                <DialogDescription className="text-xs sm:text-sm text-muted-foreground mt-0.5">
-                    Determine statutory eligibility, choose deduction treatment, or record rejection reason.
-                </DialogDescription>
-            </DialogHeader>
-
-            {selectedRequest && (
-                <form onSubmit={handleReviewSubmit} className="space-y-4 pt-3">
+    {/* HR Review Decision Modal */}
+    <Modal
+        isOpen={Boolean(selectedRequest)}
+        onOpenChange={(open) => !open && setSelectedRequest(null)}
+        size="lg"
+        className="max-h-[90vh]"
+    >
+        {selectedRequest && (
+            <form onSubmit={handleReviewSubmit} className="flex min-h-0 flex-1 flex-col gap-4">
+                <ModalHeader
+                    title="Review Employee Leave Application"
+                    description="Determine statutory eligibility, choose deduction treatment, or record rejection reason."
+                    icon={RiShieldCheckLine}
+                />
+                <ModalBody className="space-y-4">
                     {/* Staff Dossier Summary Banner */}
                     <div className="p-3.5 bg-muted/40 border border-border/80 rounded-xl space-y-2">
                         <div className="flex items-start justify-between">
@@ -1203,7 +1150,7 @@ export default function Index({
                                         rel="noreferrer"
                                         className="inline-flex items-center gap-1.5 text-xs text-primary hover:underline font-semibold"
                                     >
-                                        <Paperclip className="w-3.5 h-3.5" />
+                                        <RiAttachment2 className="w-3.5 h-3.5" />
                                         <span>View Attached Supporting Document</span>
                                     </a>
                                 </div>
@@ -1213,69 +1160,53 @@ export default function Index({
 
                     {/* Decision Choice */}
                     <div>
-                        <label className="block text-xs font-bold text-foreground mb-2">
+                        <span className="block text-xs font-bold text-foreground mb-2">
                             Administrative Decision <span className="text-destructive">*</span>
-                        </label>
+                        </span>
                         <div className="grid grid-cols-2 gap-3">
-                            <button
+                            <Button
                                 type="button"
+                                variant={reviewData.decision === 'approve' ? 'primary' : 'secondary'}
+                                size="small"
+                                leadingIcon={RiCheckboxCircleLine}
                                 onClick={() => setReviewData('decision', 'approve')}
-                                className={`p-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-2 cursor-pointer transition-all ${
-                                    reviewData.decision === 'approve'
-                                        ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-700 dark:text-emerald-400 shadow-xs'
-                                        : 'border-border bg-card text-muted-foreground hover:bg-muted'
-                                }`}
+                                className="w-full"
                             >
-                                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                                <span>Approve Request</span>
-                            </button>
-                            <button
+                                Approve Request
+                            </Button>
+                            <Button
                                 type="button"
+                                variant={reviewData.decision === 'reject' ? 'danger' : 'secondary'}
+                                size="small"
+                                leadingIcon={RiCloseCircleLine}
                                 onClick={() => setReviewData('decision', 'reject')}
-                                className={`p-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-2 cursor-pointer transition-all ${
-                                    reviewData.decision === 'reject'
-                                        ? 'bg-destructive/15 border-destructive/40 text-destructive shadow-xs'
-                                        : 'border-border bg-card text-muted-foreground hover:bg-muted'
-                                }`}
+                                className="w-full"
                             >
-                                <XCircle className="w-4 h-4 text-destructive" />
-                                <span>Reject Request</span>
-                            </button>
+                                Reject Request
+                            </Button>
                         </div>
                     </div>
 
                     {/* When Approved: Deduction Option */}
                     {reviewData.decision === 'approve' && (
                         <div className="space-y-3 p-3.5 rounded-xl border border-border/80 bg-muted/20">
-                            <div className="flex items-center space-x-2">
-                                <Checkbox
-                                    id="deduct_balance"
-                                    checked={reviewData.deduct_balance}
-                                    onCheckedChange={(checked) => setReviewData('deduct_balance', Boolean(checked))}
-                                />
-                                <label
-                                    htmlFor="deduct_balance"
-                                    className="text-xs font-bold text-foreground cursor-pointer select-none"
-                                >
-                                    Deduct from Annual Leave Balance
-                                </label>
-                            </div>
+                            <Checkbox
+                                isSelected={reviewData.deduct_balance}
+                                onChange={(checked) => setReviewData('deduct_balance', checked)}
+                            >
+                                Deduct from Annual Leave Balance
+                            </Checkbox>
 
                             {reviewData.deduct_balance ? (
-                                <div>
-                                    <label className="block text-xs font-semibold text-foreground mb-1">
-                                        Days to Deduct from Annual Balance
-                                    </label>
-                                    <Input
-                                        type="number"
-                                        step="0.5"
-                                        min="0.5"
-                                        max="60"
-                                        value={reviewData.days_to_deduct}
-                                        onChange={(e) => setReviewData('days_to_deduct', e.target.value)}
-                                        className="bg-background border-border text-foreground text-xs h-9 rounded-xl font-mono"
-                                    />
-                                </div>
+                                <NumberField
+                                    label="Days to Deduct from Annual Balance"
+                                    step={0.5}
+                                    minValue={0.5}
+                                    maxValue={60}
+                                    value={Number(reviewData.days_to_deduct) || 0.5}
+                                    onChange={(val) => setReviewData('days_to_deduct', String(val))}
+                                    fieldClassName="h-9"
+                                />
                             ) : (
                                 <div className="p-3 bg-blue-500/10 border border-blue-500/20 rounded-lg text-xs text-blue-700 dark:text-blue-300">
                                     <strong className="block font-semibold mb-0.5">Approved as Excused / Special Leave</strong>
@@ -1283,227 +1214,185 @@ export default function Index({
                                 </div>
                             )}
 
-                            <div>
-                                <label className="block text-xs font-semibold text-foreground mb-1">
-                                    Reviewer Notes (Optional)
-                                </label>
-                                <Input
-                                    value={reviewData.reviewer_notes}
-                                    onChange={(e) => setReviewData('reviewer_notes', e.target.value)}
-                                    placeholder="e.g. Approved per medical note / Art. 81"
-                                    className="bg-background border-border text-foreground text-xs h-9 rounded-xl"
-                                />
-                            </div>
+                            <Input
+                                label="Reviewer Notes (Optional)"
+                                value={reviewData.reviewer_notes}
+                                onChange={(val) => setReviewData('reviewer_notes', val)}
+                                placeholder="e.g. Approved per medical note / Art. 81"
+                                fieldClassName="h-9"
+                            />
                         </div>
                     )}
 
                     {/* When Rejected: Mandatory Reason */}
                     {reviewData.decision === 'reject' && (
                         <div className="space-y-2 p-3.5 rounded-xl border border-destructive/20 bg-destructive/5">
-                            <label className="block text-xs font-bold text-destructive">
-                                Rejection Reason <span className="text-destructive">*</span>
-                            </label>
                             <Textarea
-                                required
+                                label="Rejection Reason"
+                                isRequired
                                 rows={3}
                                 value={reviewData.reviewer_notes}
-                                onChange={(e) => setReviewData('reviewer_notes', e.target.value)}
+                                onChange={(val) => setReviewData('reviewer_notes', val)}
                                 placeholder="Explain to the employee why this leave request cannot be approved at this time..."
-                                className="w-full rounded-xl border border-destructive/30 bg-background text-foreground p-3 text-xs leading-relaxed focus-visible:ring-1 focus-visible:ring-destructive"
+                                isInvalid={Boolean(reviewErrors.reviewer_notes)}
+                                hint={reviewErrors.reviewer_notes}
                             />
-                            {reviewErrors.reviewer_notes && (
-                                <p className="text-xs text-destructive font-medium">{reviewErrors.reviewer_notes}</p>
-                            )}
                         </div>
                     )}
+                </ModalBody>
 
-                    <DialogFooter className="flex justify-end gap-2 pt-3 border-t border-border/70">
+                <ModalFooter className="border-t border-border/70 pt-3">
+                    <Button
+                        type="button"
+                        variant="secondary"
+                        size="small"
+                        onClick={() => setSelectedRequest(null)}
+                    >
+                        Cancel
+                    </Button>
+                    <Button
+                        type="submit"
+                        variant={reviewData.decision === 'reject' ? 'danger' : 'primary'}
+                        size="small"
+                        disabled={reviewProcessing}
+                    >
+                        {reviewProcessing ? 'Saving Decision...' : reviewData.decision === 'approve' ? 'Confirm Approval' : 'Confirm Rejection'}
+                    </Button>
+                </ModalFooter>
+            </form>
+        )}
+    </Modal>
+
+            {/* Deduct Leave Modal */}
+            <Modal
+                isOpen={Boolean(selectedStaff)}
+                onOpenChange={(open) => !open && setSelectedStaff(null)}
+                size="md"
+                className="max-h-[90vh]"
+            >
+                <form onSubmit={handleDeductSubmit} className="flex min-h-0 flex-1 flex-col gap-4">
+                    <ModalHeader
+                        title="Record Taken Annual Leave"
+                        description={`${selectedStaff?.full_name ?? ''} (${selectedStaff?.file_no ?? ''})`}
+                        icon={RiIndeterminateCircleLine}
+                    />
+                    <ModalBody className="space-y-4">
+                        <div className="p-3 bg-muted/40 border border-border rounded-lg text-xs flex justify-between">
+                            <span className="text-muted-foreground">Current Remaining Balance:</span>
+                            <span className="font-bold text-primary">{selectedStaff?.display_remaining} Working Days</span>
+                        </div>
+
+                        <NumberField
+                            label="Number of Days Deducted"
+                            isRequired
+                            step={0.5}
+                            minValue={0.5}
+                            maxValue={60}
+                            value={Number(data.days_deducted) || 0.5}
+                            onChange={(val) => setData('days_deducted', String(val))}
+                            isInvalid={Boolean(errors.days_deducted)}
+                            hint={errors.days_deducted}
+                            fieldClassName="h-10"
+                        />
+
+                        <Input
+                            label="Leave Reason / Description"
+                            value={data.reason}
+                            onChange={(val) => setData('reason', val)}
+                            placeholder="e.g. Annual Vacation, Family Affairs"
+                            fieldClassName="h-10"
+                        />
+                    </ModalBody>
+
+                    <ModalFooter className="border-t border-border/60 pt-3">
                         <Button
                             type="button"
-                            variant="outline"
-                            onClick={() => setSelectedRequest(null)}
-                            className="text-xs border-border rounded-xl h-9"
+                            variant="secondary"
+                            size="small"
+                            onClick={() => setSelectedStaff(null)}
                         >
                             Cancel
                         </Button>
                         <Button
                             type="submit"
-                            disabled={reviewProcessing}
-                            className={`text-xs font-semibold rounded-xl h-9 shadow-xs text-white ${
-                                reviewData.decision === 'approve'
-                                    ? 'bg-emerald-600 hover:bg-emerald-700'
-                                    : 'bg-destructive hover:bg-destructive/90'
-                            }`}
+                            size="small"
+                            disabled={processing}
                         >
-                            {reviewProcessing ? 'Saving Decision...' : reviewData.decision === 'approve' ? 'Confirm Approval' : 'Confirm Rejection'}
+                            {processing ? 'Recording...' : 'Deduct Days'}
                         </Button>
-                    </DialogFooter>
+                    </ModalFooter>
                 </form>
-            )}
-        </DialogContent>
-    </Dialog>
-
-            {/* Deduct Leave Modal (Shadcn Dialog) */}
-            <Dialog open={Boolean(selectedStaff)} onOpenChange={(open) => !open && setSelectedStaff(null)}>
-                <DialogContent className="max-w-md bg-card border-border text-card-foreground p-6 max-h-[90vh] overflow-y-auto">
-                    <DialogHeader>
-                        <DialogTitle className="text-base font-bold text-foreground flex items-center gap-2">
-                            <MinusCircle className="w-4 h-4 text-primary" />
-                            Record Taken Annual Leave
-                        </DialogTitle>
-                        <DialogDescription className="text-xs text-primary font-semibold">
-                            {selectedStaff?.full_name} ({selectedStaff?.file_no})
-                        </DialogDescription>
-                    </DialogHeader>
-
-                    <form onSubmit={handleDeductSubmit} className="space-y-4 pt-2">
-                        <div className="p-3 bg-muted/40 border border-border rounded-xs text-xs flex justify-between">
-                            <span className="text-muted-foreground">Current Remaining Balance:</span>
-                            <span className="font-bold text-primary">{selectedStaff?.display_remaining} Working Days</span>
-                        </div>
-
-                        <div>
-                            <label className="block text-xs font-bold text-foreground mb-1">
-                                Number of Days Deducted <span className="text-[#de2828]">*</span>
-                            </label>
-                            <Input
-                                type="number"
-                                step="0.5"
-                                min="0.5"
-                                max="60"
-                                required
-                                value={data.days_deducted}
-                                onChange={(e) => setData('days_deducted', e.target.value)}
-                                className="bg-background border-input text-foreground text-xs h-10"
-                            />
-                            {errors.days_deducted && (
-                                <p className="text-xs text-[#de2828] mt-1">{errors.days_deducted}</p>
-                            )}
-                        </div>
-
-                        <div>
-                            <label className="block text-xs font-bold text-foreground mb-1">
-                                Leave Reason / Description
-                            </label>
-                            <Input
-                                value={data.reason}
-                                onChange={(e) => setData('reason', e.target.value)}
-                                placeholder="e.g. Annual Vacation, Family Affairs"
-                                className="bg-background border-input text-foreground text-xs h-10"
-                            />
-                        </div>
-
-                        <DialogFooter className="flex justify-end gap-2 pt-2 border-t border-border/60">
-                            <Button
-                                type="button"
-                                variant="outline"
-                                onClick={() => setSelectedStaff(null)}
-                                className="text-xs border-border rounded-xs"
-                            >
-                                Cancel
-                            </Button>
-                            <Button
-                                type="submit"
-                                disabled={processing}
-                                className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs text-xs font-bold uppercase rounded-xs"
-                            >
-                                {processing ? 'Recording...' : 'Deduct Days'}
-                            </Button>
-                        </DialogFooter>
-                    </form>
-                </DialogContent>
-            </Dialog>
+            </Modal>
 
             {/* Edit Leave Balance Modal (HR/SysAdmin only) */}
             {canManageBalances && (
-                <Dialog
-                    open={Boolean(selectedEditStaff)}
+                <Modal
+                    isOpen={Boolean(selectedEditStaff)}
                     onOpenChange={(open) => {
                         if (!open) {
                             setSelectedEditStaff(null);
                             clearEditErrors();
                         }
                     }}
+                    size="lg"
+                    className="max-h-[90vh]"
                 >
-                    <DialogContent className="max-w-xl bg-card border-border text-card-foreground p-6 max-h-[90vh] overflow-y-auto rounded-2xl shadow-lg">
-                        <DialogHeader>
-                            <DialogTitle className="text-base sm:text-lg font-bold text-foreground flex items-center gap-2">
-                                <Pencil className="w-4 h-4 text-primary" />
-                                Edit Leave Balance
-                            </DialogTitle>
-                            <DialogDescription className="text-xs sm:text-sm text-muted-foreground">
-                                {selectedEditStaff?.full_name} ({selectedEditStaff?.file_no})
-                                {selectedEditStaff?.department?.name ? ` · ${selectedEditStaff.department.name}` : ''}
-                                {` · ${currentYear} Leave Year`}
-                            </DialogDescription>
-                        </DialogHeader>
-
-                        <form onSubmit={handleEditSubmit} className="space-y-4 pt-2">
+                    <form onSubmit={handleEditSubmit} className="flex min-h-0 flex-1 flex-col gap-4">
+                        <ModalHeader
+                            title="Edit Leave Balance"
+                            description={`${selectedEditStaff?.full_name ?? ''} (${selectedEditStaff?.file_no ?? ''})${
+                                selectedEditStaff?.department?.name ? ` · ${selectedEditStaff.department.name}` : ''
+                            } · ${currentYear} Leave Year`}
+                            icon={RiPencilLine}
+                        />
+                        <ModalBody className="space-y-4">
                             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                                <div>
-                                    <label htmlFor="edit-entitled-days" className="block text-xs font-bold text-foreground mb-1">
-                                        Statutory Entitlement <span className="text-destructive">*</span>
-                                    </label>
-                                    <Input
-                                        id="edit-entitled-days"
-                                        type="number"
-                                        step="0.5"
-                                        min="0"
-                                        max="100"
-                                        required
-                                        value={editData.entitled_days}
-                                        onChange={(e) => setEditData('entitled_days', e.target.value)}
-                                        className="bg-background border-input text-foreground text-xs h-10 tabular-nums"
-                                    />
-                                    {editErrors.entitled_days && (
-                                        <p className="text-xs text-destructive mt-1">{editErrors.entitled_days}</p>
-                                    )}
-                                </div>
+                                <NumberField
+                                    id="edit-entitled-days"
+                                    label="Statutory Entitlement"
+                                    isRequired
+                                    step={0.5}
+                                    minValue={0}
+                                    maxValue={100}
+                                    value={Number(editData.entitled_days) || 0}
+                                    onChange={(val) => setEditData('entitled_days', String(val))}
+                                    isInvalid={Boolean(editErrors.entitled_days)}
+                                    hint={editErrors.entitled_days}
+                                    fieldClassName="h-10"
+                                />
 
-                                <div>
-                                    <label htmlFor="edit-carried-days" className="block text-xs font-bold text-foreground mb-1">
-                                        Carried Over <span className="text-destructive">*</span>
-                                    </label>
-                                    <Input
-                                        id="edit-carried-days"
-                                        type="number"
-                                        step="0.5"
-                                        min="0"
-                                        max="100"
-                                        required
-                                        value={editData.carried_over_days}
-                                        onChange={(e) => setEditData('carried_over_days', e.target.value)}
-                                        className="bg-background border-input text-foreground text-xs h-10 tabular-nums"
-                                    />
-                                    {selectedEditStaff?.max_carryover !== undefined && (
-                                        <p className="text-[11px] text-muted-foreground mt-1">
-                                            Statutory cap: {formatDays(selectedEditStaff.max_carryover)} days
-                                        </p>
-                                    )}
-                                    {editErrors.carried_over_days && (
-                                        <p className="text-xs text-destructive mt-1">{editErrors.carried_over_days}</p>
-                                    )}
-                                </div>
+                                <NumberField
+                                    id="edit-carried-days"
+                                    label="Carried Over"
+                                    isRequired
+                                    step={0.5}
+                                    minValue={0}
+                                    maxValue={100}
+                                    value={Number(editData.carried_over_days) || 0}
+                                    onChange={(val) => setEditData('carried_over_days', String(val))}
+                                    isInvalid={Boolean(editErrors.carried_over_days)}
+                                    hint={
+                                        editErrors.carried_over_days ||
+                                        (selectedEditStaff?.max_carryover !== undefined
+                                            ? `Statutory cap: ${formatDays(selectedEditStaff.max_carryover)} days`
+                                            : undefined)
+                                    }
+                                    fieldClassName="h-10"
+                                />
 
-                                <div>
-                                    <label htmlFor="edit-taken-days" className="block text-xs font-bold text-foreground mb-1">
-                                        Days Taken <span className="text-destructive">*</span>
-                                    </label>
-                                    <Input
-                                        id="edit-taken-days"
-                                        type="number"
-                                        step="0.5"
-                                        min="0"
-                                        max="100"
-                                        required
-                                        value={editData.taken_days}
-                                        onChange={(e) => setEditData('taken_days', e.target.value)}
-                                        className="bg-background border-input text-foreground text-xs h-10 tabular-nums"
-                                    />
-                                    {editErrors.taken_days && (
-                                        <p className="text-xs text-destructive mt-1">{editErrors.taken_days}</p>
-                                    )}
-                                </div>
+                                <NumberField
+                                    id="edit-taken-days"
+                                    label="Days Taken"
+                                    isRequired
+                                    step={0.5}
+                                    minValue={0}
+                                    maxValue={100}
+                                    value={Number(editData.taken_days) || 0}
+                                    onChange={(val) => setEditData('taken_days', String(val))}
+                                    isInvalid={Boolean(editErrors.taken_days)}
+                                    hint={editErrors.taken_days}
+                                    fieldClassName="h-10"
+                                />
                             </div>
 
                             <div className="flex items-center justify-between rounded-xl border border-border bg-muted/30 px-4 py-3">
@@ -1521,83 +1410,77 @@ export default function Index({
                             {((parseFloat(editData.entitled_days) || 0) > (selectedEditStaff?.statutory_entitlement ?? 0) ||
                                 (selectedEditStaff?.max_carryover !== undefined && (parseFloat(editData.carried_over_days) || 0) > selectedEditStaff.max_carryover)) && (
                                 <div className="flex items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-700 dark:text-amber-400">
-                                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                                    <RiErrorWarningLine className="w-4 h-4 shrink-0 mt-0.5" />
                                     <span>
                                         This entry exceeds the statutory entitlement or 2-year carryover cap. Saving is still allowed for authorized HR corrections and will be recorded in the audit history.
                                     </span>
                                 </div>
                             )}
 
-                            <div>
-                                <label htmlFor="edit-adjustment-reason" className="block text-xs font-bold text-foreground mb-1">
-                                    Reason for Adjustment <span className="text-destructive">*</span>
-                                </label>
-                                <Textarea
-                                    id="edit-adjustment-reason"
-                                    required
-                                    maxLength={500}
-                                    rows={3}
-                                    value={editData.reason}
-                                    onChange={(e) => setEditData('reason', e.target.value)}
-                                    placeholder="e.g. Correcting imported legacy balance, approved carryover correction, data entry fix..."
-                                    className="bg-background border-input text-foreground text-xs min-h-[84px]"
-                                />
-                                {editErrors.reason && (
-                                    <p className="text-xs text-destructive mt-1">{editErrors.reason}</p>
-                                )}
-                            </div>
+                            <Textarea
+                                id="edit-adjustment-reason"
+                                label="Reason for Adjustment"
+                                isRequired
+                                maxLength={500}
+                                rows={3}
+                                value={editData.reason}
+                                onChange={(val) => setEditData('reason', val)}
+                                placeholder="e.g. Correcting imported legacy balance, approved carryover correction, data entry fix..."
+                                isInvalid={Boolean(editErrors.reason)}
+                                hint={editErrors.reason}
+                            />
 
-                            <DialogFooter className="flex justify-end gap-2 pt-2 border-t border-border/60">
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    onClick={() => {
-                                        setSelectedEditStaff(null);
-                                        clearEditErrors();
-                                    }}
-                                    className="text-xs border-border rounded-xs"
-                                >
-                                    Cancel
-                                </Button>
-                                <Button
-                                    type="submit"
-                                    disabled={editProcessing}
-                                    className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs text-xs font-bold uppercase rounded-xs"
-                                >
-                                    {editProcessing ? 'Saving...' : 'Save Balance'}
-                                </Button>
-                            </DialogFooter>
-                        </form>
-
-                        {selectedEditStaff?.balance_adjustments && selectedEditStaff.balance_adjustments.length > 0 && (
-                            <div className="border-t border-border/60 pt-4 mt-4">
-                                <div className="flex items-center gap-2 mb-2">
-                                    <History className="w-3.5 h-3.5 text-muted-foreground" />
-                                    <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                                        Recent Adjustment History
-                                    </h4>
-                                </div>
-                                <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
-                                    {selectedEditStaff.balance_adjustments.map((adj) => (
-                                        <div key={adj.id} className="rounded-lg border border-border/70 bg-muted/20 px-3 py-2 text-xs">
-                                            <div className="flex items-center justify-between gap-2">
-                                                <span className="font-semibold text-foreground">{adj.adjusted_by}</span>
-                                                <span className="text-[11px] text-muted-foreground">{adj.created_at}</span>
+                            {selectedEditStaff?.balance_adjustments && selectedEditStaff.balance_adjustments.length > 0 && (
+                                <div className="border-t border-border/60 pt-4 mt-2">
+                                    <div className="flex items-center gap-2 mb-2">
+                                        <RiHistoryLine className="w-3.5 h-3.5 text-muted-foreground" />
+                                        <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                                            Recent Adjustment History
+                                        </h4>
+                                    </div>
+                                    <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
+                                        {selectedEditStaff.balance_adjustments.map((adj) => (
+                                            <div key={adj.id} className="rounded-lg border border-border/70 bg-muted/20 px-3 py-2 text-xs">
+                                                <div className="flex items-center justify-between gap-2">
+                                                    <span className="font-semibold text-foreground">{adj.adjusted_by}</span>
+                                                    <span className="text-[11px] text-muted-foreground">{adj.created_at}</span>
+                                                </div>
+                                                <p className="text-[11px] text-muted-foreground mt-1">
+                                                    Entitled {formatDays(adj.old.entitled_days)} → {formatDays(adj.new.entitled_days)}
+                                                    {' · '}Carried {formatDays(adj.old.carried_over_days)} → {formatDays(adj.new.carried_over_days)}
+                                                    {' · '}Taken {formatDays(adj.old.taken_days)} → {formatDays(adj.new.taken_days)}
+                                                    {' · '}Remaining {formatDays(adj.old.remaining_days)} → {formatDays(adj.new.remaining_days)}
+                                                </p>
+                                                <p className="text-[11px] text-foreground/80 mt-1">“{adj.reason}”</p>
                                             </div>
-                                            <p className="text-[11px] text-muted-foreground mt-1">
-                                                Entitled {formatDays(adj.old.entitled_days)} → {formatDays(adj.new.entitled_days)}
-                                                {' · '}Carried {formatDays(adj.old.carried_over_days)} → {formatDays(adj.new.carried_over_days)}
-                                                {' · '}Taken {formatDays(adj.old.taken_days)} → {formatDays(adj.new.taken_days)}
-                                                {' · '}Remaining {formatDays(adj.old.remaining_days)} → {formatDays(adj.new.remaining_days)}
-                                            </p>
-                                            <p className="text-[11px] text-foreground/80 mt-1">“{adj.reason}”</p>
-                                        </div>
-                                    ))}
+                                        ))}
+                                    </div>
                                 </div>
-                            </div>
-                        )}
-                    </DialogContent>
-                </Dialog>
+                            )}
+                        </ModalBody>
+
+                        <ModalFooter className="border-t border-border/60 pt-3">
+                            <Button
+                                type="button"
+                                variant="secondary"
+                                size="small"
+                                onClick={() => {
+                                    setSelectedEditStaff(null);
+                                    clearEditErrors();
+                                }}
+                            >
+                                Cancel
+                            </Button>
+                            <Button
+                                type="submit"
+                                size="small"
+                                disabled={editProcessing}
+                            >
+                                {editProcessing ? 'Saving...' : 'Save Balance'}
+                            </Button>
+                        </ModalFooter>
+                    </form>
+                </Modal>
             )}
 
             {/* Interactive Element-Spotlight Joyride Tour */}

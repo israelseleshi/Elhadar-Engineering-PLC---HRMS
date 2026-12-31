@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Button } from '@/Components/ui/button';
-import { Bell, X, ShieldCheck } from 'lucide-react';
+import { Button } from '@/Components/boardui/components/base/buttons/button';
+import { RiNotification3Line, RiCloseLine, RiShieldCheckLine } from '@remixicon/react';
 import axios from 'axios';
-import { toast } from 'sonner';
+import { toast } from '@/Components/board/toast';
 
 export default function WebPushBanner() {
     const [visible, setVisible] = useState(false);
@@ -75,10 +75,10 @@ export default function WebPushBanner() {
     if (!visible) return null;
 
     return (
-        <div className="mb-4 p-3.5 sm:p-4 rounded-2xl bg-gradient-to-r from-primary/[0.08] via-primary/[0.04] to-background border border-primary/20 shadow-sm flex items-center justify-between gap-3 animate-in fade-in-50 slide-in-from-top-2">
+        <div className="mb-4 p-3.5 sm:p-4 rounded-2xl bg-gradient-to-r from-primary/[0.08] via-primary/[0.04] to-background border border-primary/20 shadow-sm flex items-center justify-between gap-3 transition-all duration-200">
             <div className="flex items-center gap-3 min-w-0">
                 <div className="w-9 h-9 rounded-xl bg-primary text-primary-foreground flex items-center justify-center shrink-0 shadow-xs">
-                    <Bell className="w-4 h-4" />
+                    <RiNotification3Line className="w-4 h-4" />
                 </div>
                 <div className="min-w-0">
                     <h4 className="text-xs sm:text-sm font-semibold text-foreground tracking-tight">
@@ -92,21 +92,25 @@ export default function WebPushBanner() {
 
             <div className="flex items-center gap-2 shrink-0">
                 <Button
-                    size="sm"
+                    type="button"
+                    size="small"
                     onClick={handleEnable}
                     disabled={requesting}
-                    className="bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold rounded-xl h-8 px-3 shadow-xs"
+                    leadingIcon={RiShieldCheckLine}
+                    className="rounded-xl shadow-xs"
                 >
-                    <ShieldCheck className="w-3.5 h-3.5 mr-1" />
-                    <span>{requesting ? 'Enabling...' : 'Enable Alerts'}</span>
+                    {requesting ? 'Enabling...' : 'Enable Alerts'}
                 </Button>
-                <button
+                <Button
+                    type="button"
+                    variant="ghost"
+                    size="xs"
+                    iconOnly
+                    leadingIcon={RiCloseLine}
                     onClick={handleDismiss}
                     aria-label="Dismiss banner"
-                    className="p-1.5 text-muted-foreground hover:text-foreground rounded-lg transition-colors cursor-pointer"
-                >
-                    <X className="w-4 h-4" />
-                </button>
+                    className="rounded-lg"
+                />
             </div>
         </div>
     );

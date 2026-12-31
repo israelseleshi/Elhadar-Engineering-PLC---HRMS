@@ -1,50 +1,55 @@
 import { useState, useMemo, useRef, useEffect } from 'react';
 import { Head, useForm, router } from '@inertiajs/react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'motion/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { usePageTour } from '@/Components/TourProvider';
 import LeaveFoldEnvelopeStage, {
     type EnvelopeDispatchPhase,
     type LeaveDispatchSnapshot,
 } from '@/Components/LeaveFoldEnvelopeStage';
-import { Button } from '@/Components/ui/button';
-import { Input } from '@/Components/ui/input';
-import { Label } from '@/Components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
-import { Popover, PopoverContent, PopoverTrigger } from '@/Components/ui/popover';
-import { Badge } from '@/Components/ui/badge';
+import { StatusChip } from '@/Components/board';
+import { Button } from '@/Components/boardui/components/base/buttons/button';
+import { Input } from '@/Components/boardui/components/base/input/input';
+import { Label } from '@/Components/boardui/components/base/input/label';
+import { Select, SelectItem } from '@/Components/boardui/components/base/select/select';
+import { Popover, PopoverTrigger } from '@/Components/boardui/components/base/popover/popover';
+import {
+    SegmentedControl,
+    SegmentedControlItem,
+} from '@/Components/boardui/components/base/segmented-control/segmented-control';
 import { DatePicker as BoardUIDatePicker } from '@/Components/boardui/components/base/date-picker/date-picker';
 import { NumberField as BoardUINumberField } from '@/Components/boardui/components/base/number-field/number-field';
 import { Textarea as BoardUITextarea } from '@/Components/boardui/components/base/textarea/textarea';
 import { parseDate, type CalendarDate } from '@internationalized/date';
-import { RiPhoneLine, RiFileTextLine, RiSendPlaneFill, RiUploadCloud2Line } from '@remixicon/react';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/Components/ui/table';
 import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-} from '@/Components/ui/alert-dialog';
+    RiPhoneLine,
+    RiFileTextLine,
+    RiSendPlaneFill,
+    RiUploadCloud2Line,
+    RiCalendarCheckLine,
+    RiCalendarLine,
+    RiTimeLine,
+    RiCheckboxCircleLine,
+    RiAttachment2,
+    RiShieldLine,
+    RiGroupLine,
+    RiSearchLine,
+    RiArrowDownSLine,
+    RiCheckLine,
+    RiFileCheckLine,
+    RiArrowRightLine,
+    RiCloseLine,
+} from '@remixicon/react';
 import {
-    CalendarCheck,
-    Calendar,
-    Clock,
-    CheckCircle2,
-    XCircle,
-    Paperclip,
-    Shield,
-    Users,
-    Search,
-    ChevronDown,
-    Check,
-    FileCheck2,
-    ArrowRight,
-} from 'lucide-react';
-import { toast } from 'sonner';
+    Table,
+    TableBody,
+    TableCell,
+    TableColumn,
+    TableHeader,
+    TableRow,
+} from '@/Components/boardui/components/base/table/table';
+import { AlertDialog } from '@/Components/boardui/components/base/modal/modal';
+import { toast } from '@/Components/board/toast';
 import { gcToEc } from '@/lib/ethiopianDate';
 
 interface Colleague {
@@ -247,8 +252,8 @@ export default function Leave({
         return leaveRequests.filter((item) => item.status === ledgerFilter);
     }, [leaveRequests, ledgerFilter]);
 
-    const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const sanitized = sanitizePhoneNumber(e.target.value);
+    const handlePhoneChange = (val: string) => {
+        const sanitized = sanitizePhoneNumber(val);
         setContactPhoneNational(sanitized);
         setLeaveData('contact_phone', sanitized ? `+251${sanitized}` : '');
     };
@@ -407,13 +412,15 @@ export default function Leave({
                             {/* Compact Inline Balance Telemetry Strip + Mode Switcher */}
                             <div className="flex flex-wrap items-center gap-2.5 pt-0.5">
                                 <div className="inline-flex items-center gap-1 rounded-full bg-[#041430]/65 border border-white/15 p-1 backdrop-blur-md">
-                                    <button
+                                    <Button
                                         type="button"
+                                        variant="ghost"
+                                        size="small"
                                         onClick={() => setActiveTab('new-request')}
-                                        className={`relative px-4 py-1.5 rounded-full text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer ${
+                                        className={`relative px-4 py-1.5 rounded-full text-xs font-semibold transition-colors flex items-center gap-1.5 ${
                                             activeTab === 'new-request'
-                                                ? 'text-[#0066cc]'
-                                                : 'text-blue-100/85 hover:text-white'
+                                                ? 'text-[#0066cc] hover:bg-transparent'
+                                                : 'text-blue-100/85 hover:text-white hover:bg-white/10'
                                         }`}
                                     >
                                         {activeTab === 'new-request' && (
@@ -423,17 +430,19 @@ export default function Leave({
                                                 className="absolute inset-0 rounded-full bg-white shadow-xs"
                                             />
                                         )}
-                                        <CalendarCheck className="relative z-10 w-3.5 h-3.5" />
+                                        <RiCalendarCheckLine className="relative z-10 w-3.5 h-3.5" />
                                         <span className="relative z-10">Request Leave</span>
-                                    </button>
+                                    </Button>
 
-                                    <button
+                                    <Button
                                         type="button"
+                                        variant="ghost"
+                                        size="small"
                                         onClick={() => setActiveTab('history')}
-                                        className={`relative px-4 py-1.5 rounded-full text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer ${
+                                        className={`relative px-4 py-1.5 rounded-full text-xs font-semibold transition-colors flex items-center gap-1.5 ${
                                             activeTab === 'history'
-                                                ? 'text-[#0066cc]'
-                                                : 'text-blue-100/85 hover:text-white'
+                                                ? 'text-[#0066cc] hover:bg-transparent'
+                                                : 'text-blue-100/85 hover:text-white hover:bg-white/10'
                                         }`}
                                     >
                                         {activeTab === 'history' && (
@@ -443,7 +452,7 @@ export default function Leave({
                                                 className="absolute inset-0 rounded-full bg-white shadow-xs"
                                             />
                                         )}
-                                        <Clock className="relative z-10 w-3.5 h-3.5" />
+                                        <RiTimeLine className="relative z-10 w-3.5 h-3.5" />
                                         <span className="relative z-10">Leave Ledger</span>
                                         <span
                                             className={`relative z-10 px-1.5 py-0.5 text-[10px] font-bold rounded-full ${
@@ -454,7 +463,7 @@ export default function Leave({
                                         >
                                             {leaveRequests.length}
                                         </span>
-                                    </button>
+                                    </Button>
                                 </div>
 
                                 {/* Inline Compact Entitlement Reference */}
@@ -531,17 +540,18 @@ export default function Leave({
                                                     {LEAVE_CLASSIFICATIONS.map((opt) => {
                                                         const active = leaveData.leave_type === opt.value;
                                                         return (
-                                                            <button
+                                                            <Button
                                                                 key={opt.value}
                                                                 type="button"
+                                                                variant="ghost"
                                                                 onClick={() => setLeaveData('leave_type', opt.value)}
-                                                                className={`group text-left rounded-xl p-3 border transition-all cursor-pointer ${
+                                                                className={`group h-auto w-full flex-col items-stretch justify-start text-left rounded-xl p-3 border transition-all whitespace-normal ${
                                                                     active
-                                                                        ? 'bg-[#0066cc]/[0.06] dark:bg-[#0066cc]/20 border-[#0066cc] ring-2 ring-[#0066cc]/15 shadow-2xs'
+                                                                        ? 'bg-[#0066cc]/[0.06] dark:bg-[#0066cc]/20 border-[#0066cc] ring-2 ring-[#0066cc]/15 shadow-2xs hover:bg-[#0066cc]/[0.08]'
                                                                         : 'bg-[#fafafc] dark:bg-background/60 border-[#e0e0e0] dark:border-border/70 hover:border-[#0066cc]/45 hover:bg-white dark:hover:bg-muted/40'
                                                                 }`}
                                                             >
-                                                                <div className="flex items-center justify-between gap-1.5">
+                                                                <div className="flex w-full items-center justify-between gap-1.5">
                                                                     <span
                                                                         className={`text-xs font-semibold truncate ${
                                                                             active
@@ -561,16 +571,14 @@ export default function Leave({
                                                                         {opt.article}
                                                                     </span>
                                                                 </div>
-                                                                <p className="text-[11px] text-[#7a7a7a] dark:text-muted-foreground mt-1 truncate">
+                                                                <p className="text-[11px] text-[#7a7a7a] dark:text-muted-foreground mt-1 truncate font-normal w-full text-left">
                                                                     {opt.note}
                                                                 </p>
-                                                            </button>
+                                                            </Button>
                                                         );
                                                     })}
                                                 </div>
 
-                                                {/* Screen-reader / keyboard compatible Select synced identically */}
-                                                <input type="hidden" id="leave_type" value={leaveData.leave_type} />
                                                 {leaveErrors.leave_type && (
                                                     <p className="text-xs text-destructive font-medium">{leaveErrors.leave_type}</p>
                                                 )}
@@ -584,7 +592,7 @@ export default function Leave({
                                                         className="text-xs font-semibold text-[#1d1d1f] dark:text-foreground flex flex-col"
                                                     >
                                                         <span className="flex items-center gap-1.5">
-                                                            <Shield className="w-3.5 h-3.5 text-[#0066cc]" />
+                                                            <RiShieldLine className="w-3.5 h-3.5 text-[#0066cc]" />
                                                             <span>Direct Request To (Approver)</span>
                                                         </span>
                                                         <span className="text-[11px] font-normal text-[#7a7a7a] dark:text-muted-foreground mt-0.5">
@@ -592,93 +600,96 @@ export default function Leave({
                                                         </span>
                                                     </Label>
 
-                                                    <Popover open={approverOpen} onOpenChange={setApproverOpen}>
-                                                        <PopoverTrigger asChild>
-                                                            <button
-                                                                type="button"
-                                                                id="assigned_to_user_id"
-                                                                role="combobox"
-                                                                aria-expanded={approverOpen}
-                                                                className="w-full h-11 px-3.5 rounded-xl border border-[#e0e0e0] dark:border-border bg-white dark:bg-card text-foreground text-xs shadow-2xs hover:border-[#0066cc]/50 flex items-center justify-between text-left transition-all focus:outline-hidden focus:ring-2 focus:ring-[#0066cc]/30 cursor-pointer"
-                                                            >
-                                                                {selectedApprover ? (
-                                                                    <div className="flex items-center gap-2 truncate">
-                                                                        <span className="font-semibold text-foreground truncate">
-                                                                            {selectedApprover.name}
-                                                                        </span>
-                                                                        <span className="text-muted-foreground text-[11px] truncate">
-                                                                            — {selectedApprover.position}{' '}
-                                                                            {selectedApprover.department
-                                                                                ? `(${selectedApprover.department})`
-                                                                                : ''}
-                                                                        </span>
-                                                                    </div>
-                                                                ) : (
-                                                                    <div className="flex items-center gap-2 truncate">
-                                                                        <span className="font-semibold text-foreground">
-                                                                            General HR &amp; Executive Queue
-                                                                        </span>
-                                                                        <span className="text-muted-foreground text-[11px]">
-                                                                            (Default Broadcast)
-                                                                        </span>
-                                                                    </div>
-                                                                )}
-                                                                <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0 ml-2" />
-                                                            </button>
-                                                        </PopoverTrigger>
+                                                    <PopoverTrigger isOpen={approverOpen} onOpenChange={setApproverOpen}>
+                                                        <Button
+                                                            type="button"
+                                                            variant="secondary"
+                                                            id="assigned_to_user_id"
+                                                            trailingIcon={RiArrowDownSLine}
+                                                            className="w-full h-11 px-3.5 rounded-xl justify-between text-left text-xs font-normal"
+                                                        >
+                                                            {selectedApprover ? (
+                                                                <span className="flex items-center gap-2 truncate">
+                                                                    <span className="font-semibold text-foreground truncate">
+                                                                        {selectedApprover.name}
+                                                                    </span>
+                                                                    <span className="text-muted-foreground text-[11px] truncate">
+                                                                        — {selectedApprover.position}{' '}
+                                                                        {selectedApprover.department
+                                                                            ? `(${selectedApprover.department})`
+                                                                            : ''}
+                                                                    </span>
+                                                                </span>
+                                                            ) : (
+                                                                <span className="flex items-center gap-2 truncate">
+                                                                    <span className="font-semibold text-foreground">
+                                                                        General HR &amp; Executive Queue
+                                                                    </span>
+                                                                    <span className="text-muted-foreground text-[11px]">
+                                                                        (Default Broadcast)
+                                                                    </span>
+                                                                </span>
+                                                            )}
+                                                        </Button>
 
-                                                        <PopoverContent
-                                                            align="start"
-                                                            className="w-[var(--radix-popover-trigger-width)] min-w-[320px] max-w-[520px] p-0 bg-card border border-border shadow-lg rounded-xl overflow-hidden z-50 text-foreground"
+                                                        <Popover
+                                                            placement="bottom start"
+                                                            aria-label="Select approving manager"
+                                                            className="w-[380px] max-w-[calc(100vw-32px)] overflow-hidden rounded-xl p-0"
+                                                            dialogClassName="gap-0 p-0"
                                                         >
                                                             <div className="p-2.5 border-b border-border/80 bg-muted/30 flex items-center gap-2">
-                                                                <Search className="w-4 h-4 text-muted-foreground shrink-0 ml-1" />
-                                                                <input
-                                                                    type="text"
+                                                                <Input
+                                                                    aria-label="Search approver"
                                                                     value={approverSearch}
-                                                                    onChange={(e) => setApproverSearch(e.target.value)}
+                                                                    onChange={setApproverSearch}
                                                                     placeholder="Search approver by name, position, or department..."
-                                                                    className="w-full bg-transparent text-xs text-foreground placeholder:text-muted-foreground outline-hidden border-none p-0 focus:ring-0"
+                                                                    leadingIcon={RiSearchLine}
+                                                                    className="flex-1"
+                                                                    fieldClassName="h-8"
                                                                     autoFocus
                                                                 />
                                                                 {approverSearch && (
-                                                                    <button
+                                                                    <Button
                                                                         type="button"
+                                                                        variant="ghost"
+                                                                        size="xs"
+                                                                        iconOnly
+                                                                        leadingIcon={RiCloseLine}
+                                                                        aria-label="Clear approver search"
                                                                         onClick={() => setApproverSearch('')}
-                                                                        className="text-xs text-muted-foreground hover:text-foreground px-1"
-                                                                    >
-                                                                        ✕
-                                                                    </button>
+                                                                    />
                                                                 )}
                                                             </div>
 
                                                             <div className="max-h-64 overflow-y-auto p-1.5 divide-y divide-border/40">
                                                                 {!approverSearch && (
                                                                     <div className="pb-1">
-                                                                        <button
+                                                                        <Button
                                                                             type="button"
+                                                                            variant="ghost"
                                                                             onClick={() => {
                                                                                 setLeaveData('assigned_to_user_id', '');
                                                                                 setApproverOpen(false);
                                                                             }}
-                                                                            className={`w-full text-left px-3 py-2 rounded-lg text-xs flex items-center justify-between transition-colors cursor-pointer ${
+                                                                            className={`w-full h-auto justify-between px-3 py-2 rounded-lg text-xs text-left ${
                                                                                 !leaveData.assigned_to_user_id
                                                                                     ? 'bg-[#0066cc]/10 text-[#0066cc] font-semibold'
-                                                                                    : 'hover:bg-muted/60 text-foreground'
+                                                                                    : 'hover:bg-muted/60 text-foreground font-normal'
                                                                             }`}
                                                                         >
                                                                             <div>
                                                                                 <div className="font-semibold">
                                                                                     General HR &amp; Executive Queue
                                                                                 </div>
-                                                                                <div className="text-[11px] text-muted-foreground">
+                                                                                <div className="text-[11px] text-muted-foreground font-normal">
                                                                                     Default broadcast to authorized reviewers
                                                                                 </div>
                                                                             </div>
                                                                             {!leaveData.assigned_to_user_id && (
-                                                                                <Check className="w-4 h-4 text-[#0066cc] shrink-0" />
+                                                                                <RiCheckLine className="w-4 h-4 text-[#0066cc] shrink-0" />
                                                                             )}
-                                                                        </button>
+                                                                        </Button>
                                                                     </div>
                                                                 )}
 
@@ -693,9 +704,10 @@ export default function Leave({
                                                                                 String(appr.id) ===
                                                                                 String(leaveData.assigned_to_user_id);
                                                                             return (
-                                                                                <button
+                                                                                <Button
                                                                                     key={appr.id}
                                                                                     type="button"
+                                                                                    variant="ghost"
                                                                                     onClick={() => {
                                                                                         setLeaveData(
                                                                                             'assigned_to_user_id',
@@ -704,10 +716,10 @@ export default function Leave({
                                                                                         setApproverOpen(false);
                                                                                         setApproverSearch('');
                                                                                     }}
-                                                                                    className={`w-full text-left px-3 py-2 rounded-lg text-xs flex items-center justify-between transition-colors cursor-pointer ${
+                                                                                    className={`w-full h-auto justify-between px-3 py-2 rounded-lg text-xs text-left ${
                                                                                         isSelected
                                                                                             ? 'bg-[#0066cc]/10 text-[#0066cc] font-semibold'
-                                                                                            : 'hover:bg-muted/60 text-foreground'
+                                                                                            : 'hover:bg-muted/60 text-foreground font-normal'
                                                                                     }`}
                                                                                 >
                                                                                     <div className="truncate pr-2">
@@ -719,7 +731,7 @@ export default function Leave({
                                                                                                 </span>
                                                                                             )}
                                                                                         </div>
-                                                                                        <div className="text-[11px] text-muted-foreground truncate">
+                                                                                        <div className="text-[11px] text-muted-foreground truncate font-normal">
                                                                                             {appr.position}{' '}
                                                                                             {appr.department
                                                                                                 ? `· ${appr.department}`
@@ -727,16 +739,16 @@ export default function Leave({
                                                                                         </div>
                                                                                     </div>
                                                                                     {isSelected && (
-                                                                                        <Check className="w-4 h-4 text-[#0066cc] shrink-0" />
+                                                                                        <RiCheckLine className="w-4 h-4 text-[#0066cc] shrink-0" />
                                                                                     )}
-                                                                                </button>
+                                                                                </Button>
                                                                             );
                                                                         })
                                                                     )}
                                                                 </div>
                                                             </div>
-                                                        </PopoverContent>
-                                                    </Popover>
+                                                        </Popover>
+                                                    </PopoverTrigger>
 
                                                     {leaveErrors.assigned_to_user_id && (
                                                         <p className="text-xs text-destructive font-medium">
@@ -751,7 +763,7 @@ export default function Leave({
                                                         className="text-xs font-semibold text-[#1d1d1f] dark:text-foreground flex flex-col"
                                                     >
                                                         <span className="flex items-center gap-1.5">
-                                                            <Users className="w-3.5 h-3.5 text-[#0066cc]" />
+                                                            <RiGroupLine className="w-3.5 h-3.5 text-[#0066cc]" />
                                                             <span>Designated Relief / Handover Colleague</span>
                                                         </span>
                                                         <span className="text-[11px] font-normal text-[#7a7a7a] dark:text-muted-foreground mt-0.5">
@@ -760,30 +772,29 @@ export default function Leave({
                                                     </Label>
 
                                                     <Select
-                                                        value={leaveData.handover_employee_id || '__none__'}
-                                                        onValueChange={(val) =>
+                                                        aria-label="Designated relief colleague"
+                                                        selectedKey={leaveData.handover_employee_id || '__none__'}
+                                                        onSelectionChange={(key) => {
+                                                            const val = key == null ? '__none__' : String(key);
                                                             setLeaveData(
                                                                 'handover_employee_id',
                                                                 val === '__none__' ? '' : val
-                                                            )
-                                                        }
+                                                            );
+                                                        }}
+                                                        triggerClassName="h-11 rounded-xl text-xs"
                                                     >
-                                                        <SelectTrigger
-                                                            id="handover_employee_id"
-                                                            className="w-full h-11 px-3.5 rounded-xl border border-[#e0e0e0] dark:border-border bg-white dark:bg-card text-foreground text-xs shadow-2xs hover:border-[#0066cc]/50"
-                                                        >
-                                                            <SelectValue placeholder="None / Independent Operational Role" />
-                                                        </SelectTrigger>
-                                                        <SelectContent>
-                                                            <SelectItem value="__none__">
-                                                                None / Independent Operational Role
+                                                        <SelectItem id="__none__">
+                                                            None / Independent Operational Role
+                                                        </SelectItem>
+                                                        {colleagues.map((c) => (
+                                                            <SelectItem
+                                                                key={c.id}
+                                                                id={String(c.id)}
+                                                                textValue={`${c.full_name} (${c.file_no}) — ${c.position}`}
+                                                            >
+                                                                {c.full_name} ({c.file_no}) — {c.position}
                                                             </SelectItem>
-                                                            {colleagues.map((c) => (
-                                                                <SelectItem key={c.id} value={String(c.id)}>
-                                                                    {c.full_name} ({c.file_no}) — {c.position}
-                                                                </SelectItem>
-                                                            ))}
-                                                        </SelectContent>
+                                                        ))}
                                                     </Select>
 
                                                     {leaveErrors.handover_employee_id && (
@@ -818,7 +829,7 @@ export default function Leave({
                                                 <div className="p-4 rounded-xl border border-[#e0e0e0] dark:border-border/80 bg-[#fafafc] dark:bg-muted/20 space-y-3">
                                                     <div className="flex items-center justify-between">
                                                         <span className="text-xs font-semibold text-[#1d1d1f] dark:text-foreground flex items-center gap-1.5">
-                                                            <Calendar className="w-3.5 h-3.5 text-[#0066cc]" />
+                                                            <RiCalendarLine className="w-3.5 h-3.5 text-[#0066cc]" />
                                                             <span>Commencement Date</span>
                                                             <span className="text-destructive">*</span>
                                                         </span>
@@ -860,11 +871,13 @@ export default function Leave({
                                                         </Label>
                                                         <Input
                                                             id="start_date_ec"
-                                                            required
+                                                            isRequired
+                                                            aria-label="Commencement Ethiopian Calendar"
                                                             value={leaveData.start_date_ec}
-                                                            onChange={(e) => setLeaveData('start_date_ec', e.target.value)}
+                                                            onChange={(val) => setLeaveData('start_date_ec', val)}
                                                             placeholder="DD/MM/YYYY E.C."
-                                                            className="w-full h-10 px-3 rounded-lg border border-[#e0e0e0] dark:border-border bg-white dark:bg-background text-foreground text-xs font-mono shadow-2xs"
+                                                            inputClassName="font-mono text-xs"
+                                                            fieldClassName="h-10 rounded-lg"
                                                         />
                                                         {leaveErrors.start_date_ec && (
                                                             <p className="text-xs text-destructive font-medium">
@@ -878,7 +891,7 @@ export default function Leave({
                                                 <div className="p-4 rounded-xl border border-[#e0e0e0] dark:border-border/80 bg-[#fafafc] dark:bg-muted/20 space-y-3">
                                                     <div className="flex items-center justify-between">
                                                         <span className="text-xs font-semibold text-[#1d1d1f] dark:text-foreground flex items-center gap-1.5">
-                                                            <Calendar className="w-3.5 h-3.5 text-[#0066cc]" />
+                                                            <RiCalendarLine className="w-3.5 h-3.5 text-[#0066cc]" />
                                                             <span>Conclusion Date</span>
                                                             <span className="text-destructive">*</span>
                                                         </span>
@@ -920,11 +933,13 @@ export default function Leave({
                                                         </Label>
                                                         <Input
                                                             id="end_date_ec"
-                                                            required
+                                                            isRequired
+                                                            aria-label="Conclusion Ethiopian Calendar"
                                                             value={leaveData.end_date_ec}
-                                                            onChange={(e) => setLeaveData('end_date_ec', e.target.value)}
+                                                            onChange={(val) => setLeaveData('end_date_ec', val)}
                                                             placeholder="DD/MM/YYYY E.C."
-                                                            className="w-full h-10 px-3 rounded-lg border border-[#e0e0e0] dark:border-border bg-white dark:bg-background text-foreground text-xs font-mono shadow-2xs"
+                                                            inputClassName="font-mono text-xs"
+                                                            fieldClassName="h-10 rounded-lg"
                                                         />
                                                         {leaveErrors.end_date_ec && (
                                                             <p className="text-xs text-destructive font-medium">
@@ -1003,13 +1018,15 @@ export default function Leave({
                                                         </span>
                                                         <Input
                                                             id="contact_phone"
+                                                            aria-label="Contact phone during absence"
                                                             type="tel"
                                                             inputMode="numeric"
                                                             value={contactPhoneNational}
                                                             onChange={handlePhoneChange}
                                                             placeholder="9XXXXXXXX"
                                                             autoComplete="tel-national"
-                                                            className="w-full h-11 pl-[76px] pr-3.5 rounded-xl border border-[#e0e0e0] dark:border-border bg-white dark:bg-card text-foreground text-xs font-mono tracking-wider shadow-2xs hover:border-[#0066cc]/50 focus-visible:ring-[#0066cc]"
+                                                            inputClassName="pl-[76px] font-mono text-xs tracking-wider"
+                                                            fieldClassName="h-11 rounded-xl"
                                                         />
                                                     </div>
                                                     {leaveErrors.contact_phone && (
@@ -1092,7 +1109,7 @@ export default function Leave({
                                                         htmlFor="leave-attachment-input"
                                                         className="group relative flex flex-col sm:flex-row items-center justify-between gap-4 py-5 px-5 rounded-xl border border-dashed border-[#d0d5dd] dark:border-border hover:border-[#0066cc] bg-[#fafafc] dark:bg-muted/20 hover:bg-[#0066cc]/[0.03] transition-all cursor-pointer"
                                                     >
-                                                        <Input
+                                                        <input
                                                             id="leave-attachment-input"
                                                             type="file"
                                                             accept=".pdf,.png,.jpg,.jpeg,.webp"
@@ -1126,7 +1143,7 @@ export default function Leave({
                                                     <div className="flex items-center justify-between p-3.5 rounded-xl border border-[#0066cc]/30 bg-[#0066cc]/[0.04] dark:bg-[#0066cc]/10">
                                                         <div className="flex items-center gap-3">
                                                             <div className="w-10 h-10 rounded-lg bg-[#0066cc] text-white flex items-center justify-center shrink-0 shadow-xs">
-                                                                <FileCheck2 className="w-5 h-5" />
+                                                                <RiFileCheckLine className="w-5 h-5" />
                                                             </div>
                                                             <div>
                                                                 <p className="text-xs font-semibold text-foreground tracking-tight">
@@ -1138,13 +1155,15 @@ export default function Leave({
                                                                 </p>
                                                             </div>
                                                         </div>
-                                                        <button
+                                                        <Button
                                                             type="button"
+                                                            variant="ghost"
+                                                            size="small"
                                                             onClick={() => setLeaveData('attachment', null)}
-                                                            className="px-3 py-1.5 text-xs font-medium text-destructive hover:bg-destructive/10 rounded-lg transition-colors cursor-pointer"
+                                                            className="text-destructive hover:bg-destructive/10"
                                                         >
                                                             Remove
-                                                        </button>
+                                                        </Button>
                                                     </div>
                                                 )}
                                                 {leaveErrors.attachment && (
@@ -1158,7 +1177,7 @@ export default function Leave({
                                         {/* Action Submit Bar */}
                                         <div data-tour="leave-submit-bar" className="px-6 py-5 sm:px-8 border-t border-[#f0f0f0] dark:border-border/70 rounded-b-2xl bg-[#fafafc] dark:bg-muted/20 flex flex-col sm:flex-row items-center justify-between gap-4">
                                             <div className="flex items-center gap-2.5 text-xs text-[#7a7a7a] dark:text-muted-foreground">
-                                                <CheckCircle2 className="w-4 h-4 text-[#0066cc] shrink-0" />
+                                                <RiCheckboxCircleLine className="w-4 h-4 text-[#0066cc] shrink-0" />
                                                 <span>
                                                     Routing{' '}
                                                     <strong className="font-semibold text-[#1d1d1f] dark:text-foreground">
@@ -1170,18 +1189,16 @@ export default function Leave({
                                                     </strong>
                                                 </span>
                                             </div>
-                                            <button
+                                            <Button
                                                 type="submit"
                                                 disabled={processing}
-                                                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-[#0066cc] hover:bg-[#0071e3] text-white px-7 py-2.5 text-xs font-semibold shadow-[0_8px_20px_rgba(0,102,204,0.28)] transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
+                                                leadingIcon={RiSendPlaneFill}
+                                                className="w-full sm:w-auto rounded-full px-7 shadow-[0_8px_20px_rgba(0,102,204,0.28)]"
                                             >
-                                                <RiSendPlaneFill className="w-3.5 h-3.5" />
-                                                <span>
-                                                    {processing
-                                                        ? 'Preparing Envelope...'
-                                                        : 'Submit Formal Leave Application'}
-                                                </span>
-                                            </button>
+                                                {processing
+                                                    ? 'Preparing Envelope...'
+                                                    : 'Submit Formal Leave Application'}
+                                            </Button>
                                         </div>
                                     </div>
                                 </form>
@@ -1214,36 +1231,36 @@ export default function Leave({
                                     </div>
                                 </div>
 
-                                <div className="flex flex-wrap items-center gap-1.5">
+                                <SegmentedControl
+                                    aria-label="Filter leave ledger by status"
+                                    selectedKeys={new Set([ledgerFilter])}
+                                    onSelectionChange={(keys) => {
+                                        const next = Array.from(keys)[0];
+                                        if (
+                                            next === 'All' ||
+                                            next === 'Pending' ||
+                                            next === 'Approved' ||
+                                            next === 'Rejected'
+                                        ) {
+                                            setLedgerFilter(next);
+                                        }
+                                    }}
+                                >
                                     {(['All', 'Pending', 'Approved', 'Rejected'] as LedgerStatusFilter[]).map((status) => {
                                         const count =
                                             status === 'All'
                                                 ? leaveRequests.length
                                                 : leaveRequests.filter((r) => r.status === status).length;
-                                        const active = ledgerFilter === status;
                                         return (
-                                            <button
-                                                key={status}
-                                                type="button"
-                                                onClick={() => setLedgerFilter(status)}
-                                                className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
-                                                    active
-                                                        ? 'bg-[#0066cc] text-white shadow-2xs'
-                                                        : 'bg-[#fafafc] dark:bg-muted/50 text-[#333333] dark:text-muted-foreground border border-[#e0e0e0] dark:border-border hover:border-[#0066cc]/40'
-                                                }`}
-                                            >
-                                                <span>{status}</span>
-                                                <span
-                                                    className={`text-[10px] px-1.5 py-0.2 rounded-full ${
-                                                        active ? 'bg-white/20 text-white' : 'bg-muted text-muted-foreground'
-                                                    }`}
-                                                >
-                                                    {count}
+                                            <SegmentedControlItem key={status} id={status}>
+                                                <span className="inline-flex items-center gap-1.5">
+                                                    <span>{status}</span>
+                                                    <span className="text-[10px] opacity-75">({count})</span>
                                                 </span>
-                                            </button>
+                                            </SegmentedControlItem>
                                         );
                                     })}
-                                </div>
+                                </SegmentedControl>
                             </div>
 
                             {filteredRequests.length === 0 ? (
@@ -1263,43 +1280,39 @@ export default function Leave({
                                             ? 'Submit your first leave application to watch it fold, seal, and enter your ledger.'
                                             : 'Switch status filter or compose a new leave request.'}
                                     </p>
-                                    <button
+                                    <Button
                                         type="button"
                                         onClick={() => setActiveTab('new-request')}
-                                        className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-[#0066cc] hover:bg-[#0071e3] text-white px-5 py-2 text-xs font-semibold transition-all cursor-pointer"
+                                        trailingIcon={RiArrowRightLine}
+                                        className="mt-4 rounded-full"
                                     >
-                                        <span>Compose Request</span>
-                                        <ArrowRight className="w-3.5 h-3.5" />
-                                    </button>
+                                        Compose Request
+                                    </Button>
                                 </div>
                             ) : (
                                 <div className="overflow-x-auto">
-                                    <Table>
+                                    <Table aria-label="My leave requests ledger" selectionMode="none">
                                         <TableHeader className="bg-[#fafafc] dark:bg-muted/40">
-                                            <TableRow className="border-border/60">
-                                                <TableHead className="text-xs font-semibold py-3 px-4">Leave Type</TableHead>
-                                                <TableHead className="text-xs font-semibold py-3 px-4">
-                                                    Duration &amp; Schedule
-                                                </TableHead>
-                                                <TableHead className="text-xs font-semibold py-3 px-4">Directed To</TableHead>
-                                                <TableHead className="text-xs font-semibold py-3 px-4">
-                                                    Relief Officer
-                                                </TableHead>
-                                                <TableHead className="text-xs font-semibold py-3 px-4">Reason</TableHead>
-                                                <TableHead className="text-xs font-semibold py-3 px-4">Status</TableHead>
-                                                <TableHead className="text-xs font-semibold py-3 px-4 text-right">
-                                                    Action
-                                                </TableHead>
-                                            </TableRow>
+                                            <TableColumn isRowHeader className="text-xs font-semibold">Leave Type</TableColumn>
+                                            <TableColumn isRowHeader={false} className="text-xs font-semibold">
+                                                Duration &amp; Schedule
+                                            </TableColumn>
+                                            <TableColumn isRowHeader={false} className="text-xs font-semibold">Directed To</TableColumn>
+                                            <TableColumn isRowHeader={false} className="text-xs font-semibold">
+                                                Relief Officer
+                                            </TableColumn>
+                                            <TableColumn isRowHeader={false} className="text-xs font-semibold">Reason</TableColumn>
+                                            <TableColumn isRowHeader={false} className="text-xs font-semibold">Status</TableColumn>
+                                            <TableColumn isRowHeader={false} className="text-xs font-semibold text-right">
+                                                Action
+                                            </TableColumn>
                                         </TableHeader>
                                         <TableBody className="divide-y divide-[#f0f0f0] dark:divide-border/60">
                                             {filteredRequests.map((req) => {
                                                 const isPending = req.status === 'Pending';
-                                                const isApproved = req.status === 'Approved';
-                                                const isRejected = req.status === 'Rejected';
 
                                                 return (
-                                                    <TableRow key={req.id} className="hover:bg-muted/20 transition-colors">
+                                                    <TableRow key={req.id} id={String(req.id)} className="hover:bg-muted/20 transition-colors">
                                                         <TableCell className="py-3.5 px-4">
                                                             <span className="font-semibold text-xs text-foreground block">
                                                                 {req.leave_type} Leave
@@ -1363,33 +1376,17 @@ export default function Leave({
                                                                     rel="noopener noreferrer"
                                                                     className="inline-flex items-center gap-1 text-[11px] text-[#0066cc] hover:underline mt-1"
                                                                 >
-                                                                    <Paperclip className="w-3 h-3" />
+                                                                    <RiAttachment2 className="w-3 h-3" />
                                                                     <span>Document Attached</span>
                                                                 </a>
                                                             )}
                                                         </TableCell>
 
                                                         <TableCell className="py-3.5 px-4">
-                                                            {isApproved && (
-                                                                <Badge className="bg-emerald-600 hover:bg-emerald-600 text-white text-[11px] font-semibold gap-1">
-                                                                    <CheckCircle2 className="w-3 h-3" /> Approved
-                                                                </Badge>
-                                                            )}
-                                                            {isPending && (
-                                                                <Badge className="bg-amber-600 hover:bg-amber-600 text-white text-[11px] font-semibold gap-1">
-                                                                    <Clock className="w-3 h-3" /> Under Review
-                                                                </Badge>
-                                                            )}
-                                                            {isRejected && (
-                                                                <Badge variant="destructive" className="text-[11px] font-semibold gap-1">
-                                                                    <XCircle className="w-3 h-3" /> Rejected
-                                                                </Badge>
-                                                            )}
-                                                            {!isApproved && !isPending && !isRejected && (
-                                                                <Badge variant="outline" className="text-[11px] font-semibold">
-                                                                    {req.status}
-                                                                </Badge>
-                                                            )}
+                                                            <StatusChip
+                                                                status={req.status}
+                                                                label={isPending ? 'Under Review' : req.status}
+                                                            />
                                                             {req.reviewer_notes && (
                                                                 <span
                                                                     className="text-[10px] text-muted-foreground block mt-1 line-clamp-1"
@@ -1404,13 +1401,13 @@ export default function Leave({
                                                             {isPending && (
                                                                 <Button
                                                                     type="button"
-                                                                    size="sm"
-                                                                    variant="outline"
+                                                                    size="xs"
+                                                                    variant="secondary"
                                                                     onClick={() => {
                                                                         setRequestToCancel(req);
                                                                         setCancelDialogOpen(true);
                                                                     }}
-                                                                    className="h-8 px-3 text-xs rounded-full border-border text-destructive hover:bg-destructive/10 cursor-pointer"
+                                                                    className="rounded-full text-destructive"
                                                                 >
                                                                     Cancel
                                                                 </Button>
@@ -1429,30 +1426,16 @@ export default function Leave({
             </div>
 
             {/* Cancel Request Confirmation Dialog */}
-            <AlertDialog open={cancelDialogOpen} onOpenChange={setCancelDialogOpen}>
-                <AlertDialogContent className="border-border bg-card shadow-xs rounded-xl">
-                    <AlertDialogHeader>
-                        <AlertDialogTitle className="text-base font-bold text-foreground">
-                            Cancel Leave Request?
-                        </AlertDialogTitle>
-                        <AlertDialogDescription className="text-xs sm:text-sm text-muted-foreground">
-                            Are you sure you want to withdraw this pending leave request for{' '}
-                            {requestToCancel?.requested_days} days? This action cannot be undone.
-                        </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter className="gap-2 sm:gap-2">
-                        <AlertDialogCancel className="text-xs h-9 px-4 border-border rounded-xl">
-                            Keep Request
-                        </AlertDialogCancel>
-                        <AlertDialogAction
-                            onClick={handleCancelLeave}
-                            className="text-xs h-9 px-4 bg-destructive hover:bg-destructive/90 text-destructive-foreground font-semibold rounded-xl"
-                        >
-                            Confirm Cancel
-                        </AlertDialogAction>
-                    </AlertDialogFooter>
-                </AlertDialogContent>
-            </AlertDialog>
+            <AlertDialog
+                isOpen={cancelDialogOpen}
+                onOpenChange={setCancelDialogOpen}
+                title="Cancel Leave Request?"
+                description={`Are you sure you want to withdraw this pending leave request for ${requestToCancel?.requested_days ?? 0} days? This action cannot be undone.`}
+                variant="danger"
+                cancelLabel="Keep Request"
+                confirmLabel="Confirm Cancel"
+                onConfirm={handleCancelLeave}
+            />
         </AuthenticatedLayout>
     );
 }

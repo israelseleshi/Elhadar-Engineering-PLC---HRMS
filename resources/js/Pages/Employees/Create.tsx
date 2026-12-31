@@ -1,43 +1,40 @@
 import { useState, useEffect, useMemo } from 'react';
-import { Head, Link, useForm } from '@inertiajs/react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { Head, router, useForm } from '@inertiajs/react';
+import { AnimatePresence, motion } from 'motion/react';
+import { parseDate } from '@internationalized/date';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { usePageTour } from '@/Components/TourProvider';
-import { Card } from '@/Components/ui/card';
-import { Button } from '@/Components/ui/button';
-import { Textarea } from '@/Components/ui/textarea';
-import { Input } from '@/Components/ui/input';
-import { Badge } from '@/Components/ui/badge';
-import { Separator } from '@/Components/ui/separator';
+import { BoardCard } from '@/Components/board/BoardCard';
+import { Chip } from '@/Components/boardui/components/base/badges/chip';
+import { Button } from '@/Components/boardui/components/base/buttons/button';
+import { Textarea } from '@/Components/boardui/components/base/textarea/textarea';
+import { Input } from '@/Components/boardui/components/base/input/input';
+import { Label } from '@/Components/boardui/components/base/input/label';
+import { NumberField } from '@/Components/boardui/components/base/number-field/number-field';
+import { Divider } from '@/Components/boardui/components/base/divider/divider';
+import { Select, SelectItem } from '@/Components/boardui/components/base/select/select';
 import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/Components/ui/select';
-import { 
-    ArrowLeft, 
-    ArrowRight, 
-    User, 
-    Briefcase, 
-    Calendar, 
-    CreditCard, 
-    CheckCircle2, 
-    Building2,
-    ShieldCheck,
-    FileCheck,
-    AlertCircle,
-    Landmark,
-    MapPin,
-    Phone,
-    Mail,
-    Receipt,
-    Clock,
-    Sparkles,
-    Check,
-    Edit3
-} from 'lucide-react';
+    RiArrowLeftLine,
+    RiArrowRightLine,
+    RiUserLine,
+    RiBriefcaseLine,
+    RiCalendarLine,
+    RiBankCardLine,
+    RiCheckboxCircleLine,
+    RiBuilding2Line,
+    RiShieldCheckLine,
+    RiFileCheckLine,
+    RiErrorWarningLine,
+    RiBankLine,
+    RiMapPinLine,
+    RiPhoneLine,
+    RiMailLine,
+    RiReceiptLine,
+    RiTimeLine,
+    RiSparkling2Line,
+    RiCheckLine,
+    RiEdit2Line,
+} from '@remixicon/react';
 import { gcToEc, ecToGc, formatEthiopianDisplay } from '@/lib/ethiopianDate';
 import { 
     ETHIOPIAN_REGIONS, 
@@ -45,7 +42,16 @@ import {
     WORKPLACE_OPTIONS, 
     ETHIOPIAN_BANKS 
 } from '@/lib/ethiopianLocations';
-import { DatePicker } from '@/Components/ui/date-picker';
+import { DatePicker } from '@/Components/boardui/components/base/date-picker/date-picker';
+
+const safeParseDate = (val?: string | null) => {
+    if (!val) return null;
+    try {
+        return parseDate(val.slice(0, 10));
+    } catch {
+        return null;
+    }
+};
 
 interface Department {
     id: number;
@@ -372,7 +378,7 @@ export default function Create({ departments, workplaces = [] }: Props) {
             num: 1,
             title: 'Personal & Contacts',
             subtitle: 'Identity & Address',
-            icon: User,
+            icon: RiUserLine,
             heroTitle: 'Personal Profile & Residential Demographics',
             heroDescription: 'Official identification credentials, national citizenship hierarchy, and emergency contacts.',
             imageSrc: '/images/illustrations/onboard-step-1-identity.png',
@@ -382,7 +388,7 @@ export default function Create({ departments, workplaces = [] }: Props) {
             num: 2,
             title: 'Role & Assignment',
             subtitle: 'Unit, File & Workplace',
-            icon: Briefcase,
+            icon: RiBriefcaseLine,
             heroTitle: 'Department, Position & Workplace Assignment',
             heroDescription: 'Physical filing code index, organizational hierarchy, and statutory probation classification.',
             imageSrc: '/images/illustrations/onboard-step-2-assignment.png',
@@ -392,7 +398,7 @@ export default function Create({ departments, workplaces = [] }: Props) {
             num: 3,
             title: 'Dates & Milestones',
             subtitle: 'Dual E.C. / G.C. Sync',
-            icon: Calendar,
+            icon: RiCalendarLine,
             heroTitle: 'Dual Calendar Dates & Milestone Engine',
             heroDescription: 'Synchronized Ethiopian Calendar (E.C.) and Gregorian (G.C.) dates with retirement projection.',
             imageSrc: '/images/illustrations/onboard-step-3-dates.png',
@@ -402,7 +408,7 @@ export default function Create({ departments, workplaces = [] }: Props) {
             num: 4,
             title: 'Compensation & Bank',
             subtitle: 'Wage, Allowances & Pension',
-            icon: CreditCard,
+            icon: RiBankCardLine,
             heroTitle: 'Statutory Wage, Itemized Allowances & Banking',
             heroDescription: 'Base monthly salary, field & fringe allowances, and CBE payroll disbursement details.',
             imageSrc: '/images/illustrations/onboard-step-4-compensation.png',
@@ -412,7 +418,7 @@ export default function Create({ departments, workplaces = [] }: Props) {
             num: 5,
             title: 'Review Dossier',
             subtitle: 'Pre-Flight Verification',
-            icon: FileCheck,
+            icon: RiFileCheckLine,
             heroTitle: 'Pre-Flight Personnel Dossier Verification',
             heroDescription: 'Review all personnel parameters before finalizing registration into Elhadar HRMS records.',
             imageSrc: '/images/illustrations/onboard-step-5-review.png',
@@ -459,18 +465,23 @@ export default function Create({ departments, workplaces = [] }: Props) {
 
             {/* Back Navigation Bar */}
             <div className="mb-5 flex items-center justify-between">
-                <Link href={route('employees.index')}>
-                    <Button variant="ghost" size="sm" className="gap-2 text-sm font-medium text-muted-foreground hover:text-foreground">
-                        <ArrowLeft className="w-4 h-4" /> Back to Staff Directory
-                    </Button>
-                </Link>
+                <Button
+                    type="button"
+                    variant="ghost"
+                    size="small"
+                    leadingIcon={RiArrowLeftLine}
+                    onClick={() => router.visit(route('employees.index'))}
+                    className="text-sm font-medium text-muted-foreground hover:text-foreground"
+                >
+                    Back to Staff Directory
+                </Button>
                 <div className="flex items-center gap-2.5">
                     <span className="text-sm text-muted-foreground">
                         Step <span className="font-bold text-foreground">{step}</span> of 5
                     </span>
-                    <Badge variant="outline" className="text-xs font-medium px-3 py-1 border-border/80">
+                    <Chip variant="caption" color="neutral" className="text-xs font-medium px-3 py-1">
                         {step === 5 ? 'Pre-Flight Verification' : 'Data Entry In Progress'}
-                    </Badge>
+                    </Chip>
                 </div>
             </div>
 
@@ -483,13 +494,14 @@ export default function Create({ departments, workplaces = [] }: Props) {
                         const hasError = stepErrors[st.num as keyof typeof stepErrors];
 
                         return (
-                            <button
+                            <Button
                                 key={st.num}
                                 type="button"
+                                variant="ghost"
                                 onClick={() => handleStepJump(st.num)}
-                                className={`group flex items-center gap-3.5 p-3.5 rounded-xl text-left transition-all border ${
+                                className={`group h-auto justify-start flex items-center gap-3.5 p-3.5 rounded-xl text-left transition-all border ${
                                     isActive
-                                        ? 'bg-gradient-to-br from-[#1b7ae6] via-[#0066cc] to-[#092c63] border-[#2b7de9]/60 shadow-[0_8px_20px_rgba(0,102,204,0.28)] text-white'
+                                        ? 'bg-gradient-to-br from-[#1b7ae6] via-[#0066cc] to-[#092c63] border-[#2b7de9]/60 shadow-[0_8px_20px_rgba(0,102,204,0.28)] text-white hover:text-white'
                                         : isDone
                                         ? 'bg-emerald-500/5 dark:bg-emerald-500/10 border-emerald-500/35 hover:bg-emerald-500/10'
                                         : 'bg-card border-border/70 hover:bg-muted/40'
@@ -505,14 +517,14 @@ export default function Create({ departments, workplaces = [] }: Props) {
                                         : 'bg-muted text-muted-foreground border border-border/60'
                                 }`}>
                                     {isDone && !hasError ? (
-                                        <Check className="w-5 h-5 stroke-[2.8]" />
+                                        <RiCheckLine className="w-5 h-5 stroke-[2.8]" />
                                     ) : hasError ? (
-                                        <AlertCircle className="w-5 h-5" />
+                                        <RiErrorWarningLine className="w-5 h-5" />
                                     ) : (
                                         st.num
                                     )}
                                 </div>
-                                <div className="min-w-0 flex-1">
+                                <div className="min-w-0 flex-1 text-left">
                                     <div className="flex items-center gap-1.5">
                                         <p className={`text-sm sm:text-[15px] font-bold truncate leading-tight ${
                                             isActive
@@ -527,13 +539,13 @@ export default function Create({ departments, workplaces = [] }: Props) {
                                             <span className="w-2 h-2 rounded-full bg-destructive shrink-0" />
                                         )}
                                     </div>
-                                    <p className={`text-xs sm:text-[13px] truncate leading-tight mt-1 block ${
+                                    <p className={`text-xs sm:text-[13px] truncate leading-tight mt-1 block font-normal ${
                                         isActive ? 'text-blue-100/85' : 'text-muted-foreground'
                                     }`}>
                                         {st.subtitle}
                                     </p>
                                 </div>
-                            </button>
+                            </Button>
                         );
                     })}
                 </nav>
@@ -548,7 +560,7 @@ export default function Create({ departments, workplaces = [] }: Props) {
             </div>
 
             {/* Multi-Step Form Container */}
-            <Card className="relative overflow-visible rounded-2xl border border-border/80 bg-card shadow-[0_18px_45px_rgba(2,10,28,0.08)] dark:shadow-[0_22px_50px_rgba(0,0,0,0.45)]">
+            <BoardCard className="relative overflow-visible rounded-2xl border border-border/80 bg-card shadow-[0_18px_45px_rgba(2,10,28,0.08)] dark:shadow-[0_22px_50px_rgba(0,0,0,0.45)]">
                 <form onSubmit={handleSubmit}>
                     {/* Cobalt Textured Step Hero Banner with Pop-Out 3D Illustration */}
                     <div
@@ -610,60 +622,49 @@ export default function Create({ departments, workplaces = [] }: Props) {
                             {/* Tripartite Full Name, Gender, Marital Status */}
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
                                 <div className="space-y-2">
-                                    <label className="text-sm font-semibold text-foreground flex items-center justify-between">
-                                        <span>Full Legal Name (Tripartite) <span className="text-destructive">*</span></span>
+                                    <div className="flex items-center justify-between">
+                                        <Label isRequired className="text-sm font-semibold text-foreground">
+                                            Full Legal Name (Tripartite)
+                                        </Label>
                                         <span className="text-xs font-normal text-muted-foreground">First Father Grandfather</span>
-                                    </label>
+                                    </div>
                                     <Input
-                                        required
+                                        isRequired
                                         value={data.full_name}
-                                        onChange={(e) => setData('full_name', e.target.value)}
+                                        onChange={(val) => setData('full_name', val)}
                                         placeholder="e.g. Alazar Bekele Tadesse"
-                                        className="h-11 rounded-xl bg-background border-border text-foreground text-sm focus-visible:ring-1 focus-visible:ring-[#0066cc]"
+                                        isInvalid={Boolean(errors.full_name || (stepAttempted && !data.full_name.trim()))}
+                                        hint={errors.full_name || (stepAttempted && !data.full_name.trim() ? 'Full legal name is required.' : undefined)}
+                                        fieldClassName="h-11"
                                     />
-                                    {errors.full_name && (
-                                        <p className="text-xs text-destructive">{errors.full_name}</p>
-                                    )}
-                                    {stepAttempted && !data.full_name.trim() && (
-                                        <p className="text-xs text-destructive font-medium">Full legal name is required.</p>
-                                    )}
                                 </div>
 
                                 <div className="space-y-2">
-                                    <label className="text-sm font-semibold text-foreground">
-                                        Gender <span className="text-destructive">*</span>
-                                    </label>
-                                    <Select 
-                                        value={data.gender} 
-                                        onValueChange={(v: 'Male' | 'Female') => setData('gender', v)}
+                                    <Select
+                                        label="Gender"
+                                        isRequired
+                                        placeholder="Select gender"
+                                        selectedKey={data.gender}
+                                        onSelectionChange={(v) => v && setData('gender', String(v) as 'Male' | 'Female')}
+                                        triggerClassName="h-11"
                                     >
-                                        <SelectTrigger className="w-full h-11 rounded-xl bg-background border-border text-foreground text-sm">
-                                            <SelectValue placeholder="Select gender" />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="Male">Male</SelectItem>
-                                            <SelectItem value="Female">Female</SelectItem>
-                                        </SelectContent>
+                                        <SelectItem id="Male" textValue="Male">Male</SelectItem>
+                                        <SelectItem id="Female" textValue="Female">Female</SelectItem>
                                     </Select>
                                 </div>
 
                                 <div className="space-y-2">
-                                    <label className="text-sm font-semibold text-foreground">
-                                        Marital Status
-                                    </label>
-                                    <Select 
-                                        value={data.marital_status} 
-                                        onValueChange={(v) => setData('marital_status', v)}
+                                    <Select
+                                        label="Marital Status"
+                                        placeholder="Select marital status"
+                                        selectedKey={data.marital_status}
+                                        onSelectionChange={(v) => v && setData('marital_status', String(v))}
+                                        triggerClassName="h-11"
                                     >
-                                        <SelectTrigger className="w-full h-11 rounded-xl bg-background border-border text-foreground text-sm">
-                                            <SelectValue placeholder="Select marital status" />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="Single">Single</SelectItem>
-                                            <SelectItem value="Married">Married</SelectItem>
-                                            <SelectItem value="Divorced">Divorced</SelectItem>
-                                            <SelectItem value="Widowed">Widowed</SelectItem>
-                                        </SelectContent>
+                                        <SelectItem id="Single" textValue="Single">Single</SelectItem>
+                                        <SelectItem id="Married" textValue="Married">Married</SelectItem>
+                                        <SelectItem id="Divorced" textValue="Divorced">Divorced</SelectItem>
+                                        <SelectItem id="Widowed" textValue="Widowed">Widowed</SelectItem>
                                     </Select>
                                 </div>
                             </div>
@@ -671,53 +672,47 @@ export default function Create({ departments, workplaces = [] }: Props) {
                             {/* Educational Attainment, Phone, Email */}
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-5 pt-1">
                                 <div className="space-y-2">
-                                    <label className="text-sm font-semibold text-foreground">
-                                        Educational Attainment
-                                    </label>
                                     <Input
+                                        label="Educational Attainment"
                                         value={data.education_status}
-                                        onChange={(e) => setData('education_status', e.target.value)}
+                                        onChange={(val) => setData('education_status', val)}
                                         placeholder="e.g. BSc in Civil Engineering"
-                                        className="h-11 rounded-xl bg-background border-border text-foreground text-sm"
+                                        fieldClassName="h-11"
                                     />
                                 </div>
 
                                 <div className="space-y-2">
-                                    <label className="text-sm font-semibold text-foreground flex items-center justify-between">
-                                        <span>Mobile Phone</span>
+                                    <div className="flex items-center justify-between">
+                                        <Label className="text-sm font-semibold text-foreground">Mobile Phone</Label>
                                         <span className="text-xs font-normal text-muted-foreground">ET (+251)</span>
-                                    </label>
-                                    <div className="relative">
-                                        <Phone className="w-4 h-4 absolute left-3.5 top-3.5 text-muted-foreground" />
-                                        <Input
-                                            value={data.phone}
-                                            onChange={(e) => setData('phone', e.target.value)}
-                                            placeholder="0911 234 567"
-                                            className="h-11 pl-10 rounded-xl bg-background border-border text-foreground text-sm"
-                                        />
                                     </div>
-                                    {errors.phone && <p className="text-xs text-destructive">{errors.phone}</p>}
+                                    <Input
+                                        leadingIcon={RiPhoneLine}
+                                        value={data.phone}
+                                        onChange={(val) => setData('phone', val)}
+                                        placeholder="0911 234 567"
+                                        isInvalid={Boolean(errors.phone)}
+                                        hint={errors.phone}
+                                        fieldClassName="h-11"
+                                    />
                                 </div>
 
                                 <div className="space-y-2">
-                                    <label className="text-sm font-semibold text-foreground">
-                                        Official Email Address
-                                    </label>
-                                    <div className="relative">
-                                        <Mail className="w-4 h-4 absolute left-3.5 top-3.5 text-muted-foreground" />
-                                        <Input
-                                            type="email"
-                                            value={data.email}
-                                            onChange={(e) => setData('email', e.target.value)}
-                                            placeholder="name@elhadar.com"
-                                            className="h-11 pl-10 rounded-xl bg-background border-border text-foreground text-sm"
-                                        />
-                                    </div>
-                                    {errors.email && <p className="text-xs text-destructive">{errors.email}</p>}
+                                    <Input
+                                        label="Official Email Address"
+                                        type="email"
+                                        leadingIcon={RiMailLine}
+                                        value={data.email}
+                                        onChange={(val) => setData('email', val)}
+                                        placeholder="name@elhadar.com"
+                                        isInvalid={Boolean(errors.email)}
+                                        hint={errors.email}
+                                        fieldClassName="h-11"
+                                    />
                                 </div>
                             </div>
 
-                            <Separator className="my-2 bg-border/60" />
+                            <Divider className="my-2" />
 
                             {/* Ethiopian Administrative Residence (Offline Resilient) */}
                             <div className="space-y-4">
@@ -732,64 +727,61 @@ export default function Create({ departments, workplaces = [] }: Props) {
 
                                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
                                     <div className="space-y-2">
-                                        <label className="text-sm font-semibold text-foreground">Region / State</label>
-                                        <Select value={data.region} onValueChange={handleRegionChange}>
-                                            <SelectTrigger className="w-full h-11 rounded-xl bg-background border-border text-foreground text-sm">
-                                                <SelectValue placeholder="Select region" />
-                                            </SelectTrigger>
-                                            <SelectContent>
-                                                {ETHIOPIAN_REGIONS.map((r) => (
-                                                    <SelectItem key={r} value={r}>{r}</SelectItem>
-                                                ))}
-                                            </SelectContent>
-                                        </Select>
-                                    </div>
-
-                                    <div className="space-y-2">
-                                        <label className="text-sm font-semibold text-foreground">
-                                            {data.region === 'Addis Ababa' ? 'Sub-City (K/Ketema)' : 'Zone / City'}
-                                        </label>
-                                        <Select 
-                                            value={data.sub_city} 
-                                            onValueChange={(val) => {
-                                                setData('sub_city', val);
-                                                setData('city', val);
-                                            }}
+                                        <Select
+                                            label="Region / State"
+                                            placeholder="Select region"
+                                            selectedKey={data.region || null}
+                                            onSelectionChange={(val) => val && handleRegionChange(String(val))}
+                                            triggerClassName="h-11"
                                         >
-                                            <SelectTrigger className="w-full h-11 rounded-xl bg-background border-border text-foreground text-sm">
-                                                <SelectValue placeholder="Select zone/sub-city" />
-                                            </SelectTrigger>
-                                            <SelectContent>
-                                                {availableSubCities.map((sc) => (
-                                                    <SelectItem key={sc} value={sc}>{sc}</SelectItem>
-                                                ))}
-                                            </SelectContent>
+                                            {ETHIOPIAN_REGIONS.map((r) => (
+                                                <SelectItem key={r} id={r} textValue={r}>{r}</SelectItem>
+                                            ))}
                                         </Select>
                                     </div>
 
                                     <div className="space-y-2">
-                                        <label className="text-sm font-semibold text-foreground">Woreda / Kebele</label>
+                                        <Select
+                                            label={data.region === 'Addis Ababa' ? 'Sub-City (K/Ketema)' : 'Zone / City'}
+                                            placeholder="Select zone/sub-city"
+                                            selectedKey={data.sub_city || null}
+                                            onSelectionChange={(val) => {
+                                                if (!val) return;
+                                                const v = String(val);
+                                                setData('sub_city', v);
+                                                setData('city', v);
+                                            }}
+                                            triggerClassName="h-11"
+                                        >
+                                            {availableSubCities.map((sc) => (
+                                                <SelectItem key={sc} id={sc} textValue={sc}>{sc}</SelectItem>
+                                            ))}
+                                        </Select>
+                                    </div>
+
+                                    <div className="space-y-2">
                                         <Input
+                                            label="Woreda / Kebele"
                                             value={data.woreda}
-                                            onChange={(e) => setData('woreda', e.target.value)}
+                                            onChange={(val) => setData('woreda', val)}
                                             placeholder="e.g. Woreda 03"
-                                            className="h-11 rounded-xl bg-background border-border text-foreground text-sm"
+                                            fieldClassName="h-11"
                                         />
                                     </div>
 
                                     <div className="space-y-2">
-                                        <label className="text-sm font-semibold text-foreground">House / Flat Number</label>
                                         <Input
+                                            label="House / Flat Number"
                                             value={data.house_no}
-                                            onChange={(e) => setData('house_no', e.target.value)}
+                                            onChange={(val) => setData('house_no', val)}
                                             placeholder="e.g. H-401 / New"
-                                            className="h-11 rounded-xl bg-background border-border text-foreground text-sm"
+                                            fieldClassName="h-11"
                                         />
                                     </div>
                                 </div>
                             </div>
 
-                            <Separator className="my-2 bg-border/60" />
+                            <Divider className="my-2" />
 
                             {/* Emergency Contact Dossier */}
                             <div className="space-y-4">
@@ -804,32 +796,32 @@ export default function Create({ departments, workplaces = [] }: Props) {
 
                                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                                     <div className="space-y-2">
-                                        <label className="text-sm font-semibold text-foreground">Contact Full Name</label>
                                         <Input
+                                            label="Contact Full Name"
                                             value={data.emergency_contact_name}
-                                            onChange={(e) => setData('emergency_contact_name', e.target.value)}
+                                            onChange={(val) => setData('emergency_contact_name', val)}
                                             placeholder="e.g. Almaz Bekele"
-                                            className="h-11 rounded-xl bg-background border-border text-foreground text-sm"
+                                            fieldClassName="h-11"
                                         />
                                     </div>
 
                                     <div className="space-y-2">
-                                        <label className="text-sm font-semibold text-foreground">Relationship</label>
                                         <Input
+                                            label="Relationship"
                                             value={data.emergency_contact_relationship}
-                                            onChange={(e) => setData('emergency_contact_relationship', e.target.value)}
+                                            onChange={(val) => setData('emergency_contact_relationship', val)}
                                             placeholder="e.g. Spouse, Brother, Father"
-                                            className="h-11 rounded-xl bg-background border-border text-foreground text-sm"
+                                            fieldClassName="h-11"
                                         />
                                     </div>
 
                                     <div className="space-y-2">
-                                        <label className="text-sm font-semibold text-foreground">Telephone Number</label>
                                         <Input
+                                            label="Telephone Number"
                                             value={data.emergency_contact_phone}
-                                            onChange={(e) => setData('emergency_contact_phone', e.target.value)}
+                                            onChange={(val) => setData('emergency_contact_phone', val)}
                                             placeholder="0911 998 877"
-                                            className="h-11 rounded-xl bg-background border-border text-foreground text-sm"
+                                            fieldClassName="h-11"
                                         />
                                     </div>
                                 </div>
@@ -846,146 +838,124 @@ export default function Create({ departments, workplaces = [] }: Props) {
                             {/* Filing Index, Department, Position */}
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
                                 <div className="space-y-2">
-                                    <label className="text-sm font-semibold text-foreground flex items-center justify-between">
-                                        <span>File Number (Filing Index) <span className="text-destructive">*</span></span>
+                                    <div className="flex items-center justify-between">
+                                        <Label isRequired className="text-sm font-semibold text-foreground">
+                                            File Number (Filing Index)
+                                        </Label>
                                         <span className="text-xs font-normal text-muted-foreground">Unique Index</span>
-                                    </label>
+                                    </div>
                                     <Input
-                                        required
+                                        isRequired
                                         value={data.file_no}
-                                        onChange={(e) => setData('file_no', e.target.value)}
+                                        onChange={(val) => setData('file_no', val)}
                                         placeholder="e.g. EH-ENG-042"
-                                        className="h-11 rounded-xl bg-background border-border text-foreground text-sm font-medium focus-visible:ring-1 focus-visible:ring-[#0066cc]"
+                                        isInvalid={Boolean(errors.file_no || (stepAttempted && !data.file_no.trim()))}
+                                        hint={errors.file_no || (stepAttempted && !data.file_no.trim() ? 'File number index is required.' : undefined)}
+                                        fieldClassName="h-11"
                                     />
-                                    {errors.file_no && <p className="text-xs text-destructive">{errors.file_no}</p>}
-                                    {stepAttempted && !data.file_no.trim() && (
-                                        <p className="text-xs text-destructive font-medium">File number index is required.</p>
-                                    )}
                                 </div>
 
                                 <div className="space-y-2">
-                                    <label className="text-sm font-semibold text-foreground">
-                                        Department <span className="text-destructive">*</span>
-                                    </label>
-                                    <Select 
-                                        value={String(data.department_id)} 
-                                        onValueChange={(v) => setData('department_id', v)}
+                                    <Select
+                                        label="Department"
+                                        isRequired
+                                        placeholder="Select department"
+                                        selectedKey={String(data.department_id) || null}
+                                        onSelectionChange={(v) => v && setData('department_id', String(v))}
+                                        triggerClassName="h-11"
                                     >
-                                        <SelectTrigger className="w-full h-11 rounded-xl bg-background border-border text-foreground text-sm">
-                                            <SelectValue placeholder="Select department" />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            {departments.map((dept) => (
-                                                <SelectItem key={dept.id} value={String(dept.id)}>
-                                                    {dept.name}
-                                                </SelectItem>
-                                            ))}
-                                        </SelectContent>
+                                        {departments.map((dept) => (
+                                            <SelectItem key={dept.id} id={String(dept.id)} textValue={dept.name}>
+                                                {dept.name}
+                                            </SelectItem>
+                                        ))}
                                     </Select>
                                     {errors.department_id && <p className="text-xs text-destructive">{errors.department_id}</p>}
                                 </div>
 
                                 <div className="space-y-2">
-                                    <label className="text-sm font-semibold text-foreground">
-                                        Position / Job Title <span className="text-destructive">*</span>
-                                    </label>
                                     <Input
-                                        required
+                                        label="Position / Job Title"
+                                        isRequired
                                         value={data.position}
-                                        onChange={(e) => setData('position', e.target.value)}
+                                        onChange={(val) => setData('position', val)}
                                         placeholder="e.g. Senior Electrical Project Engineer"
-                                        className="h-11 rounded-xl bg-background border-border text-foreground text-sm focus-visible:ring-1 focus-visible:ring-[#0066cc]"
+                                        isInvalid={Boolean(errors.position || (stepAttempted && !data.position.trim()))}
+                                        hint={errors.position || (stepAttempted && !data.position.trim() ? 'Position title is required.' : undefined)}
+                                        fieldClassName="h-11"
                                     />
-                                    {errors.position && <p className="text-xs text-destructive">{errors.position}</p>}
-                                    {stepAttempted && !data.position.trim() && (
-                                        <p className="text-xs text-destructive font-medium">Position title is required.</p>
-                                    )}
                                 </div>
                             </div>
 
                             {/* Workplace Deployment & Contract Model */}
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-5 pt-1">
                                 <div className="space-y-2">
-                                    <label className="text-sm font-semibold text-foreground flex items-center justify-between">
-                                        <span>Work Place <span className="text-destructive">*</span></span>
+                                    <div className="flex items-center justify-between">
+                                        <Label isRequired className="text-sm font-semibold text-foreground">
+                                            Work Place
+                                        </Label>
                                         <span className="text-xs font-normal text-muted-foreground">Operational Station</span>
-                                    </label>
-                                    <Select 
-                                        value={data.work_place} 
-                                        onValueChange={(v) => setData('work_place', v)}
+                                    </div>
+                                    <Select
+                                        aria-label="Work Place"
+                                        isRequired
+                                        placeholder="Select workplace"
+                                        selectedKey={data.work_place || null}
+                                        onSelectionChange={(v) => v && setData('work_place', String(v))}
+                                        triggerClassName="h-11"
                                     >
-                                        <SelectTrigger className="w-full h-11 rounded-xl bg-background border-border text-foreground text-sm">
-                                            <SelectValue placeholder="Select workplace" />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            {workplaceOptions.map((wp) => (
-                                                <SelectItem key={wp.value} value={wp.value}>
-                                                    {wp.label}
-                                                </SelectItem>
-                                            ))}
-                                        </SelectContent>
+                                        {workplaceOptions.map((wp) => (
+                                            <SelectItem key={wp.value} id={wp.value} textValue={wp.label}>
+                                                {wp.label}
+                                            </SelectItem>
+                                        ))}
                                     </Select>
                                     {errors.work_place && <p className="text-xs text-destructive">{errors.work_place}</p>}
                                 </div>
 
                                 <div className="space-y-2">
-                                    <label className="text-sm font-semibold text-foreground">
-                                        Contract Model <span className="text-destructive">*</span>
-                                    </label>
-                                    <Select 
-                                        value={data.contract_type} 
-                                        onValueChange={(v: 'Permanent' | 'Contract' | 'Daily') => setData('contract_type', v)}
+                                    <Select
+                                        label="Contract Model"
+                                        isRequired
+                                        selectedKey={data.contract_type}
+                                        onSelectionChange={(v) => v && setData('contract_type', String(v) as 'Permanent' | 'Contract' | 'Daily')}
+                                        triggerClassName="h-11"
                                     >
-                                        <SelectTrigger className="w-full h-11 rounded-xl bg-background border-border text-foreground text-sm">
-                                            <SelectValue />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="Permanent">Permanent</SelectItem>
-                                            <SelectItem value="Contract">Fixed-Term Contract</SelectItem>
-                                            <SelectItem value="Daily">Daily / Casual Labor</SelectItem>
-                                        </SelectContent>
+                                        <SelectItem id="Permanent" textValue="Permanent">Permanent</SelectItem>
+                                        <SelectItem id="Contract" textValue="Fixed-Term Contract">Fixed-Term Contract</SelectItem>
+                                        <SelectItem id="Daily" textValue="Daily / Casual Labor">Daily / Casual Labor</SelectItem>
                                     </Select>
                                 </div>
 
                                 <div className="space-y-2">
-                                    <label className="text-sm font-semibold text-foreground">
-                                        Initial Status <span className="text-destructive">*</span>
-                                    </label>
-                                    <Select 
-                                        value={data.status} 
-                                        onValueChange={(v: 'Probation' | 'Permanent' | 'Contract') => setData('status', v)}
+                                    <Select
+                                        label="Initial Status"
+                                        isRequired
+                                        selectedKey={data.status}
+                                        onSelectionChange={(v) => v && setData('status', String(v) as 'Probation' | 'Permanent' | 'Contract')}
+                                        triggerClassName="h-11"
                                     >
-                                        <SelectTrigger className="w-full h-11 rounded-xl bg-background border-border text-foreground text-sm">
-                                            <SelectValue />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="Probation">Probation (Under Evaluation)</SelectItem>
-                                            <SelectItem value="Permanent">Permanent (Confirmed)</SelectItem>
-                                            <SelectItem value="Contract">Fixed Contract</SelectItem>
-                                        </SelectContent>
+                                        <SelectItem id="Probation" textValue="Probation (Under Evaluation)">Probation (Under Evaluation)</SelectItem>
+                                        <SelectItem id="Permanent" textValue="Permanent (Confirmed)">Permanent (Confirmed)</SelectItem>
+                                        <SelectItem id="Contract" textValue="Fixed Contract">Fixed Contract</SelectItem>
                                     </Select>
                                 </div>
                             </div>
 
-                            <Separator className="my-2 bg-border/60" />
+                            <Divider className="my-2" />
 
                             {/* Statutory Classification & Grade/Step */}
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
                                 <div className="space-y-2">
-                                    <label className="text-sm font-semibold text-foreground">
-                                        Employment Classification <span className="text-destructive">*</span>
-                                    </label>
-                                    <Select 
-                                        value={data.employment_type} 
-                                        onValueChange={(v: 'Non-Managerial' | 'Managerial') => setData('employment_type', v)}
+                                    <Select
+                                        label="Employment Classification"
+                                        isRequired
+                                        selectedKey={data.employment_type}
+                                        onSelectionChange={(v) => v && setData('employment_type', String(v) as 'Non-Managerial' | 'Managerial')}
+                                        triggerClassName="h-11"
                                     >
-                                        <SelectTrigger className="w-full h-11 rounded-xl bg-background border-border text-foreground text-sm">
-                                            <SelectValue />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="Non-Managerial">Non-Managerial Staff</SelectItem>
-                                            <SelectItem value="Managerial">Managerial / Executive Staff</SelectItem>
-                                        </SelectContent>
+                                        <SelectItem id="Non-Managerial" textValue="Non-Managerial Staff">Non-Managerial Staff</SelectItem>
+                                        <SelectItem id="Managerial" textValue="Managerial / Executive Staff">Managerial / Executive Staff</SelectItem>
                                     </Select>
                                     <p className="text-xs text-muted-foreground mt-1">
                                         {data.employment_type === 'Non-Managerial'
@@ -995,26 +965,22 @@ export default function Create({ departments, workplaces = [] }: Props) {
                                 </div>
 
                                 <div className="space-y-2">
-                                    <label className="text-sm font-semibold text-foreground">
-                                        Salary Grade
-                                    </label>
                                     <Input
+                                        label="Salary Grade"
                                         value={data.grade}
-                                        onChange={(e) => setData('grade', e.target.value)}
+                                        onChange={(val) => setData('grade', val)}
                                         placeholder="e.g. IV, VII, X"
-                                        className="h-11 rounded-xl bg-background border-border text-foreground text-sm"
+                                        fieldClassName="h-11"
                                     />
                                 </div>
 
                                 <div className="space-y-2">
-                                    <label className="text-sm font-semibold text-foreground">
-                                        Salary Step
-                                    </label>
                                     <Input
+                                        label="Salary Step"
                                         value={data.step}
-                                        onChange={(e) => setData('step', e.target.value)}
+                                        onChange={(val) => setData('step', val)}
                                         placeholder="e.g. 1, 2, 3"
-                                        className="h-11 rounded-xl bg-background border-border text-foreground text-sm"
+                                        fieldClassName="h-11"
                                     />
                                 </div>
                             </div>
@@ -1031,49 +997,51 @@ export default function Create({ departments, workplaces = [] }: Props) {
                             <div className="p-5 rounded-xl bg-muted/40 border border-border space-y-4">
                                 <div className="flex items-center justify-between">
                                     <div className="flex items-center gap-2.5">
-                                        <Calendar className="w-4 h-4 text-[#0066cc] dark:text-[#2997ff]" />
+                                        <RiCalendarLine className="w-4 h-4 text-[#0066cc] dark:text-[#2997ff]" />
                                         <h3 className="text-sm font-bold uppercase tracking-wider text-foreground">
                                             Date of Employment (Hiring Milestone) <span className="text-destructive">*</span>
                                         </h3>
                                     </div>
-                                    <Badge variant="outline" className="text-xs font-medium px-2.5 py-0.5 bg-background">
+                                    <Chip variant="caption" color="neutral" className="text-xs font-medium px-2.5 py-0.5">
                                         Bidirectional Sync
-                                    </Badge>
+                                    </Chip>
                                 </div>
 
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                                     <div className="space-y-2">
-                                        <label className="text-sm font-semibold text-foreground">
-                                            Gregorian Calendar (G.C.) <span className="text-destructive">*</span>
-                                        </label>
+                                        <Label isRequired className="text-sm font-semibold text-foreground">
+                                            Gregorian Calendar (G.C.)
+                                        </Label>
                                         <DatePicker
-                                            value={data.employment_date}
-                                            onChange={handleGcEmploymentDateChange}
-                                            placeholder="Select employment date"
-                                            fromYear={2000}
-                                            toYear={new Date().getFullYear() + 2}
+                                            aria-label="Employment Date Gregorian"
+                                            value={safeParseDate(data.employment_date)}
+                                            onChange={(d) => handleGcEmploymentDateChange(d ? d.toString() : '')}
                                         />
                                         {errors.employment_date && <p className="text-xs text-destructive">{errors.employment_date}</p>}
                                     </div>
 
                                     <div className="space-y-2">
-                                        <label className="text-sm font-semibold text-foreground flex items-center justify-between">
-                                            <span>Ethiopian Calendar (E.C.) <span className="text-destructive">*</span></span>
+                                        <div className="flex items-center justify-between">
+                                            <Label isRequired className="text-sm font-semibold text-foreground">
+                                                Ethiopian Calendar (E.C.)
+                                            </Label>
                                             <span className="text-xs font-normal text-muted-foreground">DD/MM/YYYY</span>
-                                        </label>
+                                        </div>
                                         <Input
-                                            required
+                                            isRequired
                                             value={data.employment_date_ec}
-                                            onChange={(e) => handleEcEmploymentDateChange(e.target.value)}
+                                            onChange={handleEcEmploymentDateChange}
                                             placeholder="DD/MM/YYYY E.C."
-                                            className="h-11 rounded-xl bg-background border-border text-foreground text-sm font-semibold text-[#0066cc] dark:text-[#2997ff]"
+                                            fieldClassName="h-11"
+                                            inputClassName="font-semibold text-[#0066cc] dark:text-[#2997ff]"
+                                            isInvalid={Boolean(errors.employment_date_ec)}
+                                            hint={errors.employment_date_ec}
                                         />
                                         {data.employment_date && (
                                             <p className="text-xs font-medium text-[#0066cc] dark:text-[#2997ff]">
                                                 {formatEthiopianDisplay(gcToEc(data.employment_date))}
                                             </p>
                                         )}
-                                        {errors.employment_date_ec && <p className="text-xs text-destructive">{errors.employment_date_ec}</p>}
                                     </div>
                                 </div>
                             </div>
@@ -1082,50 +1050,51 @@ export default function Create({ departments, workplaces = [] }: Props) {
                             <div className="p-5 rounded-xl bg-muted/40 border border-border space-y-4">
                                 <div className="flex items-center justify-between">
                                     <div className="flex items-center gap-2.5">
-                                        <Clock className="w-4 h-4 text-muted-foreground" />
+                                        <RiTimeLine className="w-4 h-4 text-muted-foreground" />
                                         <h3 className="text-sm font-bold uppercase tracking-wider text-foreground">
                                             Date of Birth &amp; Statutory 60-Year Retirement Projection
                                         </h3>
                                     </div>
                                     {computedRetirement && (
-                                        <Badge variant="outline" className="text-xs font-semibold px-2.5 py-0.5 bg-background border-border text-foreground">
+                                        <Chip variant="caption" color="neutral" className="text-xs font-semibold px-2.5 py-0.5">
                                             Retires: {computedRetirement.yearGc} G.C. ({computedRetirement.ec})
-                                        </Badge>
+                                        </Chip>
                                     )}
                                 </div>
 
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                                     <div className="space-y-2">
-                                        <label className="text-sm font-semibold text-foreground">
+                                        <Label className="text-sm font-semibold text-foreground">
                                             Birth Date in Gregorian (G.C.)
-                                        </label>
+                                        </Label>
                                         <DatePicker
-                                            value={data.birth_date}
-                                            onChange={handleGcBirthDateChange}
-                                            placeholder="Select birth date"
-                                            fromYear={1950}
-                                            toYear={new Date().getFullYear()}
+                                            aria-label="Birth Date Gregorian"
+                                            value={safeParseDate(data.birth_date)}
+                                            onChange={(d) => handleGcBirthDateChange(d ? d.toString() : '')}
                                         />
                                         {errors.birth_date && <p className="text-xs text-destructive">{errors.birth_date}</p>}
                                     </div>
 
                                     <div className="space-y-2">
-                                        <label className="text-sm font-semibold text-foreground flex items-center justify-between">
-                                            <span>Birth Date in Ethiopian Calendar (E.C.)</span>
+                                        <div className="flex items-center justify-between">
+                                            <Label className="text-sm font-semibold text-foreground">
+                                                Birth Date in Ethiopian Calendar (E.C.)
+                                            </Label>
                                             <span className="text-xs font-normal text-muted-foreground">DD/MM/YYYY</span>
-                                        </label>
+                                        </div>
                                         <Input
                                             value={data.birth_date_ec}
-                                            onChange={(e) => handleEcBirthDateChange(e.target.value)}
+                                            onChange={handleEcBirthDateChange}
                                             placeholder="DD/MM/YYYY E.C."
-                                            className="h-11 rounded-xl bg-background border-border text-foreground text-sm font-medium"
+                                            fieldClassName="h-11"
+                                            isInvalid={Boolean(errors.birth_date_ec)}
+                                            hint={errors.birth_date_ec}
                                         />
                                         {data.birth_date && (
                                             <p className="text-xs font-medium text-muted-foreground">
                                                 {formatEthiopianDisplay(gcToEc(data.birth_date))}
                                             </p>
                                         )}
-                                        {errors.birth_date_ec && <p className="text-xs text-destructive">{errors.birth_date_ec}</p>}
                                     </div>
                                 </div>
                             </div>
@@ -1138,11 +1107,9 @@ export default function Create({ departments, workplaces = [] }: Props) {
                                     </h3>
                                     <div className="max-w-xs space-y-2">
                                         <DatePicker
-                                            value={data.contract_end_date}
-                                            onChange={(val) => setData('contract_end_date', val)}
-                                            placeholder="Select contract expiration date"
-                                            fromYear={new Date().getFullYear()}
-                                            toYear={new Date().getFullYear() + 10}
+                                            aria-label="Contract Expiration Date"
+                                            value={safeParseDate(data.contract_end_date)}
+                                            onChange={(d) => setData('contract_end_date', d ? d.toString() : '')}
                                         />
                                         <p className="text-xs text-muted-foreground">
                                             Specifies tenure ceiling for automated renewal notifications.
@@ -1164,20 +1131,25 @@ export default function Create({ departments, workplaces = [] }: Props) {
                             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                                 <div className="lg:col-span-2 space-y-5">
                                     <div className="p-5 rounded-xl bg-muted/40 border border-border space-y-2.5">
-                                        <label className="text-sm font-bold uppercase tracking-wider text-foreground flex items-center justify-between">
-                                            <span>Basic Monthly Salary (ETB) <span className="text-destructive">*</span></span>
+                                        <div className="flex items-center justify-between">
+                                            <Label isRequired className="text-sm font-bold uppercase tracking-wider text-foreground">
+                                                Basic Monthly Salary (ETB)
+                                            </Label>
                                             <span className="text-xs font-normal text-muted-foreground">Pension Base</span>
-                                        </label>
-                                        <Input
-                                            type="number"
-                                            step="0.01"
-                                            required
-                                            value={data.basic_salary}
-                                            onChange={(e) => setData('basic_salary', e.target.value)}
+                                        </div>
+                                        <NumberField
+                                            aria-label="Basic Monthly Salary"
+                                            isRequired
+                                            minValue={0}
+                                            step={0.01}
+                                            formatOptions={{ maximumFractionDigits: 2 }}
+                                            value={data.basic_salary === '' ? NaN : Number(data.basic_salary)}
+                                            onChange={(val) => setData('basic_salary', Number.isNaN(val) ? '' : String(val))}
                                             placeholder="0.00"
-                                            className="h-12 rounded-xl bg-background border-border text-foreground text-lg font-bold text-[#0066cc] dark:text-[#2997ff] focus-visible:ring-1 focus-visible:ring-[#0066cc]"
+                                            isInvalid={Boolean(errors.basic_salary)}
+                                            hint={errors.basic_salary}
+                                            fieldClassName="h-12"
                                         />
-                                        {errors.basic_salary && <p className="text-xs text-destructive">{errors.basic_salary}</p>}
                                         <p className="text-xs text-muted-foreground">
                                             Subject to 7% employee pension deduction and 11% employer contribution per Proclamation 1268/2022.
                                         </p>
@@ -1189,46 +1161,42 @@ export default function Create({ departments, workplaces = [] }: Props) {
                                             Operational &amp; Field Allowances (ETB)
                                         </h3>
                                         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3.5">
-                                            <div className="space-y-1.5">
-                                                <label className="text-xs font-semibold text-foreground">Hardship Allowance</label>
-                                                <Input
-                                                    type="number"
-                                                    step="0.01"
-                                                    value={data.hardship_allowance}
-                                                    onChange={(e) => setData('hardship_allowance', e.target.value)}
-                                                    className="h-10 rounded-xl bg-background border-border text-sm"
-                                                />
-                                            </div>
-                                            <div className="space-y-1.5">
-                                                <label className="text-xs font-semibold text-foreground">Project Site Allowance</label>
-                                                <Input
-                                                    type="number"
-                                                    step="0.01"
-                                                    value={data.project_allowance}
-                                                    onChange={(e) => setData('project_allowance', e.target.value)}
-                                                    className="h-10 rounded-xl bg-background border-border text-sm"
-                                                />
-                                            </div>
-                                            <div className="space-y-1.5">
-                                                <label className="text-xs font-semibold text-foreground">Position Allowance</label>
-                                                <Input
-                                                    type="number"
-                                                    step="0.01"
-                                                    value={data.position_allowance}
-                                                    onChange={(e) => setData('position_allowance', e.target.value)}
-                                                    className="h-10 rounded-xl bg-background border-border text-sm"
-                                                />
-                                            </div>
-                                            <div className="space-y-1.5">
-                                                <label className="text-xs font-semibold text-foreground">Responsibility</label>
-                                                <Input
-                                                    type="number"
-                                                    step="0.01"
-                                                    value={data.responsibility_allowance}
-                                                    onChange={(e) => setData('responsibility_allowance', e.target.value)}
-                                                    className="h-10 rounded-xl bg-background border-border text-sm"
-                                                />
-                                            </div>
+                                            <NumberField
+                                                label="Hardship Allowance"
+                                                minValue={0}
+                                                step={0.01}
+                                                formatOptions={{ maximumFractionDigits: 2 }}
+                                                value={Number(data.hardship_allowance) || 0}
+                                                onChange={(val) => setData('hardship_allowance', String(Number.isNaN(val) ? 0 : val))}
+                                                fieldClassName="h-10"
+                                            />
+                                            <NumberField
+                                                label="Project Site Allowance"
+                                                minValue={0}
+                                                step={0.01}
+                                                formatOptions={{ maximumFractionDigits: 2 }}
+                                                value={Number(data.project_allowance) || 0}
+                                                onChange={(val) => setData('project_allowance', String(Number.isNaN(val) ? 0 : val))}
+                                                fieldClassName="h-10"
+                                            />
+                                            <NumberField
+                                                label="Position Allowance"
+                                                minValue={0}
+                                                step={0.01}
+                                                formatOptions={{ maximumFractionDigits: 2 }}
+                                                value={Number(data.position_allowance) || 0}
+                                                onChange={(val) => setData('position_allowance', String(Number.isNaN(val) ? 0 : val))}
+                                                fieldClassName="h-10"
+                                            />
+                                            <NumberField
+                                                label="Responsibility"
+                                                minValue={0}
+                                                step={0.01}
+                                                formatOptions={{ maximumFractionDigits: 2 }}
+                                                value={Number(data.responsibility_allowance) || 0}
+                                                onChange={(val) => setData('responsibility_allowance', String(Number.isNaN(val) ? 0 : val))}
+                                                fieldClassName="h-10"
+                                            />
                                         </div>
                                     </div>
 
@@ -1238,46 +1206,42 @@ export default function Create({ departments, workplaces = [] }: Props) {
                                             Standard Fringe Allowances (ETB)
                                         </h3>
                                         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3.5">
-                                            <div className="space-y-1.5">
-                                                <label className="text-xs font-semibold text-foreground">Transport Allowance</label>
-                                                <Input
-                                                    type="number"
-                                                    step="0.01"
-                                                    value={data.transport_allowance}
-                                                    onChange={(e) => setData('transport_allowance', e.target.value)}
-                                                    className="h-10 rounded-xl bg-background border-border text-sm"
-                                                />
-                                            </div>
-                                            <div className="space-y-1.5">
-                                                <label className="text-xs font-semibold text-foreground">Housing Allowance</label>
-                                                <Input
-                                                    type="number"
-                                                    step="0.01"
-                                                    value={data.house_allowance}
-                                                    onChange={(e) => setData('house_allowance', e.target.value)}
-                                                    className="h-10 rounded-xl bg-background border-border text-sm"
-                                                />
-                                            </div>
-                                            <div className="space-y-1.5">
-                                                <label className="text-xs font-semibold text-foreground">Food Allowance</label>
-                                                <Input
-                                                    type="number"
-                                                    step="0.01"
-                                                    value={data.food_allowance}
-                                                    onChange={(e) => setData('food_allowance', e.target.value)}
-                                                    className="h-10 rounded-xl bg-background border-border text-sm"
-                                                />
-                                            </div>
-                                            <div className="space-y-1.5">
-                                                <label className="text-xs font-semibold text-foreground">Mobile Allowance</label>
-                                                <Input
-                                                    type="number"
-                                                    step="0.01"
-                                                    value={data.mobile_allowance}
-                                                    onChange={(e) => setData('mobile_allowance', e.target.value)}
-                                                    className="h-10 rounded-xl bg-background border-border text-sm"
-                                                />
-                                            </div>
+                                            <NumberField
+                                                label="Transport Allowance"
+                                                minValue={0}
+                                                step={0.01}
+                                                formatOptions={{ maximumFractionDigits: 2 }}
+                                                value={Number(data.transport_allowance) || 0}
+                                                onChange={(val) => setData('transport_allowance', String(Number.isNaN(val) ? 0 : val))}
+                                                fieldClassName="h-10"
+                                            />
+                                            <NumberField
+                                                label="Housing Allowance"
+                                                minValue={0}
+                                                step={0.01}
+                                                formatOptions={{ maximumFractionDigits: 2 }}
+                                                value={Number(data.house_allowance) || 0}
+                                                onChange={(val) => setData('house_allowance', String(Number.isNaN(val) ? 0 : val))}
+                                                fieldClassName="h-10"
+                                            />
+                                            <NumberField
+                                                label="Food Allowance"
+                                                minValue={0}
+                                                step={0.01}
+                                                formatOptions={{ maximumFractionDigits: 2 }}
+                                                value={Number(data.food_allowance) || 0}
+                                                onChange={(val) => setData('food_allowance', String(Number.isNaN(val) ? 0 : val))}
+                                                fieldClassName="h-10"
+                                            />
+                                            <NumberField
+                                                label="Mobile Allowance"
+                                                minValue={0}
+                                                step={0.01}
+                                                formatOptions={{ maximumFractionDigits: 2 }}
+                                                value={Number(data.mobile_allowance) || 0}
+                                                onChange={(val) => setData('mobile_allowance', String(Number.isNaN(val) ? 0 : val))}
+                                                fieldClassName="h-10"
+                                            />
                                         </div>
                                     </div>
 
@@ -1287,26 +1251,24 @@ export default function Create({ departments, workplaces = [] }: Props) {
                                             Per Diem &amp; Site Subsistence (ETB)
                                         </h3>
                                         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3.5">
-                                            <div className="space-y-1.5">
-                                                <label className="text-xs font-semibold text-foreground">Per Diem Allowance</label>
-                                                <Input
-                                                    type="number"
-                                                    step="0.01"
-                                                    value={data.perdiem}
-                                                    onChange={(e) => setData('perdiem', e.target.value)}
-                                                    className="h-10 rounded-xl bg-background border-border text-sm"
-                                                />
-                                            </div>
-                                            <div className="space-y-1.5">
-                                                <label className="text-xs font-semibold text-foreground">Monthly Per Diem Allowance</label>
-                                                <Input
-                                                    type="number"
-                                                    step="0.01"
-                                                    value={data.monthly_perdiem}
-                                                    onChange={(e) => setData('monthly_perdiem', e.target.value)}
-                                                    className="h-10 rounded-xl bg-background border-border text-sm"
-                                                />
-                                            </div>
+                                            <NumberField
+                                                label="Per Diem Allowance"
+                                                minValue={0}
+                                                step={0.01}
+                                                formatOptions={{ maximumFractionDigits: 2 }}
+                                                value={Number(data.perdiem) || 0}
+                                                onChange={(val) => setData('perdiem', String(Number.isNaN(val) ? 0 : val))}
+                                                fieldClassName="h-10"
+                                            />
+                                            <NumberField
+                                                label="Monthly Per Diem Allowance"
+                                                minValue={0}
+                                                step={0.01}
+                                                formatOptions={{ maximumFractionDigits: 2 }}
+                                                value={Number(data.monthly_perdiem) || 0}
+                                                onChange={(val) => setData('monthly_perdiem', String(Number.isNaN(val) ? 0 : val))}
+                                                fieldClassName="h-10"
+                                            />
                                         </div>
                                     </div>
                                 </div>
@@ -1315,7 +1277,7 @@ export default function Create({ departments, workplaces = [] }: Props) {
                                 <div className="p-5 rounded-xl bg-muted/30 border border-border flex flex-col justify-between space-y-5">
                                     <div>
                                         <div className="flex items-center gap-2 pb-3 border-b border-border/60">
-                                            <Receipt className="w-4 h-4 text-[#0066cc] dark:text-[#2997ff]" />
+                                            <RiReceiptLine className="w-4 h-4 text-[#0066cc] dark:text-[#2997ff]" />
                                             <h3 className="text-sm font-bold uppercase tracking-wider text-foreground">
                                                 Live Statutory Receipt
                                             </h3>
@@ -1355,7 +1317,7 @@ export default function Create({ departments, workplaces = [] }: Props) {
                                 </div>
                             </div>
 
-                            <Separator className="my-2 bg-border/60" />
+                            <Divider className="my-2" />
 
                             {/* Banking & Statutory ID Credentials */}
                             <div className="space-y-4">
@@ -1370,102 +1332,96 @@ export default function Create({ departments, workplaces = [] }: Props) {
 
                                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
                                     <div className="space-y-2">
-                                        <label className="text-sm font-semibold text-foreground">Commercial Bank</label>
-                                        <Select 
-                                            value={data.bank_name} 
-                                            onValueChange={(v) => setData('bank_name', v)}
+                                        <Select
+                                            label="Commercial Bank"
+                                            placeholder="Select bank"
+                                            selectedKey={data.bank_name || null}
+                                            onSelectionChange={(v) => v && setData('bank_name', String(v))}
+                                            triggerClassName="h-11"
                                         >
-                                            <SelectTrigger className="w-full h-11 rounded-xl bg-background border-border text-foreground text-sm">
-                                                <SelectValue placeholder="Select bank" />
-                                            </SelectTrigger>
-                                            <SelectContent>
-                                                {ETHIOPIAN_BANKS.map((b) => (
-                                                    <SelectItem key={b} value={b}>{b}</SelectItem>
-                                                ))}
-                                            </SelectContent>
+                                            {ETHIOPIAN_BANKS.map((b) => (
+                                                <SelectItem key={b} id={b} textValue={b}>{b}</SelectItem>
+                                            ))}
                                         </Select>
                                     </div>
 
                                     <div className="space-y-2">
-                                        <label className="text-sm font-semibold text-foreground flex items-center justify-between">
-                                            <span>Bank Account Number</span>
+                                        <div className="flex items-center justify-between">
+                                            <Label className="text-sm font-semibold text-foreground">Bank Account Number</Label>
                                             <span className="text-xs font-normal text-muted-foreground">CBE 13-digit</span>
-                                        </label>
+                                        </div>
                                         <Input
                                             value={data.bank_account_no}
-                                            onChange={(e) => setData('bank_account_no', e.target.value)}
+                                            onChange={(val) => setData('bank_account_no', val)}
                                             placeholder="1000..."
-                                            className="h-11 rounded-xl bg-background border-border text-foreground text-sm font-medium"
+                                            fieldClassName="h-11"
                                         />
                                     </div>
 
                                     <div className="space-y-2">
-                                        <label className="text-sm font-semibold text-foreground flex items-center justify-between">
-                                            <span>Taxpayer ID (TIN)</span>
+                                        <div className="flex items-center justify-between">
+                                            <Label className="text-sm font-semibold text-foreground">Taxpayer ID (TIN)</Label>
                                             <span className="text-xs font-normal text-muted-foreground">10-digit</span>
-                                        </label>
+                                        </div>
                                         <Input
                                             value={data.tin_no}
-                                            onChange={(e) => setData('tin_no', e.target.value)}
+                                            onChange={(val) => setData('tin_no', val)}
                                             placeholder="0012345678"
-                                            className="h-11 rounded-xl bg-background border-border text-foreground text-sm"
+                                            fieldClassName="h-11"
                                         />
                                     </div>
 
                                     <div className="space-y-2">
-                                        <label className="text-sm font-semibold text-foreground">POESSA Pension No (Private)</label>
                                         <Input
+                                            label="POESSA Pension No (Private)"
                                             value={data.poessa_no}
-                                            onChange={(e) => setData('poessa_no', e.target.value)}
+                                            onChange={(val) => setData('poessa_no', val)}
                                             placeholder="POESSA-..."
-                                            className="h-11 rounded-xl bg-background border-border text-foreground text-sm"
+                                            fieldClassName="h-11"
                                         />
                                     </div>
 
                                     <div className="space-y-2">
-                                        <label className="text-sm font-semibold text-foreground">PSSSA Pension No (Public)</label>
                                         <Input
+                                            label="PSSSA Pension No (Public)"
                                             value={data.psssa_no}
-                                            onChange={(e) => setData('psssa_no', e.target.value)}
+                                            onChange={(val) => setData('psssa_no', val)}
                                             placeholder="PSSSA-..."
-                                            className="h-11 rounded-xl bg-background border-border text-foreground text-sm"
+                                            fieldClassName="h-11"
                                         />
                                     </div>
 
                                     <div className="space-y-2">
-                                        <label className="text-sm font-semibold text-foreground">Social Security No</label>
                                         <Input
+                                            label="Social Security No"
                                             value={data.social_security_no}
-                                            onChange={(e) => setData('social_security_no', e.target.value)}
+                                            onChange={(val) => setData('social_security_no', val)}
                                             placeholder="SS-..."
-                                            className="h-11 rounded-xl bg-background border-border text-foreground text-sm"
+                                            fieldClassName="h-11"
                                         />
                                     </div>
 
                                     <div className="space-y-2">
-                                        <label className="text-sm font-semibold text-foreground">Assigned Vehicle Plate No</label>
                                         <Input
+                                            label="Assigned Vehicle Plate No"
                                             value={data.plate_number}
-                                            onChange={(e) => setData('plate_number', e.target.value)}
+                                            onChange={(val) => setData('plate_number', val)}
                                             placeholder="e.g. 3-A-12345"
-                                            className="h-11 rounded-xl bg-background border-border text-foreground text-sm"
+                                            fieldClassName="h-11"
                                         />
                                     </div>
                                 </div>
                             </div>
 
-                            <Separator className="my-2 bg-border/60" />
+                            <Divider className="my-2" />
 
                             <div className="space-y-2">
-                                <label className="text-sm font-semibold text-foreground">
-                                    Onboarding Remarks &amp; Statutory Notes
-                                </label>
                                 <Textarea
+                                    label="Onboarding Remarks & Statutory Notes"
                                     value={data.remarks}
-                                    onChange={(e) => setData('remarks', e.target.value)}
+                                    onChange={(val) => setData('remarks', val)}
                                     rows={2}
                                     placeholder="Enter any additional remarks, field placement notes, or onboarding commentary..."
-                                    className="rounded-xl bg-background border-border text-foreground text-sm"
                                 />
                             </div>
                         </div>
@@ -1482,7 +1438,7 @@ export default function Create({ departments, workplaces = [] }: Props) {
                                 <div className="p-5 rounded-xl bg-muted/40 border border-border space-y-3.5">
                                     <div className="flex items-center justify-between pb-2.5 border-b border-border/60">
                                         <div className="flex items-center gap-2">
-                                            <User className="w-4 h-4 text-[#0066cc] dark:text-[#2997ff]" />
+                                            <RiUserLine className="w-4 h-4 text-[#0066cc] dark:text-[#2997ff]" />
                                             <span className="text-sm font-bold uppercase tracking-wider text-foreground">
                                                 Identity &amp; Residence
                                             </span>
@@ -1490,11 +1446,11 @@ export default function Create({ departments, workplaces = [] }: Props) {
                                         <Button
                                             type="button"
                                             variant="ghost"
-                                            size="sm"
+                                            size="xs"
+                                            leadingIcon={RiEdit2Line}
                                             onClick={() => setStep(1)}
-                                            className="h-8 px-3 text-xs font-semibold gap-1.5 text-muted-foreground hover:text-foreground"
                                         >
-                                            <Edit3 className="w-3.5 h-3.5" /> Edit
+                                            Edit
                                         </Button>
                                     </div>
                                     <div className="space-y-2 text-sm">
@@ -1537,7 +1493,7 @@ export default function Create({ departments, workplaces = [] }: Props) {
                                 <div className="p-5 rounded-xl bg-muted/40 border border-border space-y-3.5">
                                     <div className="flex items-center justify-between pb-2.5 border-b border-border/60">
                                         <div className="flex items-center gap-2">
-                                            <Briefcase className="w-4 h-4 text-[#0066cc] dark:text-[#2997ff]" />
+                                            <RiBriefcaseLine className="w-4 h-4 text-[#0066cc] dark:text-[#2997ff]" />
                                             <span className="text-sm font-bold uppercase tracking-wider text-foreground">
                                                 Role &amp; Deployment
                                             </span>
@@ -1545,11 +1501,11 @@ export default function Create({ departments, workplaces = [] }: Props) {
                                         <Button
                                             type="button"
                                             variant="ghost"
-                                            size="sm"
+                                            size="xs"
+                                            leadingIcon={RiEdit2Line}
                                             onClick={() => setStep(2)}
-                                            className="h-8 px-3 text-xs font-semibold gap-1.5 text-muted-foreground hover:text-foreground"
                                         >
-                                            <Edit3 className="w-3.5 h-3.5" /> Edit
+                                            Edit
                                         </Button>
                                     </div>
                                     <div className="space-y-2 text-sm">
@@ -1567,9 +1523,9 @@ export default function Create({ departments, workplaces = [] }: Props) {
                                         </div>
                                         <div className="flex justify-between">
                                             <span className="text-muted-foreground">Workplace Station:</span>
-                                            <Badge variant="outline" className="text-xs font-medium px-2.5 py-0.5 border-border">
+                                            <Chip variant="caption" color="neutral" className="text-xs font-medium px-2.5 py-0.5">
                                                 {data.work_place}
-                                            </Badge>
+                                            </Chip>
                                         </div>
                                         <div className="flex justify-between">
                                             <span className="text-muted-foreground">Classification:</span>
@@ -1586,7 +1542,7 @@ export default function Create({ departments, workplaces = [] }: Props) {
                                 <div className="p-5 rounded-xl bg-muted/40 border border-border space-y-3.5">
                                     <div className="flex items-center justify-between pb-2.5 border-b border-border/60">
                                         <div className="flex items-center gap-2">
-                                            <Calendar className="w-4 h-4 text-[#0066cc] dark:text-[#2997ff]" />
+                                            <RiCalendarLine className="w-4 h-4 text-[#0066cc] dark:text-[#2997ff]" />
                                             <span className="text-sm font-bold uppercase tracking-wider text-foreground">
                                                 Statutory Milestones
                                             </span>
@@ -1594,11 +1550,11 @@ export default function Create({ departments, workplaces = [] }: Props) {
                                         <Button
                                             type="button"
                                             variant="ghost"
-                                            size="sm"
+                                            size="xs"
+                                            leadingIcon={RiEdit2Line}
                                             onClick={() => setStep(3)}
-                                            className="h-8 px-3 text-xs font-semibold gap-1.5 text-muted-foreground hover:text-foreground"
                                         >
-                                            <Edit3 className="w-3.5 h-3.5" /> Edit
+                                            Edit
                                         </Button>
                                     </div>
                                     <div className="space-y-2 text-sm">
@@ -1638,7 +1594,7 @@ export default function Create({ departments, workplaces = [] }: Props) {
                                 <div className="p-5 rounded-xl bg-muted/40 border border-border space-y-3.5">
                                     <div className="flex items-center justify-between pb-2.5 border-b border-border/60">
                                         <div className="flex items-center gap-2">
-                                            <CreditCard className="w-4 h-4 text-[#0066cc] dark:text-[#2997ff]" />
+                                            <RiBankCardLine className="w-4 h-4 text-[#0066cc] dark:text-[#2997ff]" />
                                             <span className="text-sm font-bold uppercase tracking-wider text-foreground">
                                                 Gross Pay &amp; Banking
                                             </span>
@@ -1646,11 +1602,11 @@ export default function Create({ departments, workplaces = [] }: Props) {
                                         <Button
                                             type="button"
                                             variant="ghost"
-                                            size="sm"
+                                            size="xs"
+                                            leadingIcon={RiEdit2Line}
                                             onClick={() => setStep(4)}
-                                            className="h-8 px-3 text-xs font-semibold gap-1.5 text-muted-foreground hover:text-foreground"
                                         >
-                                            <Edit3 className="w-3.5 h-3.5" /> Edit
+                                            Edit
                                         </Button>
                                     </div>
                                     <div className="space-y-2 text-sm">
@@ -1695,11 +1651,12 @@ export default function Create({ departments, workplaces = [] }: Props) {
                         {step > 1 ? (
                             <Button
                                 type="button"
-                                variant="outline"
+                                variant="secondary"
+                                size="medium"
+                                leadingIcon={RiArrowLeftLine}
                                 onClick={prevStep}
-                                className="h-11 px-6 text-sm font-semibold border-border rounded-xl gap-2"
                             >
-                                <ArrowLeft className="w-4 h-4" /> Previous
+                                Previous
                             </Button>
                         ) : (
                             <div />
@@ -1708,32 +1665,29 @@ export default function Create({ departments, workplaces = [] }: Props) {
                         {step < 5 ? (
                             <Button
                                 type="button"
+                                variant="primary"
+                                size="medium"
+                                trailingIcon={RiArrowRightLine}
                                 onClick={nextStep}
-                                className="h-11 px-7 bg-[#0066cc] hover:bg-[#0071e3] text-white text-sm font-semibold rounded-xl gap-2 shadow-xs transition-colors"
                             >
-                                Continue <ArrowRight className="w-4 h-4" />
+                                Continue
                             </Button>
                         ) : (
                             <Button
                                 data-tour="create-form-submit"
                                 type="submit"
+                                variant="primary"
+                                size="medium"
                                 disabled={processing}
-                                className="h-11 px-7 bg-[#0066cc] hover:bg-[#0071e3] text-white text-sm font-bold rounded-xl gap-2 shadow-xs transition-colors"
+                                leadingIcon={RiCheckboxCircleLine}
                             >
-                                {processing ? (
-                                    <>Enlisting Personnel...</>
-                                ) : (
-                                    <>
-                                        <CheckCircle2 className="w-4 h-4" />
-                                        Complete Onboarding &amp; Save Employee
-                                    </>
-                                )}
+                                {processing ? 'Enlisting Personnel...' : 'Complete Onboarding & Save Employee'}
                             </Button>
                         )}
                     </div>
                     </div>
                 </form>
-            </Card>
+            </BoardCard>
         </AuthenticatedLayout>
     );
 }

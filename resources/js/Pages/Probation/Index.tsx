@@ -2,39 +2,30 @@ import { useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { usePageTour } from '@/Components/TourProvider';
-import { Card, CardContent } from '@/Components/ui/card';
-import { Badge } from '@/Components/ui/badge';
-import { Button } from '@/Components/ui/button';
-import { Input } from '@/Components/ui/input';
+import { BoardCard, BoardCardContent, StatusChip } from '@/Components/board';
+import { Chip } from '@/Components/boardui/components/base/badges/chip';
+import { Button } from '@/Components/boardui/components/base/buttons/button';
+import { Input } from '@/Components/boardui/components/base/input/input';
+import { AlertDialog } from '@/Components/boardui/components/base/modal/modal';
 import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-} from '@/Components/ui/alert-dialog';
-import { 
-    Table, 
-    TableBody, 
-    TableCell, 
-    TableHead, 
-    TableHeader, 
-    TableRow 
-} from '@/Components/ui/table';
+    Table,
+    TableBody,
+    TableCell,
+    TableColumn,
+    TableHeader,
+    TableRow,
+} from '@/Components/boardui/components/base/table/table';
 import ExcelColumnFilter from '@/Components/ExcelColumnFilter';
-import { 
-    CalendarClock, 
-    CheckCircle2, 
-    AlertTriangle, 
-    Search, 
-    Users, 
-    Eye, 
-    Building2,
-    Clock
-} from 'lucide-react';
+import {
+    RiCalendarScheduleLine,
+    RiCheckboxCircleLine,
+    RiAlertLine,
+    RiSearchLine,
+    RiGroupLine,
+    RiEyeLine,
+    RiBuilding2Line,
+    RiTimeLine,
+} from '@remixicon/react';
 
 interface Candidate {
     id: number;
@@ -139,8 +130,8 @@ export default function Index({ candidates, filters, stats, departments = [] }: 
 
             {/* Quick Metrics Bar */}
             <div data-tour="probation-kpis" className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-                <Card className="border-border bg-card shadow-xs">
-                    <CardContent className="p-4 flex items-center justify-between">
+                <BoardCard>
+                    <BoardCardContent className="p-4 flex items-center justify-between">
                         <div>
                             <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                                 Active Probation
@@ -150,13 +141,13 @@ export default function Index({ candidates, filters, stats, departments = [] }: 
                             </p>
                         </div>
                         <div className="w-10 h-10 rounded-xs bg-muted/40 text-primary flex items-center justify-center font-bold">
-                            <Clock className="w-5 h-5" />
+                            <RiTimeLine className="w-5 h-5" />
                         </div>
-                    </CardContent>
-                </Card>
+                    </BoardCardContent>
+                </BoardCard>
 
-                <Card className="border-border bg-card shadow-xs">
-                    <CardContent className="p-4 flex items-center justify-between">
+                <BoardCard>
+                    <BoardCardContent className="p-4 flex items-center justify-between">
                         <div>
                             <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                                 Urgent Reviews (&lt;15 Days)
@@ -166,13 +157,13 @@ export default function Index({ candidates, filters, stats, departments = [] }: 
                             </p>
                         </div>
                         <div className="w-10 h-10 rounded-xs bg-destructive/10 text-destructive border border-destructive/25 flex items-center justify-center font-bold">
-                            <AlertTriangle className="w-5 h-5" />
+                            <RiAlertLine className="w-5 h-5" />
                         </div>
-                    </CardContent>
-                </Card>
+                    </BoardCardContent>
+                </BoardCard>
 
-                <Card className="border-border bg-card shadow-xs">
-                    <CardContent className="p-4 flex items-center justify-between">
+                <BoardCard>
+                    <BoardCardContent className="p-4 flex items-center justify-between">
                         <div>
                             <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                                 Confirmed Permanent
@@ -182,26 +173,28 @@ export default function Index({ candidates, filters, stats, departments = [] }: 
                             </p>
                         </div>
                         <div className="w-10 h-10 rounded-xs bg-muted/40 text-primary flex items-center justify-center font-bold">
-                            <CheckCircle2 className="w-5 h-5" />
+                            <RiCheckboxCircleLine className="w-5 h-5" />
                         </div>
-                    </CardContent>
-                </Card>
+                    </BoardCardContent>
+                </BoardCard>
             </div>
 
             {/* Filter and Search Bar */}
-            <Card data-tour="probation-filters" className="border-border bg-card shadow-xs mb-6">
-                <CardContent className="p-4">
+            <BoardCard data-tour="probation-filters" className="mb-6">
+                <BoardCardContent className="p-4">
                     <div className="flex flex-col sm:flex-row gap-3 items-center justify-between">
-                        <div className="relative w-full sm:w-80">
-                            <Search className="w-4 h-4 absolute left-3 top-3 text-muted-foreground" />
+                        <div className="w-full sm:w-80">
                             <Input
+                                aria-label="Search by name, file no"
                                 placeholder="Search by name, file no..."
                                 value={search}
-                                onChange={(e) => setSearch(e.target.value)}
+                                onChange={(value) => setSearch(value)}
                                 onKeyDown={(e) => {
                                     if (e.key === 'Enter') handleFilter({ search });
                                 }}
-                                className="pl-9 bg-background border-input text-foreground text-xs h-10"
+                                leadingIcon={RiSearchLine}
+                                fieldClassName="h-10 bg-background border-input text-foreground"
+                                inputClassName="text-xs"
                             />
                         </div>
 
@@ -249,15 +242,14 @@ export default function Index({ candidates, filters, stats, departments = [] }: 
                             </div>
                         </div>
                     </div>
-                </CardContent>
-            </Card>
+                </BoardCardContent>
+            </BoardCard>
 
             {/* Candidate Table */}
-            <Card data-tour="probation-table" className="border-border bg-card shadow-xs overflow-hidden shadow-sm">
-                <Table>
+            <BoardCard data-tour="probation-table" className="overflow-hidden">
+                <Table aria-label="Probation candidates" selectionMode="none">
                     <TableHeader>
-                        <TableRow>
-                            <TableHead className="w-24">
+                        <TableColumn isRowHeader className="w-24">
                                 <ExcelColumnFilter
                                     title="File no"
                                     enableSort
@@ -266,8 +258,8 @@ export default function Index({ candidates, filters, stats, departments = [] }: 
                                     currentSortDir={sortDirection}
                                     onSort={handleSort}
                                 />
-                            </TableHead>
-                            <TableHead>
+                            </TableColumn>
+                            <TableColumn isRowHeader={false}>
                                 <ExcelColumnFilter
                                     title="Staff name"
                                     enableSort
@@ -276,8 +268,8 @@ export default function Index({ candidates, filters, stats, departments = [] }: 
                                     currentSortDir={sortDirection}
                                     onSort={handleSort}
                                 />
-                            </TableHead>
-                            <TableHead>
+                            </TableColumn>
+                            <TableColumn isRowHeader={false}>
                                 <ExcelColumnFilter
                                     title="Department"
                                     columnKey="department_id"
@@ -291,8 +283,8 @@ export default function Index({ candidates, filters, stats, departments = [] }: 
                                     currentSortDir={sortDirection}
                                     onSort={handleSort}
                                 />
-                            </TableHead>
-                            <TableHead>
+                            </TableColumn>
+                            <TableColumn isRowHeader={false}>
                                 <ExcelColumnFilter
                                     title="Employment date (E.C)"
                                     enableSort
@@ -301,8 +293,8 @@ export default function Index({ candidates, filters, stats, departments = [] }: 
                                     currentSortDir={sortDirection}
                                     onSort={handleSort}
                                 />
-                            </TableHead>
-                            <TableHead>
+                            </TableColumn>
+                            <TableColumn isRowHeader={false}>
                                 <ExcelColumnFilter
                                     title="Deadline date"
                                     enableSort
@@ -311,89 +303,92 @@ export default function Index({ candidates, filters, stats, departments = [] }: 
                                     currentSortDir={sortDirection}
                                     onSort={handleSort}
                                 />
-                            </TableHead>
-                            <TableHead className="text-center">Working days left</TableHead>
-                            <TableHead>Status</TableHead>
-                            <TableHead className="text-right"><span className="sr-only">Actions</span></TableHead>
-                        </TableRow>
+                            </TableColumn>
+                            <TableColumn isRowHeader={false} className="text-center">Working days left</TableColumn>
+                            <TableColumn isRowHeader={false}>Status</TableColumn>
+                        <TableColumn isRowHeader={false} className="text-right"><span className="sr-only">Actions</span></TableColumn>
                     </TableHeader>
-                    <TableBody>
-                        {candidates.data.length === 0 ? (
-                            <TableRow>
-                                <TableCell colSpan={8} className="text-center py-12 text-muted-foreground">
-                                    No personnel records found for the selected probation filter.
+                    <TableBody
+                        renderEmptyState={() => (
+                            <div className="py-12 text-center text-muted-foreground">
+                                No personnel records found for the selected probation filter.
+                            </div>
+                        )}
+                    >
+                        {candidates.data.map((candidate) => (
+                            <TableRow key={candidate.id} id={String(candidate.id)} className="hover:bg-muted/40">
+                                <TableCell className="font-bold text-primary text-xs">
+                                    {candidate.file_no}
+                                </TableCell>
+                                <TableCell>
+                                    <div className="font-bold text-foreground text-sm">{candidate.full_name}</div>
+                                    <div className="text-xs text-muted-foreground">{candidate.position}</div>
+                                </TableCell>
+                                <TableCell className="text-xs text-foreground/90">
+                                    {candidate.department?.name || 'General Operations'}
+                                </TableCell>
+                                <TableCell className="text-xs text-muted-foreground">
+                                    {candidate.employment_date_ec}
+                                </TableCell>
+                                <TableCell className="text-xs font-medium text-foreground">
+                                    {candidate.probation_end_date || '60 days from start'}
+                                </TableCell>
+                                <TableCell className="text-center">
+                                    {candidate.status === 'Probation' ? (
+                                        <Chip
+                                            variant="bold"
+                                            color={candidate.is_overdue ? 'rose' : candidate.is_urgent ? 'yellow' : 'neutral'}
+                                            className="text-xs font-bold rounded-xs"
+                                        >
+                                            {candidate.is_overdue ? 'Overdue' : `${candidate.days_remaining} Days`}
+                                        </Chip>
+                                    ) : (
+                                        <span className="text-xs text-muted-foreground">â€”</span>
+                                    )}
+                                </TableCell>
+                                <TableCell>
+                                    <StatusChip
+                                        status={
+                                            candidate.probation_status === 'Passed'
+                                                ? 'Confirmed Permanent'
+                                                : candidate.is_urgent
+                                                ? 'Urgent'
+                                                : 'Under Probation'
+                                        }
+                                        label={
+                                            candidate.probation_status === 'Passed'
+                                                ? 'Confirmed Permanent'
+                                                : 'Under Probation'
+                                        }
+                                    />
+                                </TableCell>
+                                <TableCell className="text-right">
+                                    <div className="flex flex-wrap items-center justify-end gap-2">
+                                        {candidate.status === 'Probation' && (
+                                            <Button
+                                                data-tour={candidate.id === firstConfirmableId ? 'probation-confirm-btn' : undefined}
+                                                onClick={() => handleConfirm(candidate)}
+                                                size="small"
+                                                leadingIcon={RiCheckboxCircleLine}
+                                                className="font-bold text-xs"
+                                            >
+                                                Confirm
+                                            </Button>
+                                        )}
+                                        <Link href={route('employees.show', candidate.id)}>
+                                            <Button
+                                                variant="secondary"
+                                                size="small"
+                                                leadingIcon={RiEyeLine}
+                                                className="font-semibold text-xs"
+                                            >
+                                                Profile
+                                            </Button>
+                                        </Link>
+                                    </div>
                                 </TableCell>
                             </TableRow>
-                        ) : (
-                            candidates.data.map((candidate) => (
-                                <TableRow key={candidate.id} className="hover:bg-muted/40/50">
-                                    <TableCell className="font-bold text-primary text-xs">
-                                        {candidate.file_no}
-                                    </TableCell>
-                                    <TableCell>
-                                        <div className="font-bold text-foreground text-sm">{candidate.full_name}</div>
-                                        <div className="text-xs text-muted-foreground">{candidate.position}</div>
-                                    </TableCell>
-                                    <TableCell className="text-xs text-foreground/90">
-                                        {candidate.department?.name || 'General Operations'}
-                                    </TableCell>
-                                    <TableCell className="text-xs text-muted-foreground">
-                                        {candidate.employment_date_ec}
-                                    </TableCell>
-                                    <TableCell className="text-xs font-medium text-foreground">
-                                        {candidate.probation_end_date || '60 days from start'}
-                                    </TableCell>
-                                    <TableCell className="text-center">
-                                        {candidate.status === 'Probation' ? (
-                                            <span className={`inline-flex items-center px-2 py-0.5 rounded-xs text-xs font-bold ${
-                                                candidate.is_overdue ? 'bg-destructive/10 text-destructive border border-destructive/25' :
-                                                candidate.is_urgent ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/25' :
-                                                'bg-muted/40 text-primary'
-                                            }`}>
-                                                {candidate.is_overdue ? 'Overdue' : `${candidate.days_remaining} Days`}
-                                            </span>
-                                        ) : (
-                                            <span className="text-xs text-muted-foreground">â€”</span>
-                                        )}
-                                    </TableCell>
-                                    <TableCell>
-                                        <Badge 
-                                            variant={
-                                                candidate.probation_status === 'Passed' ? 'mint' :
-                                                candidate.is_urgent ? 'destructive' : 'lime'
-                                            }
-                                        >
-                                            {candidate.probation_status === 'Passed' ? 'Confirmed Permanent' : 'Under Probation'}
-                                        </Badge>
-                                    </TableCell>
-                                    <TableCell className="text-right">
-                                        <div className="flex flex-wrap items-center justify-end gap-2">
-                                            {candidate.status === 'Probation' && (
-                                                <Button
-                                                    data-tour={candidate.id === firstConfirmableId ? 'probation-confirm-btn' : undefined}
-                                                    onClick={() => handleConfirm(candidate)}
-                                                    size="sm"
-                                                    className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs font-bold text-xs h-8 px-2.5 rounded-xs"
-                                                >
-                                                    <CheckCircle2 className="w-3.5 h-3.5 mr-1" />
-                                                    Confirm
-                                                </Button>
-                                            )}
-                                            <Link href={route('employees.show', candidate.id)}>
-                                                <Button 
-                                                    variant="outline" 
-                                                    size="sm"
-                                                    className="border-border bg-card hover:bg-muted text-primary font-semibold text-xs h-8 px-2.5 rounded-xs"
-                                                >
-                                                    <Eye className="w-3.5 h-3.5 mr-1" />
-                                                    Profile
-                                                </Button>
-                                            </Link>
-                                        </div>
-                                    </TableCell>
-                                </TableRow>
-                            ))
-                        )}
+                        ))}
                     </TableBody>
                 </Table>
 
@@ -422,38 +417,38 @@ export default function Index({ candidates, filters, stats, departments = [] }: 
                         </div>
                     </div>
                 )}
-            </Card>
+            </BoardCard>
 
             {/* Statutory Permanent Confirmation Dialog */}
-            <AlertDialog open={Boolean(candidateToConfirm)} onOpenChange={(open) => !open && setCandidateToConfirm(null)}>
-                <AlertDialogContent className="border-border bg-card shadow-xs">
-                    <AlertDialogHeader>
-                        <AlertDialogTitle className="text-base font-bold text-foreground flex items-center gap-2">
-                            <CheckCircle2 className="w-5 h-5 text-primary" />
-                            Confirm Permanent Appointment
-                        </AlertDialogTitle>
-                        <AlertDialogDescription className="text-xs text-muted-foreground space-y-2">
-                            <p>
-                                Are you sure you want to officially confirm <strong className="text-foreground">{candidateToConfirm?.full_name} ({candidateToConfirm?.file_no})</strong> as a Permanent Employee?
-                            </p>
-                            <p className="bg-muted/40 border border-border p-2.5 rounded-sm text-primary font-medium text-[11px]">
-                                Legal Reference: Ethiopian Labour Proclamation 1156/2019. This converts the probationary tenure to permanent status and seals statutory pension & seniority entitlements.
-                            </p>
-                        </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter className="gap-2 sm:gap-0">
-                        <AlertDialogCancel className="text-xs h-9 border-border bg-card hover:bg-muted">
-                            Cancel
-                        </AlertDialogCancel>
-                        <AlertDialogAction
-                            onClick={executePermanentConfirm}
-                            className="text-xs h-9 bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs font-bold"
-                        >
-                            Approve Permanent Appointment
-                        </AlertDialogAction>
-                    </AlertDialogFooter>
-                </AlertDialogContent>
-            </AlertDialog>
+            <AlertDialog
+                isOpen={Boolean(candidateToConfirm)}
+                onOpenChange={(open) => !open && setCandidateToConfirm(null)}
+                title={
+                    <span className="flex items-center gap-2">
+                        <RiCheckboxCircleLine className="w-5 h-5 text-primary" />
+                        Confirm Permanent Appointment
+                    </span>
+                }
+                description={
+                    <span className="block space-y-2">
+                        <span className="block">
+                            Are you sure you want to officially confirm{' '}
+                            <strong className="text-foreground">
+                                {candidateToConfirm?.full_name} ({candidateToConfirm?.file_no})
+                            </strong>{' '}
+                            as a Permanent Employee?
+                        </span>
+                        <span className="block bg-muted/40 border border-border p-2.5 rounded-sm text-primary font-medium text-[11px]">
+                            Legal Reference: Ethiopian Labour Proclamation 1156/2019. This converts the probationary tenure to permanent status and seals statutory pension & seniority entitlements.
+                        </span>
+                    </span>
+                }
+                variant="default"
+                icon={false}
+                cancelLabel="Cancel"
+                confirmLabel="Approve Permanent Appointment"
+                onConfirm={executePermanentConfirm}
+            />
         </AuthenticatedLayout>
     );
 }

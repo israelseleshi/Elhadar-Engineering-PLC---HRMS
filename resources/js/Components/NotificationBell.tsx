@@ -1,28 +1,28 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from '@inertiajs/react';
+import { router } from '@inertiajs/react';
 import axios from 'axios';
+import { Popover, PopoverTrigger } from '@/Components/boardui/components/base/popover/popover';
+import { Button } from '@/Components/boardui/components/base/buttons/button';
+import { Chip } from '@/Components/boardui/components/base/badges/chip';
 import {
-    Popover,
-    PopoverContent,
-    PopoverTrigger,
-} from '@/Components/ui/popover';
-import { Button } from '@/Components/ui/button';
-import { Badge } from '@/Components/ui/badge';
-import { toast } from 'sonner';
+    SegmentedControl,
+    SegmentedControlItem,
+} from '@/Components/boardui/components/base/segmented-control/segmented-control';
+import { toast } from '@/Components/board/toast';
 import AnnouncementReaderModal, { AnnouncementItem } from './AnnouncementReaderModal';
 import {
-    Bell,
-    Check,
-    CheckCheck,
-    AlertTriangle,
-    Shield,
-    FileText,
-    Pin,
-    ExternalLink,
-    ChevronRight,
-    Megaphone,
-    Volume2,
-} from 'lucide-react';
+    RiNotification3Line,
+    RiCheckLine,
+    RiCheckDoubleLine,
+    RiAlertLine,
+    RiShieldLine,
+    RiFileTextLine,
+    RiPushpinLine,
+    RiExternalLinkLine,
+    RiArrowRightSLine,
+    RiMegaphoneLine,
+    RiVolumeUpLine,
+} from '@remixicon/react';
 
 // Helper to trigger native OS desktop notifications via Service Worker or Web Notification API
 const triggerDesktopNotification = async (title: string, body: string, url: string = '/announcements') => {
@@ -104,14 +104,16 @@ export default function NotificationBell() {
                 toast.info(`New Announcement: ${topItem.title}`, {
                     description:
                         topItem.priority === 'critical'
-                            ? '⚠️ Critical company directive'
+                            ? 'Critical company directive'
                             : topItem.content.slice(0, 100) + '...',
-                    action: {
-                        label: 'Read',
-                        onClick: () => {
-                            handleOpenReader(topItem);
+                    actions: [
+                        {
+                            label: 'Read',
+                            onClick: () => {
+                                handleOpenReader(topItem);
+                            },
                         },
-                    },
+                    ],
                 });
 
                 triggerDesktopNotification(
@@ -187,7 +189,7 @@ export default function NotificationBell() {
                     );
                 }
             } else {
-                toast.warning('Browser notification permission is blocked in your browser settings.');
+                toast.info('Browser notification permission is blocked in your browser settings.');
             }
         }
     };
@@ -241,95 +243,94 @@ export default function NotificationBell() {
 
     return (
         <>
-            <Popover open={open} onOpenChange={setOpen}>
-                <PopoverTrigger asChild>
-                    <button
-                        type="button"
-                        className="relative p-2 rounded-xl text-muted-foreground hover:text-foreground hover:bg-black/5 dark:hover:bg-white/10 transition-all active:scale-95 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
+            <PopoverTrigger isOpen={open} onOpenChange={setOpen}>
+                <span className="relative inline-flex">
+                    <Button
+                        variant="ghost"
+                        size="medium"
+                        iconOnly
+                        leadingIcon={RiNotification3Line}
                         aria-label="View notifications & announcements"
-                    >
-                        <Bell className="w-5 h-5" />
-                        {unreadCount > 0 && (
-                            <span className="absolute top-1.5 right-1.5 flex h-4 min-w-4 px-1 items-center justify-center rounded-full bg-red-600 text-white text-[10px] font-bold leading-none shadow-xs animate-in zoom-in-50">
-                                {unreadCount > 9 ? '9+' : unreadCount}
-                            </span>
-                        )}
-                    </button>
-                </PopoverTrigger>
+                        className="rounded-xl"
+                    />
+                    {unreadCount > 0 && (
+                        <span className="pointer-events-none absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-status-rose-text px-1 text-[10px] font-bold leading-none text-white shadow-xs">
+                            {unreadCount > 9 ? '9+' : unreadCount}
+                        </span>
+                    )}
+                </span>
 
-                <PopoverContent
-                    align="end"
-                    sideOffset={8}
-                    className="w-[360px] sm:w-[420px] p-0 rounded-2xl border border-black/[0.08] dark:border-white/[0.12] bg-white/95 dark:bg-[#1d1d1f]/95 backdrop-blur-2xl shadow-[0_16px_44px_rgba(0,0,0,0.18)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.5)] overflow-hidden"
+                <Popover
+                    placement="bottom end"
+                    aria-label="Company notifications"
+                    className="w-[360px] overflow-hidden rounded-2xl p-0 sm:w-[420px]"
+                    dialogClassName="gap-0 p-0"
                 >
                     {/* Popover Header */}
                     <div className="p-4 pb-3 border-b border-border/60 flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
-                            <h3 className="text-sm font-semibold text-[#1d1d1f] dark:text-[#f5f5f7] tracking-tight">
+                            <h3 className="text-sm font-semibold text-text-primary tracking-tight">
                                 Company Notices
                             </h3>
                             {unreadCount > 0 && (
-                                <Badge variant="secondary" className="text-[10px] px-1.5 py-0 h-4 font-semibold bg-primary/10 text-primary">
+                                <Chip variant="caption" color="blue">
                                     {unreadCount} new
-                                </Badge>
+                                </Chip>
                             )}
                         </div>
 
                         <div className="flex items-center gap-1.5">
-                            <button
+                            <Button
                                 type="button"
+                                variant="ghost"
+                                size="xs"
+                                leadingIcon={RiVolumeUpLine}
                                 onClick={handleTestNotification}
                                 title="Test browser alert sound & toast"
-                                className="text-[11px] text-muted-foreground hover:text-foreground p-1 hover:bg-black/5 dark:hover:bg-white/5 rounded-md transition-colors flex items-center gap-1"
                             >
-                                <Volume2 className="w-3.5 h-3.5" />
                                 <span className="hidden sm:inline">Test</span>
-                            </button>
+                            </Button>
 
                             {unreadCount > 0 && (
-                                <button
+                                <Button
                                     type="button"
+                                    variant="ghost"
+                                    size="xs"
+                                    leadingIcon={RiCheckDoubleLine}
                                     onClick={handleMarkAllRead}
-                                    className="text-[11px] text-primary hover:underline font-medium inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md hover:bg-primary/5 transition-colors"
+                                    className="text-primary"
                                 >
-                                    <CheckCheck className="w-3.5 h-3.5" />
-                                    <span>Mark all read</span>
-                                </button>
+                                    Mark all read
+                                </Button>
                             )}
                         </div>
                     </div>
 
                     {/* Filter Tabs */}
                     <div className="px-4 py-2 bg-muted/30 border-b border-border/40 flex items-center gap-2">
-                        <button
-                            type="button"
-                            onClick={() => setActiveTab('all')}
-                            className={`text-xs font-medium px-2.5 py-1 rounded-full transition-all ${
-                                activeTab === 'all'
-                                    ? 'bg-background text-foreground shadow-xs font-semibold'
-                                    : 'text-muted-foreground hover:text-foreground'
-                            }`}
+                        <SegmentedControl
+                            selectedKeys={new Set([activeTab])}
+                            onSelectionChange={(keys) => {
+                                const next = Array.from(keys)[0];
+                                if (next === 'all' || next === 'unread') {
+                                    setActiveTab(next);
+                                }
+                            }}
                         >
-                            All ({notifications.length})
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => setActiveTab('unread')}
-                            className={`text-xs font-medium px-2.5 py-1 rounded-full transition-all ${
-                                activeTab === 'unread'
-                                    ? 'bg-background text-foreground shadow-xs font-semibold'
-                                    : 'text-muted-foreground hover:text-foreground'
-                            }`}
-                        >
-                            Unread ({unreadCount})
-                        </button>
+                            <SegmentedControlItem id="all">
+                                All ({notifications.length})
+                            </SegmentedControlItem>
+                            <SegmentedControlItem id="unread">
+                                Unread ({unreadCount})
+                            </SegmentedControlItem>
+                        </SegmentedControl>
                     </div>
 
                     {/* Notification List */}
                     <div className="max-h-[380px] overflow-y-auto divide-y divide-border/40 custom-scrollbar">
                         {filteredNotifications.length === 0 ? (
                             <div className="py-12 px-4 text-center">
-                                <Megaphone className="w-8 h-8 mx-auto text-muted-foreground/40 mb-2" />
+                                <RiMegaphoneLine className="w-8 h-8 mx-auto text-muted-foreground/40 mb-2" />
                                 <p className="text-xs font-medium text-foreground">No circulars to display</p>
                                 <p className="text-[11px] text-muted-foreground mt-0.5">
                                     {activeTab === 'unread'
@@ -353,19 +354,19 @@ export default function NotificationBell() {
                                         <div className="shrink-0 mt-0.5">
                                             {isCritical ? (
                                                 <div className="w-7 h-7 rounded-lg bg-red-500/10 text-red-600 flex items-center justify-center">
-                                                    <AlertTriangle className="w-4 h-4" />
+                                                    <RiAlertLine className="w-4 h-4" />
                                                 </div>
                                             ) : isImportant ? (
                                                 <div className="w-7 h-7 rounded-lg bg-amber-500/10 text-amber-600 flex items-center justify-center">
-                                                    <Bell className="w-4 h-4" />
+                                                    <RiNotification3Line className="w-4 h-4" />
                                                 </div>
                                             ) : item.is_pinned ? (
                                                 <div className="w-7 h-7 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
-                                                    <Pin className="w-4 h-4" />
+                                                    <RiPushpinLine className="w-4 h-4" />
                                                 </div>
                                             ) : (
                                                 <div className="w-7 h-7 rounded-lg bg-muted text-muted-foreground flex items-center justify-center">
-                                                    <FileText className="w-4 h-4" />
+                                                    <RiFileTextLine className="w-4 h-4" />
                                                 </div>
                                             )}
                                         </div>
@@ -393,14 +394,14 @@ export default function NotificationBell() {
                                                     <span className={`text-[10px] font-semibold flex items-center gap-0.5 ${
                                                         item.is_acknowledged ? 'text-emerald-600' : 'text-primary font-bold'
                                                     }`}>
-                                                        <Shield className="w-2.5 h-2.5" />
+                                                        <RiShieldLine className="w-2.5 h-2.5" />
                                                         {item.is_acknowledged ? 'Acknowledged' : 'Sign-off required'}
                                                     </span>
                                                 )}
 
                                                 {item.attachment_url && (
                                                     <span className="text-[10px] text-muted-foreground flex items-center gap-0.5">
-                                                        <FileText className="w-2.5 h-2.5" /> PDF
+                                                        <RiFileTextLine className="w-2.5 h-2.5" /> PDF
                                                     </span>
                                                 )}
 
@@ -417,17 +418,22 @@ export default function NotificationBell() {
 
                     {/* Popover Footer */}
                     <div className="p-2.5 px-4 bg-muted/40 border-t border-border/40 flex items-center justify-between text-xs">
-                        <Link
-                            href={route('announcements.index')}
-                            onClick={() => setOpen(false)}
-                            className="text-xs font-semibold text-primary hover:underline inline-flex items-center gap-1"
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            size="xs"
+                            trailingIcon={RiArrowRightSLine}
+                            onClick={() => {
+                                setOpen(false);
+                                router.visit(route('announcements.index'));
+                            }}
+                            className="text-primary"
                         >
-                            <span>Browse All Company Circulars</span>
-                            <ChevronRight className="w-3.5 h-3.5" />
-                        </Link>
+                            Browse All Company Circulars
+                        </Button>
                     </div>
-                </PopoverContent>
-            </Popover>
+                </Popover>
+            </PopoverTrigger>
 
             <AnnouncementReaderModal
                 announcement={selectedAnnouncement}
